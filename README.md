@@ -14,7 +14,7 @@
 </p>
 
 <p>
-  不修改安装包，通过本地 CDP 实时注入，覆盖 42 个独立模块与 231 项单元测试。<br>
+  不修改安装包，通过本地 CDP 实时注入，覆盖 42 个独立模块与 232 项单元测试。<br>
   支持 <code>--only</code> 按需安装、设置面板内一键热更新与 <code>user/</code> 个人配置热重载。
 </p>
 
@@ -23,12 +23,12 @@
   <img src="https://img.shields.io/static/v1?label=Antigravity&message=2.30.x%20~%202.38.0%2B&color=2B7FFF&labelColor=363636" alt="Antigravity 2.30.x ~ 2.38.0+">
   <img src="https://img.shields.io/static/v1?label=Node.js&message=%3E%3D%2022.13.0&color=339933&labelColor=363636&logo=nodedotjs&logoColor=white" alt="Node.js >= 22.13.0">
   <img src="https://img.shields.io/static/v1?label=platform&message=macOS%20%C2%B7%20Windows%20%C2%B7%20Linux&color=4B5563&labelColor=363636" alt="macOS · Windows · Linux">
-  <img src="https://img.shields.io/static/v1?label=version&message=v1.5.6&color=2B7FFF&labelColor=363636" alt="version v1.5.6">
+  <img src="https://img.shields.io/static/v1?label=version&message=v1.5.7&color=2B7FFF&labelColor=363636" alt="version v1.5.7">
   <a href="LICENSE"><img src="https://img.shields.io/static/v1?label=license&message=MIT&color=10B981&labelColor=363636" alt="MIT License"></a>
 </p>
 
 <p>
-  <a href="#命令行安装"><img src="https://img.shields.io/static/v1?label=CLI%20INSTALL&message=v1.5.6&color=2B7FFF&style=for-the-badge&labelColor=181818&logo=gnubash&logoColor=white" alt="CLI Install"></a>
+  <a href="#命令行安装"><img src="https://img.shields.io/static/v1?label=CLI%20INSTALL&message=v1.5.7&color=2B7FFF&style=for-the-badge&labelColor=181818&logo=gnubash&logoColor=white" alt="CLI Install"></a>
   <a href="#ai-一键安装"><img src="https://img.shields.io/static/v1?label=AI%20ONE-CLICK&message=SKILL.md&color=0D9488&style=for-the-badge&labelColor=181818&logo=googlegemini&logoColor=white" alt="AI One-Click Install"></a>
   <a href="#按需安装"><img src="https://img.shields.io/static/v1?label=SELECTIVE%20INSTALL&message=--only&color=6366F1&style=for-the-badge&labelColor=181818&logo=codesandbox&logoColor=white" alt="Selective Install"></a>
 </p>
@@ -37,7 +37,7 @@
 
 https://github.com/user-attachments/assets/0d52e37f-f599-410b-8b21-d03185572e04
 
-![Codex 浅色与深色模式对比与侧栏模型额度](assets/light-dark-themes.png)
+![](assets/light-dark-themes.png)
 
 | 模块 | 核心能力 | 默认状态 |
 | :--- | :--- | :--- |
@@ -117,7 +117,7 @@ node install.mjs install --only i18n,metrics
 | `node --disable-warning=ExperimentalWarning install.mjs doctor` | 检查 Node 版本、CDP 状态、`core/manifest.json` 哈希及页面挂载状态 |
 | `node --disable-warning=ExperimentalWarning install.mjs verify [--safe-mode]` | 单次注入并校验；`--safe-mode` 跳过 `user/` 自定义脚本以便排障 |
 | `node install.mjs rollback` / `uninstall` | 回滚至上一份 `core/` 备份 / 停止服务并还原英文界面与原生样式 |
-| `npm run check` / `npm test` | 校验全部 `.mjs` 与拼接后的前端脚本语法，运行 231 项 `node:test` 单元测试 |
+| `npm run check` / `npm test` | 校验全部 `.mjs` 与拼接后的前端脚本语法，运行 232 项 `node:test` 单元测试 |
 
 </details>
 
@@ -130,7 +130,7 @@ node install.mjs install --only i18n,metrics
 - **按使用场景分组**：分为「外观与语言」「额度与用量分析」「实时状态栏与统计」「效率增强」「版本与更新」5 组；各模块可单独开关，关闭底部状态栏会自动收起对应的 4 项子设置，字体支持折叠摘要，用量分析可在面板内直接打开。
 - **手动刷新与面板内更新**：顶部点 `↻` 可立即重载配置，底部「版本与更新」支持检查 Release 或 `main` 分支差异并一键更新，更新前自动备份 `core.prev/` 并保留 `user/`，无需重启 Antigravity。
 
-![原生嵌入式 Codex 主题设置面板与二级模型选择器](assets/settings-panel.png)
+![](assets/settings-panel.png)
 
 ### 2. 模型额度显示（侧栏与统计面板底部）
 
@@ -139,7 +139,7 @@ node install.mjs install --only i18n,metrics
 - **6 × 6 样式组合与独立开关**：当前池支持 `分段格`（默认）、`细线`、`双环`、`仪表`、`点阵`、`紧凑`，其他池支持 `标签细线`、`纯文字`、`迷你分段`、`迷你环`、`两行`、`不显示`；侧栏与统计面板底部可分别独立开关，分屏时按各窗格模型自动匹配对应池子。
 - **自动刷新与单击跳转**：启动先出缓存并在后台拉取最新额度，窗口切回或倒计时归零自动刷新，也会复用原生「查看用量」的结果；开启「用量与分析」后，单击侧栏额度块直接打开分析页，未开启时单击手动刷新。
 
-![模型额度显示：6 种当前模型池、其他池自由组合与统计面板底部额度栏](assets/quota-display.png)
+![](assets/quota-display.png)
 
 ### 3. 用量与分析
 
@@ -151,7 +151,7 @@ node install.mjs install --only i18n,metrics
 - **趋势、热力图与分布占比**：趋势图可切换 `Token`（缓存 / 输入 / 输出堆叠）、`调用`、`命中率` 和 `速度（tok/s）`，选 `今天 / 24H` 时自动切到按小时展示；热力图提供 7×24 分时和 26 周日历两种视图（点日期可直接筛选当天）；下方的模型、项目、推理强度和 Token 构成环形图同样支持点击图例筛选。
 - **逐次请求明细**：支持按对话、模型、项目或报错关键词搜索，可按 `全部 / 仅异常 / 慢请求` 过滤，并支持页码、每页条数和跳页。点开任意一行可查看首字与流式耗时拆分、思考/回复字数、上下文占比、报错信息，或直接跳转到对应对话；本地保留 182 天记录，自动处理分叉去重与子智能体归并。
 
-![用量与分析：用量总览、趋势与速度图、活跃热力图与逐次请求明细](assets/usage-analytics.png)
+![](assets/usage-analytics.png)
 
 ### 4. 自定义本机字体（全局 / 分区）
 
@@ -160,7 +160,7 @@ node install.mjs install --only i18n,metrics
 - **自动扫描本机字体**：扫描 macOS / Windows / Linux 系统与用户目录中的 `.ttf` / `.otf` / `.ttc` 字体，区分常规体与等宽体，下拉菜单实时预览。
 - **全局或分区设置**：支持 `全局` 模式（保留代码等宽）或 `分区` 模式分别指定 **UI 界面**、**对话信息** 与 **代码与等宽**（含代码块、侧边代码审查 diff 与编辑器），自动豁免图标字体。
 
-![自定义本机字体设置与分区预览](assets/custom-fonts.png)
+![](assets/custom-fonts.png)
 
 ### 5. 实时会话状态与用量统计（含分屏多对话）
 
@@ -168,7 +168,7 @@ node install.mjs install --only i18n,metrics
 
 - **自适应换行与分屏独立监听**：`compact`（默认）与 `detailed` 两种密度按输入框宽度在工具栏居中与底部居中虚线行间自动切换；分屏多对话时每个窗格独立监听所属 UUID 并刷新各自统计与面板。
 
-![状态栏四种自适应与分屏形态](assets/telemetry-layouts.png)
+![](assets/telemetry-layouts.png)
 
 | 会话状态 | 圆点样式 | 触发条件 |
 | :--- | :--- | :--- |
@@ -177,15 +177,15 @@ node install.mjs install --only i18n,metrics
 | 等待或重试 | **黄色脉冲** | 首字/单步等待 `>= 60s`（如跨模型 `/compact` 重算 KV 缓存）、模型自动重试或建连耗时 `3s ~ 11s` |
 | 连接或执行异常 | **红色脉冲** | 网络离线、建连超时 `>= 12s`、API/步骤报错（不含主动取消）或后台心跳超时 `>= 90s` |
 
-![会话状态：就绪、执行中、等待或重试、连接或执行异常](assets/led-status-states.png)
+![](assets/led-status-states.png)
 
 - **一/二级用量面板与上下文预警**：一级面板展示生成速度、上下文占比与剩余容量、缓存命中率及底部当前池额度；二级面板补充 TTFT、思考/正文拆分、本轮汇总与会话累计用量（上下文 `>= 75%` 黄色预警、`>= 90%` 红色临界）。
 
-![一级概览、二级详情、上下文预警及每轮对话尾部统计](assets/telemetry-bento-panels.png)
+![](assets/telemetry-bento-panels.png)
 
 - **每轮尾部统计与分模型明细**：附着于每轮回复操作栏左侧，悬停展示步数、上下文占比、思考/正文拆分及流式与总耗时；单轮实际发生模型切换时（如 Orchestrator 经 `exit_plan_mode` 切至执行模型或轮内手动切换）自动展开分模型明细，超过 2 个模型时标题追加 `(+N)`（未切换的纯规划/只读轮次保持单模型精简卡片，独立子智能体不混入主轮次统计）。
 
-![每轮对话尾部统计与悬浮详情卡：单模型上下文预警与多模型明细](assets/turn-hover-card.png)
+![](assets/turn-hover-card.png)
 
 <details>
 <summary>展开：SSH Remote 远端只读统计（可选，默认关闭）</summary>
@@ -208,7 +208,7 @@ node install.mjs install --only i18n,metrics
 - **优先区与按日分组**：自动将**等待处理**（暖黄点）、**执行失败**（砖红点）、**已完成未读**（蓝点）、**运行中**（旋转环）与**后台任务**（终端图标）置顶到「优先」区，其余按日期分组；未打开视图时若有待关注对话，顶部图标亮起蓝点提醒，侧栏折叠时快捷键自动展开。
 - **回复预览、排序与重命名**：只读 SQLite 增量提取两行最新回复预览（无回复时回退工作区目录）；支持悬停标为已读/未读、一键清除已读、分区内拖拽调整卡片顺序（支持一键重置）、右键在卡片内直接重命名，以及按 `优先 / 仅未读 / 已置顶 / 定时任务` 筛选。
 
-![侧栏活动视图：浅色/深色模式、筛选菜单与会话状态指示](assets/activity-view.png)
+![](assets/activity-view.png)
 
 ### 7. 输入框下一句预测（可选，默认关闭）
 
@@ -217,7 +217,7 @@ node install.mjs install --only i18n,metrics
 - **独立窗格与模型选择**：各对话、分屏、旁路提问与子智能体窗格状态相互独立，内置 `agy models` 二级级联菜单切换模型与 **思考强度**（推荐 `Gemini 4 Hydrogen Low`）。
 - **按需休眠与前置要求**：复用当前账号额度，首次触发时按需启动 `agy`（通过 `--settings` 严格禁用工具执行，满 12 轮自动轮转），闲置 12 分钟自动休眠并清理临时会话文件，关闭开关即停止后台进程。使用前需安装 [Antigravity CLI（`agy`）](https://antigravity.google/docs/getting-started) 并在终端运行一次 `agy` 完成登录（或通过环境变量 `AGY_BIN` 指定路径）；未检测到时设置面板会给出对应系统的安装命令与重新检测入口。
 
-![输入框下一句预测 Ghost Text 与 Tab 补全](assets/prompt-suggestions.png)
+![](assets/prompt-suggestions.png)
 
 ### 8. 中文界面汉化与昼夜主题
 
@@ -248,7 +248,7 @@ node install.mjs install --only i18n,metrics
 </details>
 
 <details>
-<summary>展开：源码模块结构（core/ 42 模块与 231 项单元测试）与本地构建</summary>
+<summary>展开：源码模块结构（core/ 42 模块与 232 项单元测试）与本地构建</summary>
 
 | 定制方向 | 对应文件 |
 | :--- | :--- |
@@ -271,7 +271,7 @@ node install.mjs build-manifest && npm run check && npm test && node install.mjs
 antigravity-codex-theme/
 ├── assets/         # README 展示图
 ├── core/           # daemon/ · runtime/ · styles/ · installer/ · daemon.mjs · shared.mjs · i18n.json · manifest.json
-├── tests/          # 231 项 node:test 单元测试
+├── tests/          # 232 项 node:test 单元测试
 ├── user/           # 个人配置与热重载目录
 ├── install.mjs     # 安装、更新、重启与运维 CLI
 ├── SKILL.md        # AI Agent 操作指南
@@ -299,6 +299,7 @@ antigravity-codex-theme/
 - [@Fly-Pluche](https://github.com/Fly-Pluche)（[PR #20](https://github.com/nkjDSLcvanv/antigravity-codex-theme/pull/20)、[PR #24](https://github.com/nkjDSLcvanv/antigravity-codex-theme/pull/24)、[PR #34](https://github.com/nkjDSLcvanv/antigravity-codex-theme/pull/34)）：贡献侧栏活动视图（Activity View，含分区内拖拽排序与内联重命名），以及「用量与分析」初版方案与分叉去重、子智能体归并基础。
 - [@buaazp](https://github.com/buaazp)（[PR #25](https://github.com/nkjDSLcvanv/antigravity-codex-theme/pull/25)）：定位工具调用短尾导致的流式 TPS 尖峰问题并贡献过滤思路。
 - [@zjp007](https://github.com/zjp007)（[PR #30](https://github.com/nkjDSLcvanv/antigravity-codex-theme/pull/30)）：修复 Antigravity `2.37.0+` 侧栏底部横向行容器导致额度卡与设置按钮并排挤压的问题。
+- [@Superboy234](https://github.com/Superboy234)（[PR #38](https://github.com/nkjDSLcvanv/antigravity-codex-theme/pull/38)）：修复 Windows 下「输入框下一句预测」回收 `agy` 工作进程时导致的 MCP 子进程树泄漏问题。
 
 早期调研 Antigravity 的 CDP 注入、`WeakMap` 原地文本替换、SQLite 增量读取及 `2.33.0` 启动接力方案时参考了 [Anarcadia/chuanban-antigravity-theme-patch](https://github.com/Anarcadia/chuanban-antigravity-theme-patch)（MIT），在此一并致谢。基于 [MIT License](LICENSE) 开源，欢迎 Fork 与定制。
 
@@ -306,7 +307,7 @@ antigravity-codex-theme/
 
 `antigravity-codex-theme` brings Codex light & dark themes, custom local fonts (local font discovery for global or split UI / Chat / Code scopes), Chinese UI / Swarm Board / Electron native context menu localization (`2,300+` entries), and `5h`/`7d` model quota display (independent sidebar and panel toggles, 6×6 styles, paused `5h` display, and single-click jump to analytics) to Google Antigravity (`2.30.x` – `2.38.0+`) without modifying the application bundle.
 
-It also includes an embedded **Settings → Codex Theme** panel with live self-updates, multi-pane live session telemetry (adaptive wrapping, split-screen tracking, per-turn model breakdown, and optional read-only SSH Remote), and **Usage & Analytics** (usage for the local machine or a configured SSH host, trend & `tok/s` speed charts, 7×24 / 26w heatmaps, breakdown charts, and paginated per-request logs), plus optional **Sidebar Activity View** (`Opt+Cmd+U` / `Ctrl+Alt+U`, with intra-section drag reordering and inline rename) and **Prompt Suggestions**. Built as 42 modules with 231 `node:test` unit tests (Node.js `>= 22.13.0`, macOS / Windows / Linux, MIT License).
+It also includes an embedded **Settings → Codex Theme** panel with live self-updates, multi-pane live session telemetry (adaptive wrapping, split-screen tracking, per-turn model breakdown, and optional read-only SSH Remote), and **Usage & Analytics** (usage for the local machine or a configured SSH host, trend & `tok/s` speed charts, 7×24 / 26w heatmaps, breakdown charts, and paginated per-request logs), plus optional **Sidebar Activity View** (`Opt+Cmd+U` / `Ctrl+Alt+U`, with intra-section drag reordering and inline rename) and **Prompt Suggestions**. Built as 42 modules with 232 `node:test` unit tests (Node.js `>= 22.13.0`, macOS / Windows / Linux, MIT License).
 
 ## Star History
 

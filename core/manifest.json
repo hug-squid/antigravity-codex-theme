@@ -1,6 +1,6 @@
 {
   "name": "antigravity-codex-theme",
-  "version": "1.5.6",
+  "version": "1.5.7",
   "minNodeVersion": "22.13.0",
   "fullMetricsNodeVersion": "22.13.0",
   "files": {
@@ -25,7 +25,7 @@
       "bytes": 2123
     },
     "daemon/paths.mjs": {
-      "sha256": "bcc5ef3c0164fbaad68bab900ea14ae3710b76dc84b698fbb18b45facb52fba2",
+      "sha256": "57f43ea50cd6a5f388afe533b9af2918f45aedea8f6a981551bef04b3154abaf",
       "bytes": 29017
     },
     "daemon/prompt-suggest.mjs": {
@@ -61,7 +61,7 @@
       "bytes": 152727
     },
     "installer/cdp-launch.mjs": {
-      "sha256": "5612912886823c7ae3698ed45f421faeb2c4f780adc2d08f633d7d45a6e25e99",
+      "sha256": "1bb968d98929bc141bc1ef844739ce014be680e99be437d16d5ae6084b043156",
       "bytes": 28826
     },
     "installer/env.mjs": {
@@ -81,7 +81,7 @@
       "bytes": 21703
     },
     "runtime/00-head.js": {
-      "sha256": "d3fa87897b16909724931777f1bf89c8f5a96dfae7a552abf568c517b654d845",
+      "sha256": "c431fe2a6a469ad6865ccb2082e20a2b7bd8f1ec2bd7f574c0f36f7473b4a87a",
       "bytes": 21038
     },
     "runtime/10-guards.js": {

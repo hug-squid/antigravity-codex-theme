@@ -1,0 +1,3678 @@
+{
+  "meta": {
+    "version": "1.5.0",
+    "updatedAt": "2026-12-01",
+    "note": "Google Antigravity / 命令与 @ 上下文提及中英双语分类词典（兼容 T3 command-zh-dict v1.2.0）",
+    "sanitizedForOpenSource": true
+  },
+  "categories": [
+    {
+      "id": "builtin",
+      "label": "内置命令",
+      "en": "Built-in",
+      "scope": "slash"
+    },
+    {
+      "id": "workflow",
+      "label": "工作流与代理",
+      "en": "Workflows & Agents",
+      "scope": "slash"
+    },
+    {
+      "id": "code",
+      "label": "开发与架构",
+      "en": "Code & Architecture",
+      "scope": "slash"
+    },
+    {
+      "id": "design",
+      "label": "设计与动效",
+      "en": "Design & Motion",
+      "scope": "slash"
+    },
+    {
+      "id": "debug_test",
+      "label": "调试与测试",
+      "en": "Debug & Test",
+      "scope": "slash"
+    },
+    {
+      "id": "git_ops",
+      "label": "Git 与运维",
+      "en": "Git & DevOps",
+      "scope": "slash"
+    },
+    {
+      "id": "cloud_infra",
+      "label": "云平台与集成",
+      "en": "Cloud & Integrations",
+      "scope": "slash"
+    },
+    {
+      "id": "security",
+      "label": "安全与合规",
+      "en": "Security",
+      "scope": "slash"
+    },
+    {
+      "id": "research",
+      "label": "调研与写作",
+      "en": "Research & Docs",
+      "scope": "slash"
+    },
+    {
+      "id": "social",
+      "label": "社媒与达人",
+      "en": "Social & Creators",
+      "scope": "slash"
+    },
+    {
+      "id": "commerce",
+      "label": "电商与数据",
+      "en": "Commerce & Data",
+      "scope": "slash"
+    },
+    {
+      "id": "finance",
+      "label": "金融与行情",
+      "en": "Finance",
+      "scope": "slash"
+    },
+    {
+      "id": "at_files",
+      "label": "文件与目录",
+      "en": "Files & Folders",
+      "scope": "at"
+    },
+    {
+      "id": "at_code",
+      "label": "代码与符号",
+      "en": "Code & Symbols",
+      "scope": "at"
+    },
+    {
+      "id": "at_conv",
+      "label": "对话与产物",
+      "en": "Chats & Artifacts",
+      "scope": "at"
+    },
+    {
+      "id": "at_rules",
+      "label": "规则与技能",
+      "en": "Rules & Skills",
+      "scope": "at"
+    },
+    {
+      "id": "at_tools",
+      "label": "终端与 MCP",
+      "en": "Terminal & MCP",
+      "scope": "at"
+    },
+    {
+      "id": "at_web",
+      "label": "网页与文档",
+      "en": "Web & Docs",
+      "scope": "at"
+    },
+    {
+      "id": "other",
+      "label": "其他",
+      "en": "Other",
+      "scope": "both"
+    }
+  ],
+  "builtin": {
+    "model": {
+      "zh": "切换当前会话的回复模型与推理深度档位",
+      "en": "Switch conversation model and reasoning level",
+      "cat": "builtin",
+      "detail": "适用场景：需要平衡响应速度、复杂推理能力或节省额度时。可随时切换当前会话使用的模型及思考等级，切换后立即对后续对话轮次生效。"
+    },
+    "side": {
+      "zh": "在独立侧边气泡中插话提问，不污染当前主线程",
+      "en": "Ask a side question without interrupting the main thread",
+      "cat": "builtin",
+      "detail": "适用场景：主任务执行过程中想顺便核对细节或追问概念。会在侧边气泡独立作答，不把临时问答写入主对话上下文，避免干扰主线推理。"
+    },
+    "btw": {
+      "zh": "临时发起侧边快问快答，避免打断当前主线对话",
+      "en": "Ask a quick question without interrupting the main conversation.",
+      "cat": "builtin",
+      "detail": "适用场景：主线任务仍在推进或已完成阶段讨论，只想快速查一个小问题。采用独立临时上下文回复，不会混入主线程历史记录或占用后续窗口。"
+    },
+    "clear": {
+      "zh": "开启全新上下文会话，同时保留历史消息供随时回看",
+      "en": "Start a new context session (keeps history visible)",
+      "cat": "builtin",
+      "detail": "适用场景：当前任务已结束、切换新需求或上下文过长影响回答质量时。会清空模型上下文记忆以轻装上阵，但界面仍保留过往消息便于回溯参考。"
+    },
+    "help": {
+      "zh": "查看 Antigravity 内置帮助文档、命令速查与操作指引",
+      "en": "Show Antigravity help and quick guidance",
+      "cat": "builtin",
+      "detail": "适用场景：初次上手或需要确认内置斜杠命令、快捷键与常用操作方式时。汇总展示核心命令说明与使用入口，帮助快速定位所需功能。"
+    },
+    "Run provider command": {
+      "zh": "执行当前底层模型引擎注册提供的专属斜杠命令",
+      "en": "Run provider command",
+      "cat": "builtin",
+      "detail": "适用场景：需要直接触发底层模型提供方内置的原生指令时。将命令透传给当前激活的模型引擎执行，具体支持项取决于所选后端驱动。"
+    },
+    "Run provider skill": {
+      "zh": "调用当前底层模型引擎注册加载的扩展能力技能",
+      "en": "Run provider skill",
+      "cat": "builtin",
+      "detail": "适用场景：需要调用由模型驱动端注入或托管的特定技能时。按标准技能协议加载对应说明与上下文规范，辅助当前会话按流程完成任务。"
+    }
+  },
+  "byName": {
+    "goal": {
+      "zh": "长程目标模式：持续迭代验证直到目标彻底达成",
+      "cat": "builtin",
+      "detail": "适用场景：夜间批处理、复杂迁移或需要反复修改并跑通全量测试的任务。智能体会按闭环自动推进验证与修错，不到目标彻底达成不轻易停下。",
+      "en": "Run until the specified goal is completely finished."
+    },
+    "compact": {
+      "zh": "立即压缩摘要当前对话历史，释放可用上下文窗口",
+      "cat": "builtin",
+      "detail": "适用场景：长对话接近上下文上限、响应变慢或准备切换下一阶段工作时。提炼保留关键结论、决策与文件进度，显著降低后续 Token 消耗。",
+      "en": "Compact the conversation now (summarize history to free up the context window)."
+    },
+    "schedule": {
+      "zh": "创建一次性延时唤醒或按周期运行的定时执行任务",
+      "cat": "builtin",
+      "detail": "适用场景：需要几分钟后定时提醒跟进，或设置基于 Cron 表达式的周期巡检任务。执行前会按任务类型区分一次性闹钟与常驻后台调度。",
+      "en": "Run an instruction on a recurring schedule or as a one-time timer."
+    },
+    "browser": {
+      "zh": "调用内置浏览器智能体执行网页浏览与基础交互",
+      "cat": "builtin",
+      "detail": "适用场景：需要打开公开网页查看页面渲染效果、抓公开信息或测试本地前端页面时。注意操作带个人登录态的社媒与电商后台严禁使用内置浏览器。",
+      "en": "Invoke a browser agent for web tasks."
+    },
+    "plan": {
+      "zh": "先进入规划模式梳理并对齐方案，确认后再动手改",
+      "cat": "builtin",
+      "detail": "适用场景：涉及跨模块重构、数据结构调整或多种实现路线权衡的复杂任务。先输出清晰步骤与边界供人工拍板，避免盲目开改导致返工。",
+      "en": "Plan carefully before executing a task."
+    },
+    "grill-me": {
+      "zh": "通过交互式连环追问梳理分歧，快速敲定技术方案",
+      "cat": "builtin",
+      "detail": "适用场景：需求还不够明确或存在多个设计分支需要拍板时。助手会化身严格面试官逐项追问边界条件与取舍，直到形成毫无歧义的执行方案。",
+      "en": "Interview me to align on a plan."
+    },
+    "teamwork": {
+      "zh": "召唤多智能体协作团队，自主拆解并推进大型项目",
+      "cat": "builtin",
+      "detail": "适用场景：跨越前端、后端、测试与文档的大体量综合研发任务。自动组织多个专项角色协同分工、并行推进与交叉核验，缩短长流程交付周期。",
+      "en": "Invoke a team of agents to autonomously tackle large projects."
+    },
+    "learn": {
+      "zh": "复盘近期纠错与成功经验，自动沉淀为技能或规则",
+      "cat": "builtin",
+      "detail": "适用场景：刚踩过复杂环境坑、纠正过代理习惯或跑通一套固定流程后。将高价值经验提炼并持久化到规则或技能文档中，让后续会话直接复用。",
+      "en": "Reflect on recent successes or corrections to capture reusable skills or rules."
+    },
+    "boost": {
+      "zh": "启动 Boost 多智能体编排器攻坚高复杂度研发任务",
+      "cat": "builtin",
+      "detail": "适用场景：单次对话难以驾驭的复杂工程排障、多阶段改造或深度代码分析。通过编排器调度多层执行与校验节点，提升复杂场景下的首轮成功率。",
+      "en": "Invoke the Boost multi-agent orchestrator for complex tasks."
+    },
+    "a11y-debugging": {
+      "zh": "借助 Chrome DevTools 排查网页无障碍访问与对比度缺陷",
+      "cat": "debug_test",
+      "detail": "适用场景：需要按照 web.dev 规范检查页面语义化 HTML、ARIA 属性、键盘焦点流、触控热区或色彩对比度时。调用 Chrome DevTools MCP 抓拍无障碍树与实测节点属性，快速定位整改项。",
+      "en": "Uses Chrome DevTools MCP for accessibility (a11y) debugging and auditing based on web.dev guidelines."
+    },
+    "access-protected-vercel-deployment": {
+      "zh": "访问并测试受登录认证或部署保护拦截的 Vercel 预览环境",
+      "cat": "security",
+      "detail": "适用场景：需要对开启了 Vercel Authentication、SSO 或密码保护的预览链接做自动化测试时。指导合法获取绕过保护令牌或鉴权会话，确保预览验证链路正常打通。",
+      "en": "Access and test Vercel deployments protected by Vercel Authentication, SSO, or Deployment Protection."
+    },
+    "agents-sdk": {
+      "zh": "基于 Cloudflare Agents SDK 构建调试有状态智能体应用",
+      "cat": "cloud_infra",
+      "detail": "适用场景：在 Cloudflare 边缘网络开发具备持久化状态、定时调度或 WebSocket 实时通信的 AI 智能体时。依托 agents 包与 Durable Objects 底座，支持状态自动同步、休眠唤醒及工具调用编排。",
+      "en": "Build, debug, or review Cloudflare Agents SDK applications using the agents package."
+    },
+    "agy-customizations": {
+      "zh": "Antigravity 定制系统总览：技能、规则、插件、钩子与 MCP",
+      "cat": "workflow",
+      "detail": "适用场景：想系统了解 Antigravity 各层定制机制的加载优先级，或准备动手编写技能、规则、插件与 MCP 时。全面解析目录发现规则与最佳实践，是配置个性化环境的权威参考手册。",
+      "en": "Comprehensive guide for the Antigravity Customization System (skills, rules, plugins, hooks, MCP)"
+    },
+    "ai-gateway": {
+      "zh": "Vercel AI Gateway 统一路由、预算限额与多模型回退",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要统一管理多家大模型 API 密钥（BYOK）、配置故障自动降级路由、做请求缓存或统计 Token 成本时。通过单网关入口集中控制限流、观测日志与预算告警，无需修改各处业务代码。",
+      "en": "Vercel AI Gateway guidance for setup, model discovery, authentication, routing, fallbacks, virtual models, evaluation models, BYOK, budgets, spend reporting, observability,..."
+    },
+    "ai-sdk": {
+      "zh": "Vercel AI SDK 专家指南：流式对话、结构化输出与工具调用",
+      "cat": "cloud_infra",
+      "detail": "适用场景：使用 JavaScript/TypeScript 构建 AI 聊天界面、文本生成、结构化 JSON 输出、Embedding 或多步智能体时。统一封装主流大模型驱动接口与 React 前端流式 Hook，加速生成式功能稳定上线。",
+      "en": "Vercel AI SDK expert guidance."
+    },
+    "antigravity-guide": {
+      "zh": "Antigravity 桌面端、命令行与开发工具全景功能导航",
+      "cat": "workflow",
+      "detail": "适用场景：询问 Antigravity 2.0、agy 命令行、Python SDK、快捷键、工作流或斜杠命令怎么用时。提供功能地图与快速查阅索引，帮助用户与智能体迅速找到对应官方入口与用法。",
+      "en": "Comprehensive guide, quick reference, and sitemap for Google Antigravity, CLI, IDE, and SDK",
+      "aliases": [
+        "antigravity_guide"
+      ]
+    },
+    "api-and-interface-design": {
+      "zh": "设计稳定清晰的 API 接口、类型契约与前后端模块边界",
+      "cat": "code",
+      "detail": "适用场景：设计 REST 或 GraphQL 端点、定义跨模块类型契约或划分前后端职责边界时。强调向后兼容、清晰错误语义与最小暴露原则，防止接口频繁破坏性变更拖累联调。",
+      "en": "Guides stable API and interface design."
+    },
+    "artifacts": {
+      "zh": "使用 Cloudflare Artifacts 在边缘构建兼容 Git 的版本化存储",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要从 Workers、REST API 或标准 Git 客户端动态创建、分叉或导入版本化代码与资产仓库时。利用 env.ARTIFACTS 绑定与仓库作用域令牌安全推送提交，实现高并发隔离存储管理。",
+      "en": "Build, debug, or review code that uses Cloudflare Artifacts, Git-compatible versioned storage, from Workers, the REST API, or Git clients."
+    },
+    "ask-matt": {
+      "zh": "工作流技能路由向导：拿不准该调用哪个技能时先向它咨询",
+      "cat": "workflow",
+      "detail": "适用场景：面对众多研发与协作技能，不确定当前需求最适合触发哪一条标准流程时。充当仓库内全部技能的智能路由器，结合任务上下文为你匹配推荐最省力的执行路径。",
+      "en": "Ask which skill or flow fits your situation. A router over the skills in this repo."
+    },
+    "auth": {
+      "zh": "在 Next.js 应用中集成 Clerk、Auth0 等主流身份认证方案",
+      "cat": "security",
+      "detail": "适用场景：为 Web 应用接入用户登录注册、会话管理或第三方账号体系时。覆盖 Clerk、Better Auth、Descope、Auth0 与 Sign in with Vercel 等方案选型及中间件鉴权配置。",
+      "en": "Authentication integration guidance — Clerk (native Vercel Marketplace), Better Auth, Descope, and Auth0 setup for Next.js applications, plus Sign in with Vercel, Vercel..."
+    },
+    "basin": {
+      "zh": "Cloudflare Basin 数据流管道、目录表与查询分析排障",
+      "cat": "cloud_infra",
+      "detail": "适用场景：通过管道将高频事件流式写入 R2 Iceberg 数据湖表、管理目录表结构或执行在线 SQL 查询分析时。同时兼容早期 Data Platform、Pipelines 及 R2 SQL 命名体系，快速定位写入延迟问题。",
+      "en": "Build and troubleshoot Cloudflare Basin analytics workflows with Basin Pipelines, Basin Catalog, and Basin SQL."
+    },
+    "best-practices": {
+      "zh": "说明 Mobbin 设计参考技能的能力边界与组合使用策略",
+      "cat": "research",
+      "detail": "适用场景：准备调用 Mobbin 检索线上应用截图或做界面改版前，确定该选哪项技能组合。明确列出各技能适用范围与局限，在 Mobbin 并不契合当前需求时及时建议改用更合适工具。",
+      "en": "Tells your agent what Mobbin can and can't do and how the Mobbin skills work together, so it picks the right one or says when Mobbin isn't the right tool."
+    },
+    "bootstrap": {
+      "zh": "自动化引导并打通依赖 Vercel 托管资源的代码仓库本地环境",
+      "cat": "cloud_infra",
+      "detail": "适用场景：拉取新仓库或修复损坏的本地开发环境，涉及 Vercel 项目关联、数据库与认证集成拉取时。按安全顺序自动完成项目链接、环境变量拉取（env pull）与首次建库启动校验，避免缺配置报错。",
+      "en": "Project bootstrapping orchestrator for repos that depend on Vercel-linked resources (databases, auth, and managed integrations)."
+    },
+    "botid": {
+      "zh": "使用 Vercel BotID 防护关键接口与服务端动作免遭脚本刷量",
+      "cat": "security",
+      "detail": "适用场景：登录、注册、提交表单或高成本接口面临自动化机器人与爬虫恶意调用时。指导在代码层面接入 botid 依赖包完成人机校验，拦截异常流量同时减少对正常用户的打扰。",
+      "en": "Protect specific routes and server actions from bots in code with Vercel BotID (`botid` npm package)."
+    },
+    "browser-testing-with-devtools": {
+      "zh": "通过 Chrome DevTools MCP 在真实浏览器中验证界面与网络",
+      "cat": "debug_test",
+      "detail": "适用场景：前后端功能联调或复现仅在真机浏览器出现的渲染、控制台报错及接口异常时。可读取 DOM 结构、捕获 Console 报错与 Network 耗时分布，基于真实运行时数据完成端到端检验。",
+      "en": "Tests in real browsers via Chrome DevTools MCP."
+    },
+    "build-agents": {
+      "zh": "从零设计并搭建通用 AI 智能体与多智能体系统的架构总纲",
+      "cat": "cloud_infra",
+      "detail": "适用场景：接到新建工具调用代理、长程持久化智能体或定时自动运行代理的通用研发需求时。统筹状态持久化、工具权限边界、错误恢复与流式反馈选型，帮助在开工前搭好稳健可靠的智能体骨架。",
+      "en": "Default guidance for building AI agents."
+    },
+    "canva-brand-check": {
+      "zh": "对照品牌规范核查 Canva 设计稿配色、字体与标识合规性",
+      "cat": "design",
+      "detail": "适用场景：设计稿交付前需要核对是否偏离品牌视觉手册时。只读扫描目标 Canva 作品并精准指出色板偏移、违规字体、Logo 误用及语气不符的文案问题，不会擅自改动原稿内容。",
+      "en": "Check a Canva design against a brand kit and report where it diverges — off-palette colors, non-brand fonts, logo misuse, and off-tone copy.",
+      "aliases": [
+        "brand-check",
+        "canva:brand-check"
+      ]
+    },
+    "canva-bulk-create": {
+      "zh": "依据表格数据结合 Canva 品牌模板一键批量套版生成设计",
+      "cat": "design",
+      "detail": "适用场景：需要根据商品清单、CSV 或 JSON 数据为每条记录批量生成海报或卡片时。将表格字段自动映射到模板占位符，逐行生成独立可编辑的 Canva 设计稿并汇总返回链接。",
+      "en": "Bulk-create Canva designs from tabular data using a brand template with autofill fields, producing one design per row.",
+      "aliases": [
+        "bulk-create",
+        "canva:bulk-create"
+      ]
+    },
+    "canva-cli": {
+      "zh": "通过 Canva CLI 命令行调用接口批量管理设计与导出资产",
+      "cat": "design",
+      "detail": "适用场景：需要以脚本化或命令行方式与 Canva REST API 交互，处理本地文件上传、文件夹整理或批量导出高清成图时。适合嵌入自动化流水线或由编码智能体直接执行批处理任务。",
+      "en": "Use the Canva CLI (`canva api`) for Canva REST API workflows with local files, scripts, and coding agents.",
+      "aliases": [
+        "canva:cli",
+        "cli"
+      ]
+    },
+    "canva-design-feedback": {
+      "zh": "读取 Canva 设计稿并输出结构化的版式、文案与视觉评审建议",
+      "cat": "design",
+      "detail": "适用场景：演示文稿、海报或传单初稿完成后，希望获得专业设计师视角的客观诊断时。只读检查视觉层级、留白间距、对比度、文案一致性与可读性，提出具体可落地的改进点。",
+      "en": "Read a Canva design and return structured, actionable design feedback — visual hierarchy, copy/messaging, layout & spacing, consistency, readability, and accessibility.",
+      "aliases": [
+        "get-design-feedback",
+        "canva:get-design-feedback"
+      ]
+    },
+    "canva-edit-design": {
+      "zh": "安全修改现有 Canva 设计稿中的文案、音视频素材与字体样式",
+      "cat": "design",
+      "detail": "适用场景：需要直接在现有 Canva 页面中替换文字、更换图片视频、调整字号对齐颜色或更新标题时。充当底层安全编辑引擎，精准定位节点并保留原有版面结构不被意外破坏。",
+      "en": "Make edits to an existing Canva design — change or fix text, replace/insert/delete images and videos, reformat text (size, weight, style, color, alignment, lists, line height),...",
+      "aliases": [
+        "edit-design",
+        "canva:edit-design"
+      ]
+    },
+    "canva-implement-feedback": {
+      "zh": "汇总结算 Canva 评论区审阅意见并逐条落地修改设计稿",
+      "cat": "design",
+      "detail": "适用场景：团队在 Canva 设计稿上留下了大量批注讨论，需要快速消化并批量改稿时。自动通读全部评论线程，直接落实清晰明确的修改指令，并将存在分歧的决策项单独标出请人拍板。",
+      "en": "Implement reviewer feedback on a Canva design.",
+      "aliases": [
+        "implement-feedback",
+        "canva:implement-feedback"
+      ]
+    },
+    "canva-resize-for-social-media": {
+      "zh": "将一套 Canva 营销主视觉一键延展适配为多社交平台尺寸",
+      "cat": "design",
+      "detail": "适用场景：一套活动物料需要同步投放到小红书、TikTok、Instagram、YouTube 或 X 等渠道时。自动按平台规范生成多尺寸延展副本并保留编辑链接，如需重新构图改文案可配合 edit-design 使用。",
+      "en": "Create channel-ready variants of an existing Canva campaign design.",
+      "aliases": [
+        "resize-for-social-media",
+        "canva:resize-for-social-media"
+      ]
+    },
+    "cdn-caching": {
+      "zh": "深度排查 Vercel CDN 缓存命中率、刷新失效与增量渲染状态",
+      "cat": "cloud_infra",
+      "detail": "适用场景：线上页面命中率偏低、内容更新后迟迟未刷新或发现缓存费用异常上涨时。通过核查逐请求的 cacheReason 与 ppr_state 响应头，精准调优 ISR 缓存时间、PPR 局部预渲染与按标签失效策略。",
+      "en": "Debug Vercel CDN caching — cache hit rate, stale content, revalidation behavior, ISR + PPR, per-request cache reasons (cacheReason) and PPR state (ppr_state), and costs."
+    },
+    "cf-cli": {
+      "zh": "使用 Cloudflare 官方命令行工具管理 Workers 与公开接口",
+      "cat": "cloud_infra",
+      "detail": "适用场景：在终端一站式完成账号登录、查找官方 API Schema、开发部署 Workers 以及管理 DNS、D1、KV 与 R2 资源时。协助快速检索命令用法并理清项目中 cf CLI（Beta）与 Wrangler 的协作分工。",
+      "en": "Cloudflare's official cf CLI (beta) for the public Cloudflare API and Workers projects."
+    },
+    "chat-sdk": {
+      "zh": "使用 Vercel Chat SDK 一套代码对接多平台企业聊天机器人",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要同时在 Slack、Telegram、Discord、Teams、GitHub 或 Linear 上提供统一机器人交互体验时。涵盖 Chat 核心类、各平台适配器、消息卡片、弹窗、流式回复与 Webhook 验签完整配置。",
+      "en": "Vercel Chat SDK expert guidance."
+    },
+    "chrome-devtools": {
+      "zh": "使用 Chrome DevTools MCP 开展网页调试、自动化与性能抓取",
+      "cat": "debug_test",
+      "detail": "适用场景：开发过程中需要模拟用户点击、排查页面交互报错或采集运行时性能数据时。通过标准 MCP 工具链直接驱动浏览器执行调试脚本，注意 --slim 精简模式下不适用此技能。",
+      "en": "Uses Chrome DevTools via MCP for efficient debugging, troubleshooting and browser automation."
+    },
+    "ci-cd-and-automation": {
+      "zh": "自动化搭建并调优 CI/CD 构建、质量门禁与发布流水线",
+      "cat": "git_ops",
+      "detail": "适用场景：从零配置持续集成流水线、补充自动单测卡点或优化发布部署策略时。覆盖构建缓存、测试并行化、状态检查及分级上线流程设计，确保每次合入均有可靠质量护栏。",
+      "en": "Automates CI/CD pipeline setup."
+    },
+    "claude-handoff": {
+      "zh": "将当前对话状态一键打包并移交给全新后台智能体接续执行",
+      "cat": "workflow",
+      "detail": "适用场景：当前主对话已经完成调研对齐，希望立刻派发给后台独立智能体在干净上下文中动手落地时。自动整理上下文摘要并拉起后台任务接手推进，释放当前会话专注其他事项。",
+      "en": "Hand the current conversation off to a fresh background agent that picks up the work immediately."
+    },
+    "client-side-security": {
+      "zh": "配置 CSP 内容安全策略与脚本完整性监控以防护浏览器端攻击",
+      "cat": "security",
+      "detail": "适用场景：需要防范 XSS 跨站脚本注入或第三方前端脚本被篡改（Magecart 攻击）时。协助在 Vercel 项目中合理收紧 Content-Security-Policy 响应头并开启页面脚本完整性监测。",
+      "en": "Protect what runs in your users' browsers on Vercel with a Content-Security-Policy header and Page Integrity script monitoring."
+    },
+    "cloudflare": {
+      "zh": "Cloudflare 平台插件：开发部署边缘函数、存储与智能服务",
+      "en": "Build, deploy and manage apps on Cloudflare Workers, storage and AI, with platform skills and the Cloudflare API through one MCP server.",
+      "cat": "cloud_infra",
+      "aliases": [
+        "Cloudflare"
+      ],
+      "detail": "适用场景：规划云原生应用架构，需要在 Workers、Pages、D1、KV、R2、Durable Objects 与 AI 服务间做组合选型时。既提供业务场景对比推荐，也支持通过官方 MCP 直接查询与管理账户云资源。"
+    },
+    "cloudflare-app-bootstrap": {
+      "zh": "连通本地绑定密钥与初始数据，快速跑通 Cloudflare Workers",
+      "cat": "cloud_infra",
+      "detail": "适用场景：新建或克隆 Cloudflare Workers 仓库后，需要配置 D1/KV/R2 绑定、本地密钥与测试种子数据以跑通真实请求时。注重本地启动联调与端到端冒烟验证，新建工程先配合选型或 cf-cli 完成。",
+      "en": "Get a Cloudflare Workers app to a working local request by connecting its bindings, secrets, and initial data, then verifying real application behavior."
+    },
+    "cloudflare-email-service": {
+      "zh": "配置与排查 Cloudflare 邮件发送及智能路由投递集成链路",
+      "cat": "cloud_infra",
+      "detail": "适用场景：在 Cloudflare 平台上搭建事务性发信能力、自定义域名收件路由规则或排查邮件退信与验证失败时。协助核对 DNS 解析记录（SPF/DKIM）、Workers 邮件触发器与投递状态配置。",
+      "en": "Implement or troubleshoot Cloudflare Email Sending and Email Routing integrations and their delivery configuration."
+    },
+    "cloudflare-one": {
+      "zh": "设计配置与排障 Cloudflare One 零信任安全与 SASE 访问策略",
+      "cat": "cloud_infra",
+      "detail": "适用场景：搭建企业内网零信任访问、排查 Cloudflare Access 拦截策略，或让非浏览器爬虫/脚本安全访问受保护 API 时。涵盖服务令牌配置、Tunnel 隧道连通诊断及精细化策略审查。",
+      "en": "Design, configure, troubleshoot, or review Cloudflare One Zero Trust and SASE deployments."
+    },
+    "cloudflare-one-migrations": {
+      "zh": "规划从传统 VPN 或安全网关平滑迁移至 Cloudflare One 方案",
+      "cat": "cloud_infra",
+      "detail": "适用场景：企业准备淘汰老旧硬件 VPN、SWG 或其他厂商 SASE 平台并迁移至 Cloudflare 零信任体系时。系统梳理现有访问规则映射、能力差异缺口评估与分批灰度割接路线图，确保迁移过程不断网。",
+      "en": "Assess and plan migrations from existing VPN, SWG, or SASE platforms to Cloudflare One, including policy mapping, parity gaps, and rollout."
+    },
+    "code-review": {
+      "zh": "基于基准提交沿规范标准与需求规格双轴深度审查代码变更",
+      "cat": "code",
+      "detail": "适用场景：需要复查某分支、PR 或工作区自指定基线提交以来的全部改动时。通过并行子代理分别对照仓库编码规范与原始需求规格开展双轴交叉评审，并列呈现高信号改进意见。",
+      "en": "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes — Standards (does the code follow this repo's documented coding standards?) and Spec..."
+    },
+    "code-review-and-quality": {
+      "zh": "代码合并前开展多维度质量审查，排查潜在缺陷与维护风险",
+      "cat": "code",
+      "detail": "适用场景：准备合并他人、自己或 AI 代理编写的分支代码或审阅内联 Diff 片段前。从正确性、边界条件、可读性与测试覆盖等多轴打分评估，把隐患拦截在合入主干之前。",
+      "en": "Conducts multi-axis code review."
+    },
+    "code-simplification": {
+      "zh": "在不改变外部行为的前提下精简重构冗杂代码提升可读性",
+      "cat": "code",
+      "detail": "适用场景：现有功能可以跑通但嵌套过深、逻辑重复或日积月累变得难以维护扩展时。安全提炼公共辅助函数、拍平条件分支与消除冗余状态，在严格保持原行为不变的同时降低认知负担。",
+      "en": "Simplifies code for clarity."
+    },
+    "codebase-design": {
+      "zh": "深模块设计原则指南：合理划定接缝降低耦合与理解成本",
+      "cat": "code",
+      "detail": "适用场景：需要优化现有模块接口、寻找可下沉深化的抽象层次、决定拆分接缝位置或提升代码可测试性与 AI 可导航性时。以简洁接口隐藏复杂实现细节，避免碎片化过度拆分。",
+      "en": "Shared vocabulary for designing deep modules."
+    },
+    "constraint-driven-development": {
+      "zh": "把项目质量红线写成硬性契约，严防执行过程悄悄降标妥协",
+      "cat": "code",
+      "detail": "适用场景：尚未立下书面质量底线，或代理总靠加忽略注释、跳过单测与删减断言来强行通过检查时。引导对齐可观测性、性能与覆盖率阈值并写入 CONSTRAINTS.md，全程巡检拦截降标行为。",
+      "en": "Establishes a project's quality bar as a written contract and stops agents quietly lowering it."
+    },
+    "context-engineering": {
+      "zh": "优化智能体上下文结构与规则配置，防止长会话质量退化",
+      "cat": "research",
+      "detail": "适用场景：新项目开启、切换复杂任务域或发现助手随着对话变长开始遗忘规范、输出下滑时。系统精简并分层组织规则文件与上下文入口，把关键约束留在高注意力区域以提升执行稳定度。",
+      "en": "Optimizes agent context setup."
+    },
+    "cookie-debugging": {
+      "zh": "借助 Chrome DevTools 排查网页 Cookie、登录态与鉴权报错",
+      "cat": "debug_test",
+      "detail": "适用场景：遇到登录重定向死循环、会话提前失效、Set-Cookie 未生效或跨域 SameSite/Partitioned 警告时。实时核查请求头与存储中的 Cookie 属性及隐私合规横幅，精准定位鉴权断点。",
+      "en": "Uses Chrome DevTools MCP for inspecting, debugging, and testing cookies, session state, authentication issues, and cookie consent compliance."
+    },
+    "create-a-backend": {
+      "zh": "后端架构选型指南：统筹函数、容器、队列与托管数据库方案",
+      "cat": "code",
+      "detail": "适用场景：规划新建或迁移 API 与后端服务，需要在无服务器函数、常驻容器、守护进程、工作流、消息队列及托管数据库间权衡时。给出适配运行时的稳妥选型与分层架构建议。",
+      "en": "Backend architecture guidance."
+    },
+    "custom-metrics": {
+      "zh": "在 Vercel 函数中上报并查询自定义业务与性能监控指标",
+      "cat": "cloud_infra",
+      "detail": "适用场景：除了基础 HTTP 耗时外，还需统计模型调用次数、队列堆积量或核心转化指标等业务观测数据时。指导以低开销方式在服务端埋点上报指标，并配合监控视图分析变化趋势与异常波动。",
+      "en": "Emit and query Vercel Custom Metrics."
+    },
+    "daemons": {
+      "zh": "在 Vercel 平台上基于容器镜像配置运行后台常驻守护进程",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要运行长连接消费者、WebSocket 监听或重型常驻后台任务而超出无服务器函数时长限制时。指导编写适配 Dockerfile 并在 vercel.json 的 daemons 字段中正确声明资源配额与健康检查。",
+      "en": "Vercel Daemons guidance — long-running background workers built from a Dockerfile and declared under the `daemons` key in vercel.json."
+    },
+    "debug-optimize-lcp": {
+      "zh": "借助 Chrome DevTools 诊断并优化页面最大内容绘制时间",
+      "cat": "debug_test",
+      "detail": "适用场景：网页首屏加载偏慢、Lighthouse 评分受最大内容绘制指标（LCP）拖累时。利用 Chrome DevTools 性能录制拆解关键请求链、资源阻塞与渲染延迟，给出针对性的加载提速方案。",
+      "en": "Guides debugging and optimizing Largest Contentful Paint (LCP) using Chrome DevTools MCP tools."
+    },
+    "debugging-and-error-recovery": {
+      "zh": "系统化根因调试法：复现定位并彻底修复报错与构建失败",
+      "cat": "debug_test",
+      "detail": "适用场景：单元测试突然挂掉、构建中断、昨日正常的功能今日异常或出现莫名报错时。拒绝盲目猜改，引导通过稳定复现、二分缩小范围与验证假设的方式锁定真正根因并一次改对。",
+      "en": "Guides systematic root-cause debugging."
+    },
+    "deployments-cicd": {
+      "zh": "指导 Vercel 项目部署、预览晋升、一键回滚与 CI 配置",
+      "cat": "git_ops",
+      "detail": "适用场景：排查 Vercel 部署失败、配置 GitHub Actions 预构建（--prebuilt）流水线或线上版本回滚时。提供标准部署检查与环境隔离实践，保障预览与生产环境稳定切换。",
+      "en": "Vercel deployment and CI/CD expert guidance."
+    },
+    "deprecation-and-migration": {
+      "zh": "安全下线旧系统接口并实施不停机生产数据库平滑迁移",
+      "cat": "git_ops",
+      "detail": "适用场景：需要淘汰老旧 API 协议、切换底层实现或对在线数据库做改名删列操作时。采用扩展-收缩（expand/contract）两阶段策略，确保迁移过程业务零中断且支持随时回退。",
+      "en": "Manages deprecation and migration."
+    },
+    "design-taste-frontend": {
+      "zh": "高审美前端界面设计：拒绝千篇一律模板感，先定调性再落地",
+      "cat": "design",
+      "detail": "适用场景：构建产品官网落地页、个人作品集或对老旧界面开展视觉改版升级时。先通读业务简报推导契合品牌调性的设计系统与动效节奏，再高质量实现，并在交付前执行严格界面自检。",
+      "en": "Anti-slop frontend skill for landing pages, portfolios, and redesigns.",
+      "aliases": [
+        "taste-skill"
+      ]
+    },
+    "diagnosing-bugs": {
+      "zh": "针对疑难故障与性能突然回退的系统化定位诊断闭环",
+      "cat": "debug_test",
+      "detail": "适用场景：常规日志看不出头绪的偶现崩溃、抛错或接口突然变慢问题。构建从症状采样、调用链对比到隔离验证的诊断闭环，逐步排除干扰变量直至定位核心瓶颈或缺陷。",
+      "en": "Diagnosis loop for hard bugs and performance regressions. Use when the user says \"diagnose\"/\"debug this\", or reports something broken/throwing/failing/slow."
+    },
+    "documentation-and-adrs": {
+      "zh": "沉淀架构决策记录（ADR）与面向团队成员的公共技术文档",
+      "cat": "research",
+      "detail": "适用场景：变更公开 API 契约、上线核心特性或做出重要架构取舍需要保留来龙去脉时。指导编写结构清晰的背景、备选对比、最终决定与影响范围文档，方便未来工程师与智能体快速接手。",
+      "en": "Records decisions and documentation."
+    },
+    "domain-modeling": {
+      "zh": "梳理并打磨项目核心领域模型与统一业务通用语言规范",
+      "cat": "code",
+      "detail": "适用场景：团队内部概念叫法混杂导致沟通与代码命名歧义，或需要为关键架构决策落盘定调时。帮助提炼清晰的领域实体、边界上下文与术语表，让代码命名与业务心智保持一致。",
+      "en": "Build and sharpen a project's domain model."
+    },
+    "domains": {
+      "zh": "通过 Vercel 控制台或命令行检索、注册、绑定及管理域名解析",
+      "cat": "cloud_infra",
+      "detail": "适用场景：查询域名可注册状态与价格、为线上项目绑定自定义域名、配置 DNS 解析记录或校验域名所有权时。涵盖域名转移续费与自动 HTTPS 证书签发排查，确保站点域名快速稳定生效。",
+      "en": "Search, register, connect, transfer, and renew domain names on Vercel using the CLI or Domains Registrar API."
+    },
+    "doubt-driven-development": {
+      "zh": "敲定重要方案前拉起独立全新视角开展对抗式挑刺审查",
+      "cat": "code",
+      "detail": "适用场景：在生产鉴权、高危数据迁移、安全敏感逻辑或陌生代码库中做重大技术决策时。通过无历史包袱的对抗审查逐条拷问隐含假设与失败模式，用前期几分钟验证省下后期昂贵排障。",
+      "en": "Subjects every non-trivial decision to a fresh-context adversarial review before it stands."
+    },
+    "durable-objects": {
+      "zh": "开发与调试 Cloudflare Durable Objects 强一致持久化状态节点",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要实现分布式锁、实时多人协作房间、限流器或单实例强一致状态协调服务时。规范 Alarm 定时闹钟、内置 SQLite 存储读写与 Hibernation WebSocket 休眠保活机制，避免并发状态竞争。",
+      "en": "Build, debug, or review Cloudflare Durable Objects code for persistent state and coordination."
+    },
+    "env-vars": {
+      "zh": "安全管理 Vercel 环境变量、密钥分级配置与 OIDC 短期令牌",
+      "cat": "cloud_infra",
+      "detail": "适用场景：处理本地 .env 文件同步、使用 vercel env 命令、区分 Secret 与普通配置或集成 OIDC 无密钥鉴权时。严格防范敏感密钥误提交进客户端包或代码仓，理清预览与生产多环境覆盖优先级。",
+      "en": "Vercel environment variable expert guidance."
+    },
+    "eve": {
+      "zh": "基于 eve 框架构建、调试与运维持久化 AI 智能体应用",
+      "cat": "cloud_infra",
+      "detail": "适用场景：开发需要跨长周期保持状态、自动断点恢复与事件驱动的 AI 代理系统时。提供 eve 框架核心抽象、状态机持久化写法与运行日志排障指南，让复杂智能体逻辑更易维护。",
+      "en": "eve framework guidance for durable AI agents and agent-powered applications."
+    },
+    "extension-to-functions-codebase": {
+      "zh": "将 Firebase 扩展源码安全转换为独立可维护云函数代码库",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要将官方 Firebase Extension 改造为自定义独立 Cloud Functions 项目或发布为独立 npm 包时。系统处理 V1 到 V2 触发器升级、生命周期钩子适配及声明式安全权限迁移，摆脱扩展黑盒限制。",
+      "en": "Skill for converting an installed Firebase Extension (or extension source) into a standalone Cloud Functions for Firebase codebase or publishable npm package, including V1 to...",
+      "aliases": [
+        "extension_to_functions_codebase"
+      ]
+    },
+    "figma-3d-transforms": {
+      "zh": "在 Figma 画布中为图层添加三维透视、倾斜与景深视差效果",
+      "cat": "design",
+      "detail": "适用场景：平面 2D 旋转无法表现立体卡片、等距视角或纵深透视层次时。指导在 Figma 中准确配置 Z 轴旋转、透视角度与空间视差属性，让静态组件或展示图呈现自然的三维空间立体感。",
+      "en": "Add or edit 3D transforms — depth, perspective, z-axis rotation, tilt, isometric, and parallax looks that flat 2D rotation cannot express."
+    },
+    "figma-code-connect": {
+      "zh": "编写与维护 Figma Code Connect 映射模板打通设计与组件库",
+      "cat": "design",
+      "detail": "适用场景：团队希望在 Figma 检视面板直接显示真实的 React/Vue 组件代码片段与属性映射时。协助创建并更新 .figma.ts 或 .figma.js 映射文件，建立设计稿与线上源码库的双向精准绑定。",
+      "en": "Creates and maintains Figma Code Connect template files that map Figma components to code snippets."
+    },
+    "figma-code-workflows": {
+      "zh": "将本地 HTML 或项目代码双向同步导入 Figma 画布与代码层",
+      "cat": "design",
+      "detail": "适用场景：已有线上页面源码或本地原型 HTML，希望反向导入 Figma 生成可编辑图层或同步 GitHub 代码变更时。桥接本地仓库与 Figma 设计空间，减少设计师从头重画既有页面的重复劳动。",
+      "en": "Use this skill to bring an existing local project, HTML file, or GitHub repo into Figma as code, or to pull GitHub updates into linked Figma code."
+    },
+    "figma-create-new-file": {
+      "zh": "调用工具新建 Figma Design、FigJam 或 Slides 文件前必读规范",
+      "cat": "design",
+      "detail": "适用场景：用户要求从头创建新的 Figma 设计稿、白板或演示文稿时。属于强制前置规范，每次调用 create_new_file 接口前必须加载，确保文件命名、团队空间归属与权限初始化符合要求。",
+      "en": "Always use this skill when the user wants to create a new Figma Design, FigJam, or Slides file. You MUST invoke this skill BEFORE every `create_new_file` tool call."
+    },
+    "figma-design-to-code": {
+      "zh": "读取 Figma 设计上下文并将视觉稿准确还原为前端代码前必读",
+      "cat": "design",
+      "detail": "适用场景：准备根据 Figma 链接将页面或组件转化为前端实现代码时。调用 get_design_context MCP 工具前必须先加载本规范，确保正确提取设计令牌、间距栅格与组件复用边界而不硬编码。",
+      "en": "**MANDATORY prerequisite** — you MUST invoke this skill BEFORE calling the `get_design_context` Figma MCP tool."
+    },
+    "figma-generate-design": {
+      "zh": "将应用页面结构或多区块网页布局自动还原生成至 Figma 画布",
+      "cat": "design",
+      "detail": "适用场景：需要快速把多区块产品页面、业务表单或应用视图直接绘制到 Figma 画布中供评审时。需配合 figma-use 基础规范一起使用，按标准自动布局与样式层级生成整洁可维护的设计图层。",
+      "en": "Use this skill alongside figma-use when the task involves translating an application page, view, or multi-section layout into Figma."
+    },
+    "figma-generate-diagram": {
+      "zh": "调用 Figma 自动生成流程图、架构图或时序图工具前必读规范",
+      "cat": "design",
+      "detail": "适用场景：需要借助 Figma MCP 在 FigJam 或画布中自动绘制系统流程图、状态图或关系图时。在每次触发 generate_diagram 前强制加载，确保节点连接语法、配色对比度与布局方向准确无误。",
+      "en": "MANDATORY prerequisite — load this skill BEFORE every `generate_diagram` tool call."
+    },
+    "figma-generate-library": {
+      "zh": "从现有前端代码库反向提取并同步生成 Figma 设计变量与组件库",
+      "cat": "design",
+      "detail": "适用场景：项目先有了前端组件库与设计令牌，想在 Figma 中快速建立一套对齐的规范组件库时。自动扫描源码样式与变体定义，在 Figma 内生成规范化的颜色字号变量及组件集。",
+      "en": "Build or update a professional-grade design system in Figma from a codebase."
+    },
+    "figma-generative-plugins": {
+      "zh": "创建、修复或扩展可复用生成式 Figma 插件前的强制前置规范",
+      "cat": "design",
+      "detail": "适用场景：编写或迭代自动化生成设计稿的 Figma 插件脚本时。在调用 create_generative_plugin 或 update_generative_plugin 前必须先加载，避免插件沙盒 API 误用与节点树构建报错。",
+      "en": "**MANDATORY prerequisite** — load this skill before calling `create_generative_plugin` or `update_generative_plugin`."
+    },
+    "figma-implement-motion": {
+      "zh": "将 Figma 原型中的过渡动效与关键帧动画精准还原为前端代码",
+      "cat": "design",
+      "detail": "适用场景：设计师已在 Figma 中调好了精细的缓动曲线、弹性过渡或交互动画，需要工程化落地时。解析原型时间轴参数并输出生产级 CSS/Motion/GSAP 实现，忠实还原物理阻尼与节奏感。",
+      "en": "Translates Figma motion and animations into production-ready application code."
+    },
+    "figma-shaders": {
+      "zh": "在 Figma 中创建或迭代自定义着色器特效与程序化填充前必读",
+      "cat": "design",
+      "detail": "适用场景：需要为 Figma 元素编写渐变光影、噪点质感或程序化着色器填充效果时。调用 create_shader 或 update_shader 前必须先加载本规范，确保着色器语法安全兼容且渲染性能稳定。",
+      "en": "**MANDATORY prerequisite** — load this skill before calling `create_shader` or `update_shader`."
+    },
+    "figma-spec": {
+      "zh": "创建、阅读、编辑或评审 Figma 独立及内嵌式产品规格文档",
+      "cat": "design",
+      "detail": "适用场景：产品与研发直接在 Figma 或 FigJam 内嵌的 Spec 区域编写 PRD、RFC 与需求评审意见时。规定了读写与评论 Figma 规格文档的标准工具链，保证需求上下文与设计稿同源同步。",
+      "en": "This skill is required to create, read, edit, review, or comment on Figma specs."
+    },
+    "figma-swiftui": {
+      "zh": "实现 iOS SwiftUI 视图代码与 Figma 设计稿之间的双向精准转换",
+      "cat": "design",
+      "detail": "适用场景：苹果生态移动端开发需要将 Figma 界面转换为原生 SwiftUI 布局，或反向同步至设计稿时。针对苹果系统字体、SF Symbols、安全区与动态颜色做出专项适配映射，避免跨平台违和感。",
+      "en": "SwiftUI ↔ Figma translation."
+    },
+    "figma-use": {
+      "zh": "每次调用 use_figma 工具操作 Figma 画布前必须加载的基础规范",
+      "cat": "design",
+      "detail": "适用场景：任何通过 MCP 在 Figma 文件中创建、修改、查询或排布画布节点的操作。属于强制底层前置指南，规范了坐标系、自动布局、变量绑定与批量写入约定，防止画布结构被误改损坏。",
+      "en": "**MANDATORY prerequisite** — you MUST invoke this skill BEFORE every `use_figma` tool call."
+    },
+    "figma-use-figjam": {
+      "zh": "在 FigJam 协作白板场景下使用 use_figma 工具的专项操作规范",
+      "cat": "design",
+      "detail": "适用场景：需要在 FigJam 白板上批量生成便签、分组框、连线或头脑风暴看板时。需与 figma-use 基础规范搭配加载，针对白板特有的粘滞节点与连接线逻辑提供安全上下文指引。",
+      "en": "This skill helps agents use Figma's use_figma MCP tool in the FigJam context. Can be used alongside figma-use which has foundational context for using the use_figma tool."
+    },
+    "figma-use-motion": {
+      "zh": "借助 use_figma 工具为设计节点编写关键帧、缓动与时间轴动效",
+      "cat": "design",
+      "detail": "适用场景：需要在 Figma 中直接为图层添加、检查或微调动画关键帧、自定义动效样式与持续时间时。搭配 figma-use 一起使用，精确控制各时间节点属性插值，提升原型交互真实感。",
+      "en": "Motion / animation context for the `use_figma` MCP tool — animating Figma nodes via manual keyframes, animation styles, easing, and timeline duration."
+    },
+    "figma-use-slides": {
+      "zh": "在 Figma Slides 演示文稿模式下操作画布与排版页面的规范",
+      "cat": "design",
+      "detail": "适用场景：通过自动化工具在 Figma Slides 中新建幻灯片页、编排图文网格或调整演示模板样式时。配合 figma-use 一同加载，遵循幻灯片画布尺寸与母版样式约束，确保整套演示视觉统一。",
+      "en": "This skill helps agents use Figma's use_figma MCP tool in the Slides context. Can be used alongside figma-use which has foundational context for using the use_figma tool."
+    },
+    "figma-weave-workflows": {
+      "zh": "搭建或连线 Figma Weave AI 工作流图前的强制规则与接线约束",
+      "cat": "design",
+      "detail": "适用场景：使用 weave_* MCP 工具创建、编辑或连接 Figma Weave 生成式工作流有向无环图时。详细定义了节点选型、端口数据类型匹配与连线规范，注意仅运行现成工作流无需加载此规范。",
+      "en": "Use BEFORE building, editing or wiring up a Figma Weave workflow graph or AI pipeline with the weave_* MCP tools."
+    },
+    "firebase-ai-logic-basics": {
+      "zh": "在 Web 应用中快速集成 Firebase AI Logic 多模态与结构化推理",
+      "cat": "cloud_infra",
+      "detail": "适用场景：希望在客户端安全直接调用 Gemini 模型完成图文理解、多模态交互或结构化 JSON 输出时。涵盖初始化配置、App Check 防滥用安全防护与流式响应处理，避免在前端直接暴露 API 密钥。",
+      "en": "Official skill for integrating Firebase AI Logic (Gemini API) into web applications. Covers setup, multimodal inference, structured output, and security.",
+      "aliases": [
+        "firebase_ai_logic_basics"
+      ]
+    },
+    "firebase-app-hosting-basics": {
+      "zh": "使用 Firebase App Hosting 部署支持服务端渲染的全栈应用",
+      "cat": "cloud_infra",
+      "detail": "适用场景：将 Next.js 或 Angular 现代全栈应用部署到 Firebase 托管平台并连接 GitHub 自动发布时。详细指导 apphosting.yaml 配置、密钥托管、SSR 运行环境及 Blaze 计费前置条件检查。",
+      "en": "Deploys and manages full-stack web applications (Next.js, Angular) with Server-Side Rendering (SSR) using Firebase App Hosting.",
+      "aliases": [
+        "firebase_app_hosting_basics"
+      ]
+    },
+    "firebase-auth-basics": {
+      "zh": "配置 Firebase Authentication 用户登录认证、管理与权限规则",
+      "cat": "cloud_infra",
+      "detail": "适用场景：应用需要快速接入邮箱密码、Google/Apple 第三方登录、用户状态管理或配合数据库规则鉴权时。规范客户端登录流与服务端 Token 验签，保障多端用户身份体系安全可靠。",
+      "en": "Guide for setting up and using Firebase Authentication. Use this skill when the user's app requires user sign-in, user management, or secure data access using auth rules.",
+      "aliases": [
+        "firebase_auth_basics"
+      ]
+    },
+    "firebase-basics": {
+      "zh": "Firebase CLI 安装初始化、账号登录鉴权与项目切换基础指南",
+      "cat": "cloud_infra",
+      "detail": "适用场景：新机器初次配置 firebase-tools、解决无浏览器环境（--no-localhost）登录、新建切换项目或下载移动端配置文件时。注意具体业务部署、数据库或认证功能请转入对应专项技能处理。",
+      "en": "Provides foundational Firebase CLI setup, CLI installation, version checks (`firebase-tools@latest --version`), CLI login (including --no-localhost), project creation, project...",
+      "aliases": [
+        "firebase_basics"
+      ]
+    },
+    "firebase-crashlytics": {
+      "zh": "接入与配置 Firebase Crashlytics 崩溃监控及自定义错误上报",
+      "cat": "cloud_infra",
+      "detail": "适用场景：移动端或跨端应用上线前需要建立实时崩溃收集、符号表还原与非致命异常日志追踪体系时。覆盖各平台 SDK 初始化、调试符号自动上传及线上高频闪退问题聚合排查技巧。",
+      "en": "Comprehensive guide for Firebase Crashlytics, including provisioning and SDK usage.",
+      "aliases": [
+        "firebase_crashlytics"
+      ]
+    },
+    "firebase-data-connect": {
+      "zh": "安全构建并部署基于 PostgreSQL 的 Firebase 关系型数据后端",
+      "cat": "cloud_infra",
+      "detail": "适用场景：业务需要强关系型表结构、外键关联或实时查询同步，希望使用基于 Postgres 的 Firebase SQL/Data Connect 时。覆盖表 Schema 设计、鉴权指令编写及强类型多端 SDK 自动生成流程。",
+      "en": "Builds and deploys Firebase SQL Connect (aka Firebase Data Connect) backends with PostgreSQL securely.",
+      "aliases": [
+        "firebase_data_connect_basics"
+      ]
+    },
+    "firebase-firestore": {
+      "zh": "配置、数据建模与查询 Cloud Firestore 云端文档数据库",
+      "cat": "cloud_infra",
+      "detail": "适用场景：创建标准或企业版 Firestore 实例、设计集合文档结构、配置复合索引及多语言 SDK 实时监听查询时。注意涉及修改安全规则文件建议配合安全规则专用技能或审阅流执行。",
+      "en": "Sets up, manages, queries, and configures Cloud Firestore databases (Standard/Enterprise edition), including data modeling, security rules, indexes, and SDK integrations (Web,...",
+      "aliases": [
+        "firebase_firestore"
+      ]
+    },
+    "firebase-hosting-basics": {
+      "zh": "部署与配置经典 Firebase Hosting 静态网站与单页前端应用",
+      "cat": "cloud_infra",
+      "detail": "适用场景：发布纯静态站点、React/Vue 单页应用或微服务重写路由，需要配置自定义域名与预览通道时。详述 firebase.json 重定向、缓存头及多站点管理写法，SSR 全栈应用请改用 App Hosting。",
+      "en": "Deploys and configures classic Firebase Hosting for static websites, single-page apps (SPAs), and microservices.",
+      "aliases": [
+        "firebase_hosting_basics"
+      ]
+    },
+    "firebase-remote-config-basics": {
+      "zh": "管理 Firebase Remote Config 远程参数模板、特性开关与拉取",
+      "cat": "cloud_infra",
+      "detail": "适用场景：希望无需发版即可动态调整客户端文案、灰度开关或实验参数时。规范远端 JSON 模板下载发布、版本回滚、客户端默认值兜底以及 fetchAndActivate 实时监听生效策略。",
+      "en": "Manages Firebase Remote Config templates, feature flags, loading strategies, and SDKs (Android, iOS).",
+      "aliases": [
+        "firebase_remote_config_basics"
+      ]
+    },
+    "firebase-security-rules-auditor": {
+      "zh": "深度审计 Firestore 与云存储安全规则中的越权和提权漏洞",
+      "cat": "cloud_infra",
+      "detail": "适用场景：准备上线前对现有安全规则开展红队级安全体检或防刷校验时。重点排查角色绕过、新建与更新规则不一致、资源耗尽放大、字段类型缺失及 hasOnly 归属校验遗漏等高危隐患。",
+      "en": "Audits Firebase (Firestore, Cloud Storage) security rules for vulnerabilities, privilege escalation, role bypasses, create vs update inconsistencies, resource exhaustion, type...",
+      "aliases": [
+        "firebase_security_rules_auditor"
+      ]
+    },
+    "firestore-rules-creation": {
+      "zh": "设计、重构并加固生产级 Cloud Firestore 安全访问控制规则",
+      "cat": "cloud_infra",
+      "detail": "适用场景：从零编写或全面重构 firestore.rules 以实现严格基于身份与字段级的细粒度读写鉴权时。严格把控辅助函数复用、最小权限边界与模拟器单元测试覆盖，若环境配有专用规则子代理则优先委派。",
+      "en": "Designs, authors, refactors, and hardens production-grade Cloud Firestore Security Rules (firestore.rules).",
+      "aliases": [
+        "firestore_rules_creation"
+      ]
+    },
+    "flags-sdk": {
+      "zh": "使用 Flags SDK 在现代全栈框架中高效落地特性开关与实验",
+      "cat": "cloud_infra",
+      "detail": "适用场景：在 Next.js 或 SvelteKit 应用中引入标准化的特性开关（Feature Flags）以支撑灰度发布与 A/B 测试时。基于 flags npm 包提供服务端零闪烁预计算、边缘评估与本地调试工具栏支持。",
+      "en": "Implement feature flags in Next.js or SvelteKit code with the Flags SDK (`flags` npm package)."
+    },
+    "flagship": {
+      "zh": "基于 Cloudflare Flagship 实现边缘特性开关、灰度与分流控制",
+      "cat": "cloud_infra",
+      "detail": "适用场景：在 Workers 或接入 OpenFeature SDK 的服务中需要动态控制功能开关、按比例放量或紧急熔断开关时。涵盖绑定配置、受众定向规则、本地降级存储及 API 令牌安全调用写法。",
+      "en": "Build, debug, or review code that uses Cloudflare Flagship feature flags from Workers, OpenFeature SDKs, the evaluation API, or Wrangler."
+    },
+    "frameworks-on-cloudflare": {
+      "zh": "在 Cloudflare Workers 上构建、迁移并部署各类主流 Web 框架",
+      "cat": "cloud_infra",
+      "detail": "适用场景：将 Astro、SvelteKit、React Router、TanStack Start、Nuxt、Hono 或前后端分离 SPA 部署至 Cloudflare 边缘网络时。全面指导适配器配置、静态资源托管边界与边缘运行时兼容性处理。",
+      "en": "Build, migrate, and deploy web-framework applications on Cloudflare Workers."
+    },
+    "frontend-ui-engineering": {
+      "zh": "构建生产级、高响应且严格满足无障碍标准的前端交互界面",
+      "cat": "design",
+      "detail": "适用场景：开发或改写面向真实用户的网页页面、可复用组件与响应式布局时。从语义化结构、键盘可达性、状态流转管理到视觉精细度全面把关，交付脱离粗糙模板感的成熟产品级前端界面。",
+      "en": "Builds production-quality, accessible, responsive user-facing UIs."
+    },
+    "gateway-workers": {
+      "zh": "编写并排查 Cloudflare 网关策略触发的边缘中间件脚本",
+      "cat": "cloud_infra",
+      "detail": "适用场景：通过零信任网关 Forward 动作将特定 HTTP 流量转发给自定义 Workers 做鉴权、改写或审计时。规范 GatewayMiddleware 入口签名、上下文类型及请求继续转发控制逻辑。",
+      "en": "Build, debug, or review Cloudflare Workers invoked by the Forward action in Gateway HTTP policies, including the GatewayMiddleware entrypoint, Gateway types, context, and..."
+    },
+    "gemini-api-cli": {
+      "zh": "通过命令行工具调用 Gemini API 生成多模态媒体并做深度研究",
+      "cat": "cloud_infra",
+      "detail": "适用场景：在终端脚本或自动化流程中直接调用 gemini-api 完成图像、语音、音乐、视频生成、音视频转录或 Deep Research 时。免去手工编写样板代码，支持在受限沙盒代理中快速调用。",
+      "en": "Call the Gemini API from the shell with gemini-api."
+    },
+    "gemini-api-dev": {
+      "zh": "编写调用最新版 Gemini API 进行多模态生成与深度交互的代码",
+      "cat": "cloud_infra",
+      "detail": "适用场景：开发集成 Gemini 文本对话、图片视频理解、结构化输出、智能体工具调用或媒体生成的应用程序时。确保选用官方推荐的最新 SDK 与接口契约，避免写出旧版已淘汰的调用方式。",
+      "en": "Use this skill when writing code that calls the Gemini API for text generation, multi-turn chat, multimodal understanding, image generation, video generation, interactive world..."
+    },
+    "gemini-live-api-dev": {
+      "zh": "基于 Gemini Live API 构建低延迟双向实时音视频流交互应用",
+      "cat": "cloud_infra",
+      "detail": "适用场景：打造支持实时语音打断、视频流理解与非阻塞函数调用的语音助手或客服系统，或迁移老旧 Live 模型时。规范 WebSocket 会话建立、音频分片编码与模型版本平滑升级要点。",
+      "en": "Use this skill when building real-time, bidirectional streaming applications with the Gemini Live API, or migrating legacy Live models (2.0/2.5/3.1) to Gemini 3.8 Live."
+    },
+    "gemini-omni-flash-api": {
+      "zh": "调用 Gemini Omni 接口实现文生视频、图生视频与视频智能编辑",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要生成短视频、首尾帧平滑过渡动画、参考图/视频风格迁移或视频局部改写时。详细规范参考媒体输入格式、分辨率时长参数约束及异步轮询取回视频成片的最佳实践。",
+      "en": "Use this skill for generative video editing, text-to-video, image- and video-referenced video generation, first-frame-to-video, first-and-last-frame transitions, and video..."
+    },
+    "genie-4-live-world": {
+      "zh": "基于 Genie 4 实时交互世界模型构建可实时操控的仿真应用",
+      "cat": "cloud_infra",
+      "detail": "适用场景：依托 Live Interactions API 接入 models/genie-4 构建可随用户输入实时演化的交互式虚拟世界或物理仿真界面时。指导实时交互流建立、控制信号映射与低延迟画面渲染。",
+      "en": "Use this skill when building real-time interactive world generation and simulation apps with Genie 4 (models/genie-4) over the Live Interactions API (interactions.connect via..."
+    },
+    "git-guardrails-claude-code": {
+      "zh": "配置安全拦截钩子，阻止强推、硬重置等高危 Git 命令执行",
+      "cat": "git_ops",
+      "detail": "适用场景：希望防止 AI 代理误执行 git push、reset --hard、clean 或强删分支等破坏性操作时。自动生成并绑定前置校验钩子，在命令真正落盘或推送远端前及时拦停提示。",
+      "en": "Set up Claude Code hooks to block dangerous git commands (push, reset --hard, clean, branch -D, etc.) before they execute."
+    },
+    "git-workflow-and-versioning": {
+      "zh": "规范 Git 分支协作、脏工作区原子拆分提交与版本发布流程",
+      "cat": "git_ops",
+      "detail": "适用场景：需要整理零散本地改动为清晰的原子提交、发起 PR、并行管理多条开发线或发版打 Tag 时。覆盖语义化版本号递增、变更日志撰写与分支合并卫生检查。",
+      "en": "Structures git workflow practices."
+    },
+    "gpt-image-2-style-library": {
+      "zh": "从精选样式库挑选、分类或改写 GPT-Image-2 专业生图提示词",
+      "cat": "design",
+      "detail": "适用场景：需要为商品主图、海报、UI 插画或概念视觉撰写出图稳定、质感出众的提示词时。依托 awesome-gpt-image-2 仓库级模板库，提供风格标签、场景组合、常见避坑与参考案例对照。",
+      "en": "Choose GPT-Image2 / gpt-image-2 visual styles and industrial prompt templates from the awesome-gpt-image-2 style library."
+    },
+    "gpt-taste": {
+      "zh": "高阶 UX/UI 与 GSAP 动效工程规范，打造精致宽幅编辑排版",
+      "cat": "design",
+      "detail": "适用场景：构建强视觉冲击力的品牌官网或复杂滚动交互长页时。强调按结构化页面节奏组织排版、避免窄栏多行折行、运用紧凑网格布局与精确 GSAP ScrollTrigger 固定/层叠动效。",
+      "en": "Elite UX/UI & Advanced GSAP Motion Engineer.",
+      "aliases": [
+        "gpt-tasteskill"
+      ]
+    },
+    "grill-with-docs": {
+      "zh": "通过深度连续追问打磨方案设计，并同步产出决策与术语文档",
+      "cat": "research",
+      "detail": "适用场景：既想把模糊的技术方案彻底盘清，又希望顺手把对齐过程中的架构决策与专有词表沉淀下来时。在多轮审问式对齐的同时实时更新 ADR 与术语文档，实现思考与文档同步交付。",
+      "en": "A relentless interview to sharpen a plan or design, which also creates docs (ADR's and glossary) as we go."
+    },
+    "grilling": {
+      "zh": "针对计划、决策或方案开展高强度连续追问与压力测试",
+      "cat": "research",
+      "detail": "适用场景：手头有一份自认不错的项目方案或产品想法，想主动找严苛视角挑刺排雷时。通过紧咬不放的追问逼出隐藏前提、边界漏洞与折中代价，确保真正动手前把逻辑链锤炼扎实。",
+      "en": "Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases."
+    },
+    "handoff": {
+      "zh": "将当前对话上下文浓缩为结构化交接文档，便于新代理接手",
+      "cat": "workflow",
+      "detail": "适用场景：当前会话过长快耗尽上下文窗口，需要把核心进展、修改文件与未完事项交接给下一位智能体时。提炼精确事实与待办清单，确保无缝接力而不丢失关键踩坑记录。",
+      "en": "Compact the current conversation into a handoff document for another agent to pick up."
+    },
+    "idea-refine": {
+      "zh": "通过结构化发散与收敛思考，把模糊想法打磨为可执行概念",
+      "cat": "research",
+      "detail": "适用场景：脑海里只有一个初步点子，想在立项或出方案前先拓展备选方向并压力测试假设时。先发散探索多种差异化路径，再按可行性与约束条件收敛聚焦成锐利清晰的可落地蓝图。",
+      "en": "Refines raw ideas into sharp, actionable concepts through structured divergent and convergent thinking."
+    },
+    "implement": {
+      "zh": "依据对齐后的规格文档或工单任务清单推进具体功能落地",
+      "cat": "code",
+      "detail": "适用场景：需求规格、技术方案或拆解好的工单列表已经就绪，需要稳步编写代码落地交付时。紧扣既定验收标准逐步实现并同步补充验证，确保产物与前置约定严丝合缝。",
+      "en": "Implement a piece of work based on a spec or set of tickets."
+    },
+    "improve-codebase-architecture": {
+      "zh": "扫描全仓发掘深模块重构机会，生成报告并逐项追问敲定",
+      "cat": "code",
+      "detail": "适用场景：希望系统性提升现有代码库内聚度与可维护性、但不知从哪块开刀最划算时。先全仓扫描挖掘值得深化的模块接缝并输出可视化 HTML 报告，再针对选中项连环追问敲定重构方案。",
+      "en": "Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick."
+    },
+    "incremental-implementation": {
+      "zh": "将多文件复杂改动拆分为可独立验证的小步切片稳步交付",
+      "cat": "code",
+      "detail": "适用场景：改动横跨多个模块、准备一次性写出大段代码或感觉单个任务过大难以把控时。强制按薄切片逐批实现并每步跑通校验，支持配合特性开关灰度推进，降低半途崩盘风险。",
+      "en": "Delivers changes incrementally in thin, verifiable slices."
+    },
+    "interview-me": {
+      "zh": "每次只问一个关键问题挖掘用户真实意图，避免凭猜测开工",
+      "cat": "research",
+      "detail": "适用场景：需求描述过于宽泛（如只说“帮我做个 X”却没讲清受众与痛点）或察觉到自己正悄悄脑补模糊要求时。通过逐题递进式访谈直到九成以上把握再动笔立项，大幅降低做偏风险。",
+      "en": "Extracts what the user actually wants instead of what they think they should want."
+    },
+    "is-agentic": {
+      "zh": "评估网站、域名或公共 MCP 端点对 AI 智能体的友好度并整改",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要检测自家站点或开放接口是否便于 AI 代理检索调用、拉取结构化评分报告并逐项优化提升可读性时。通过 Is Agentic 检测文档、机器可读协议与端点规范并给出清晰整改项。",
+      "en": "Score how ready a website, domain, or public MCP endpoint is for AI agents using Is Agentic, and read or act on the resulting report."
+    },
+    "k2": {
+      "zh": "搭建与排查 Cloudflare K2 持久化日志流、写入与订阅消费",
+      "cat": "cloud_infra",
+      "detail": "适用场景：使用 Cloudflare K2 / K2 Streams 收集来自 Workers 或 HTTP 接口的高吞吐持久日志并做下游订阅消费时。涵盖流创建、数据保留策略设置及订阅端背压与消费位点排查。",
+      "en": "Build and troubleshoot Cloudflare K2 or K2 Streams durable logs."
+    },
+    "knowledge-update": {
+      "zh": "在会话启动时同步 Vercel 平台最新产品线与规范以纠正旧认知",
+      "cat": "cloud_infra",
+      "detail": "适用场景：防止大模型因训练数据截断而在 Vercel 新产品名称、CLI 参数或架构建议上产生幻觉。通常在会话初始化阶段自动注入最新平台变更摘要，使后续开发与选型建议紧跟官方现状。",
+      "en": "Corrects outdated LLM knowledge about the Vercel platform and introduces new products. Injected at session start."
+    },
+    "last30days": {
+      "zh": "汇总近三十天海外主流社区围绕指定话题的真实讨论与热度",
+      "cat": "research",
+      "detail": "适用场景：调研新技术口碑、产品竞品反馈、社区真实踩坑经验或近期行业热点动态时。自动拉取近 30 天 Reddit、X、YouTube、TikTok、HN 与 GitHub 讨论及互动数据，内置源健康检查诊断。",
+      "en": "Research what people actually say about any topic in the last 30 days."
+    },
+    "last30days-cn": {
+      "zh": "聚合近三十天国内主流中文社区的真实声音并生成专业报告",
+      "cat": "research",
+      "detail": "适用场景：调研国内消费口碑、产品舆情或中文互联网近 30 天讨论风向时。覆盖微博、小红书、B 站、知乎、抖音、微信、百度与头条，支持导出 Markdown、JSON 及精致排版 HTML 研报。",
+      "en": "Chinese-platform last-30-days research skill covering Weibo, Xiaohongshu, Bilibili, Zhihu, Douyin, WeChat, Baidu, and Toutiao."
+    },
+    "loop-me": {
+      "zh": "围绕当前工作区待建工作流规格进行连续追问对齐边界",
+      "cat": "workflow",
+      "detail": "适用场景：准备在工作区内搭建一套新的自动化流程，但输入输出和异常分支还未完全想透时。通过紧凑多轮追问帮你理清触发条件、数据契约与容错逻辑，敲定后再投入开发。",
+      "en": "Grill me about specs for the workflows I want to build, within this workspace."
+    },
+    "marketplace": {
+      "zh": "使用 Vercel Marketplace CLI 发现、安装并管理第三方托管集成",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要为 Vercel 项目快速挂载托管数据库、缓存、监控或 AI 服务等第三方生态插件时。通过 vercel integration 命令行完成服务开通、资源关联及计费环境同步，省去网页端繁琐跳转。",
+      "en": "Vercel Marketplace expert guidance — discovering, installing, and managing third-party integrations via the `vercel integration` CLI."
+    },
+    "memory-leak-debugging": {
+      "zh": "结合 Chrome DevTools 堆快照对比排查 JS 与 Node 内存泄漏",
+      "cat": "debug_test",
+      "detail": "适用场景：网页或 Node.js 服务出现内存持续攀升、OOM 溢出崩溃或页面长时间运行卡顿时。通过采集并对比多次堆快照（Heap Snapshot）锁定未释放闭包、定时器或 DOM 引用。",
+      "en": "Diagnoses and resolves memory leaks in JavaScript/Node.js applications."
+    },
+    "microfrontends": {
+      "zh": "在 Vercel 平台上构建、配置并统一路由多团队微前端应用架构",
+      "cat": "cloud_infra",
+      "detail": "适用场景：大型前端站点由多个独立团队拆分仓库开发，需要在同一主域名下按路径无缝整合发布时。指导配置微前端路径转发规则、共享静态资源前缀与本地多应用联调预览方案。",
+      "en": "Guide for building, configuring, and deploying microfrontends on Vercel."
+    },
+    "migrate-to-shoehorn": {
+      "zh": "将测试文件里的 as 类型断言安全重构为 shoehorn 局部构造",
+      "cat": "debug_test",
+      "detail": "适用场景：单元测试中充斥大量不安全的 TypeScript `as` 强转或冗余完整 Mock 对象时。借助 @total-typescript/shoehorn 提供类型安全的局部测试数据构造，兼顾测试简洁与类型严谨。",
+      "en": "Migrate test files from `as` type assertions to @total-typescript/shoehorn. Use when user mentions shoehorn, wants to replace `as` in tests, or needs partial test data."
+    },
+    "nextjs-on-cloudflare": {
+      "zh": "借助 vinext 工具在 Cloudflare 边缘节点部署迁移 Next.js 应用",
+      "cat": "cloud_infra",
+      "detail": "适用场景：希望将现有 Next.js 项目或新建应用以极低改造成本运行在 Cloudflare Workers 全球边缘网络时。指导基于 vinext 完成构建适配、服务端特性校验及线上静态资源与缓存协同。",
+      "en": "Build, migrate, and deploy Next.js apps on Cloudflare Workers with vinext."
+    },
+    "notion-build-my-engineering-wiki": {
+      "zh": "整合技术文档与项目上下文在 Notion 中搭建团队工程知识主页",
+      "cat": "cloud_infra",
+      "detail": "适用场景：团队技术规范、架构图与日常排查笔记散落各处，想在 Notion 里建一个结构清晰、随手可查的工程维基时。自动串联代码仓上下文与既有页面，生成易导航、责任人明确的工程门户。",
+      "en": "Build a personalized Notion engineering home from technical docs, project context, and chat or connected sources."
+    },
+    "notion-create-my-team-handbook": {
+      "zh": "将分散的制度流程与聊天讨论整理为易检索的 Notion 团队手册",
+      "cat": "cloud_infra",
+      "detail": "适用场景：新员工入职或跨组协作频繁问重复问题，急需把零散流程、文档和问答沉淀为统一团队百科时。梳理归类操作手册页面、标注各自维护人并打通相关需求追踪记录。",
+      "en": "Create a team handbook in Notion from scattered processes, team documents, requests, and chat context."
+    },
+    "notion-database-designer": {
+      "zh": "按协作场景设计并优化 Notion 多维数据库追踪看板结构与视图",
+      "cat": "cloud_infra",
+      "detail": "适用场景：想把杂乱的备忘笔记或重复性团队事务变成结构清晰的 Notion 需求池、内容排期表或任务看板时。合理规划字段属性、关联关系（Relation）与多角色筛选视图，兼顾录入简便与统计清晰。",
+      "en": "Turns scattered notes and recurring work into useful Notion trackers for requests, content plans, or team work."
+    },
+    "notion-knowledge-capture": {
+      "zh": "将对话讨论与零散素材高效归档为结构化 Notion 维基或复盘",
+      "cat": "cloud_infra",
+      "detail": "适用场景：刚结束一次深度技术调研、故障排雷或头脑风暴，希望立刻把对话精华沉淀进 Notion 知识库时。支持整理为操作指南、FAQ、架构决策记录或复盘文档，并自动匹配已有页面层级。",
+      "en": "Captures conversations and supplied notes as Notion wiki pages, how-to guides, FAQs, decision records, or retrospectives."
+    },
+    "notion-meeting-prep": {
+      "zh": "结合 Notion 上下文与关联研究自动筹备会议议程与决策预读",
+      "cat": "cloud_infra",
+      "detail": "适用场景：即将召开项目周会、评审会或需要回顾定期例会历史结论并更新会议纪要结果时。拉取 Notion 关联项目进度与待决分歧输出结构化议程与预读简报，注意纯归档既有讨论应改用 knowledge-capture。",
+      "en": "Prepares meeting agendas, internal pre-reads, and decision briefs using Notion context and relevant research."
+    },
+    "notion-organize-my-semester": {
+      "zh": "汇集课程大纲、课堂笔记与作业排期搭建清晰的 Notion 学期空间",
+      "cat": "cloud_infra",
+      "detail": "适用场景：新学期开始需要集中管理多门课程资料、作业截止日与考试复习进度时。根据上传的教学大纲与笔记自动生成课程主页、作业截止提醒数据库及日程视图，条理清晰不易漏交作业。",
+      "en": "Organize a semester in Notion from course notes, syllabi, assignments, and chat context."
+    },
+    "notion-plan-marketing-campaigns": {
+      "zh": "在 Notion 中统筹策划营销活动简报、内容日历与素材制作追踪",
+      "cat": "cloud_infra",
+      "detail": "适用场景：市场或运营团队策划新品发布活动、编排多平台内容排期表及跟进图文视频制作进度时。串联活动目标、创意灵感库与制作看板视图，让跨角色协作进展透明可控。",
+      "en": "Organize campaign briefs, content ideas, and production work in Notion. Use when planning a marketing campaign, building a content calendar, or tracking content production."
+    },
+    "notion-research-documentation": {
+      "zh": "跨 Notion 知识库检索并综合信息撰写出带引用的结构化研报",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要翻阅公司 Notion 内大量散落历史文档与外部参考资料，汇总输出某课题对比结论或调研简报时。支持多页面交叉检索核实、提炼核心异同并附带准确原页面引用链接。",
+      "en": "Researches questions across Notion sources and synthesizes cited briefs, comparisons, or reports."
+    },
+    "notion-set-up-my-project": {
+      "zh": "快速初始化包含任务追踪、文档与会议记录的 Notion 项目主页",
+      "cat": "cloud_infra",
+      "detail": "适用场景：新项目启动需要一套开箱即用的协作空间，省去手工搭建各子页面与关联数据库的时间时。先生成实用初始结构，再引导确认所属团队及绑定正式 Projects 数据库完成落位。",
+      "en": "Create a useful initial Notion project home with tasks, docs, and meeting notes, then work with the user to confirm the team and choose a Projects database."
+    },
+    "notion-setup": {
+      "zh": "初始化配置 Notion 工作区集成，让智能体记住偏好并衔接上下文",
+      "cat": "cloud_infra",
+      "detail": "适用场景：首次在工作区启用 Notion 插件，希望 AI 代理记住个人常用空间位置、文档风格偏好并能接着上次进度干活时。完成基础入口绑定与检索范围约定，大幅降低后续指令沟通成本。",
+      "en": "Set up Notion so your agents can remember your preferences, find your work, and pick up where you left off."
+    },
+    "notion-spec-to-implementation": {
+      "zh": "将 Notion 产品或技术规格拆解为可执行研发计划并同步进度",
+      "cat": "cloud_infra",
+      "detail": "适用场景：产品经理在 Notion 写好了需求文档，研发需要将其落地为代码任务拆解并实时反写开发进度时。自动对照文档需求拆分任务项并绑定证据追踪，确保代码交付与文档状态同步对齐。",
+      "en": "Converts Notion product or technical specs into implementation plans, linked tasks, and evidence-based progress updates."
+    },
+    "notion-weekly-project-digest": {
+      "zh": "比对 Notion 周期任务、决策变动与阻塞项自动生成客观项目周报",
+      "cat": "cloud_infra",
+      "detail": "适用场景：每周五需要汇总团队近期完成了什么、做了哪些关键决策、卡在何处时。基于 Notion 真实任务状态变更与记录对比生成有理有据的团队周报，告别凭记忆拍脑袋写流水账。",
+      "en": "Produces evidence-based weekly project or team updates by comparing reporting periods, tasks, decisions, and blockers in Notion."
+    },
+    "observability-and-instrumentation": {
+      "zh": "为生产系统补充结构化日志、指标埋点、链路追踪与告警",
+      "cat": "debug_test",
+      "detail": "适用场景：新功能即将上线但缺少可诊断依据，或线上曾出现故障却因日志缺失无从查起时。指导合理埋入业务关键事件、性能延时指标与全链路 TraceID，同时避免敏感信息泄露。",
+      "en": "Instruments code so production behavior is visible and diagnosable."
+    },
+    "offload-to-sandbox": {
+      "zh": "将重型编译、全量测试与并行实验卸载至 Vercel 云端沙盒执行",
+      "cat": "cloud_infra",
+      "detail": "适用场景：本地机器算力吃紧，跑全量集成测试或编译大工程耗时太久拖慢开发节奏时。通过 vercel sandbox 命令行把重任务派发到云端隔离沙盒并发执行，同时保持本地工作环境清爽流畅。",
+      "en": "Offload heavy builds, full test suites and parallel experiments from the local machine to Vercel Sandboxes with the `vercel sandbox` CLI."
+    },
+    "performance-optimization": {
+      "zh": "全栈性能调优：解决前后端慢查询、N+1 问题与渲染卡顿",
+      "cat": "debug_test",
+      "detail": "适用场景：页面交互掉帧、包体积臃肿、Core Web Vitals 不达标或后端接口受数据库 N+1 查询拖慢时。先通过 Profile 剖析定位真正热点瓶颈，再针对性实施缓存、索引或拆包优化。",
+      "en": "Optimizes application performance across frontend, backend, queries, and databases."
+    },
+    "plain-writing": {
+      "zh": "约束 Mobbin 调研报告使用平实直观的人话界面术语撰稿",
+      "cat": "research",
+      "detail": "适用场景：希望 Mobbin 输出的设计分析与改版建议读起来像资深设计师自然口述，而非生硬报告腔时。强制采用清晰直观的界面元素描述，消除晦涩堆砌词汇，让团队成员一眼看懂改哪里。",
+      "en": "Makes every report a Mobbin skill writes read like a person wrote it, in plain interface terms."
+    },
+    "planning-and-task-breakdown": {
+      "zh": "将清晰需求拆解为有序、可评估工作量且支持并行的任务清单",
+      "cat": "research",
+      "detail": "适用场景：规格文档已经明确，但整体任务体量偏大不知如何有序推进或拆分并行时。按照依赖关系切分为粒度适中、边界清楚的实施单元，明确各阶段验收标准与可并行作业流。",
+      "en": "Breaks work into ordered tasks."
+    },
+    "prototype": {
+      "zh": "快速构建可抛弃式原型以低成本验证状态模型与界面手感",
+      "cat": "debug_test",
+      "detail": "适用场景：拿不准某套复杂状态流转顺不顺手、或想先直观探索某个新页面交互效果时。用最小代价快速做出可点可试的临时原型验证思路，确认方向后再用生产标准正式开发。",
+      "en": "Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like."
+    },
+    "queues": {
+      "zh": "基于 Vercel Queues 开发支持消费组与幂等重试的持久化消息队列",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要异步解耦耗时任务、保证消息至少投递一次、设置延迟队列或按独立消费者组扇出处理时。支持 JS（@vercel/queue）与 Python（vercel-queue），提供幂等键防重与自动退避重试指导。",
+      "en": "Vercel Queues guidance — durable topics with at-least-once delivery, independent consumer groups, retries, delays, and idempotency keys via @vercel/queue (JS) or vercel-queue (Python)."
+    },
+    "react-best-practices": {
+      "zh": "Vercel 官方 React 与 Next.js 性能优化与消除瀑布流规则集",
+      "cat": "code",
+      "detail": "适用场景：编写或重构 React / Next.js 页面组件，需要解决串行请求瀑布、包体积膨胀或渲染卡顿时。涵盖 8 大类共 70 条按收益排序的实战准则，兼顾服务端渲染与客户端数据抓取优化。",
+      "en": "Vercel's React and Next.js performance rules (70 rules in 8 categories ordered by impact - eliminating waterfalls, bundle size, server-side performance, client-side data..."
+    },
+    "redesign-screen": {
+      "zh": "参照海量真实线上应用设计模式，按自身设计系统重塑优化界面",
+      "cat": "design",
+      "detail": "适用场景：对现有页面不满意、想借鉴一线成熟产品的交互布局开展改版优化时。结合截图或代码检索真实线上应用成功范式，在不脱离自身设计系统前提下给出有依据的界面重构方案。",
+      "en": "Redesign any screen from patterns real apps ship."
+    },
+    "research": {
+      "zh": "基于高可信一手资料深入调研课题，并将严谨结论落盘归档",
+      "cat": "research",
+      "detail": "适用场景：需要针对陌生技术选型、API 事实或行业规范开展扎实考证而非泛泛而谈时。严格检索官方一手文档与权威信源，交叉核实后将带出处引用的结论整理为仓库内 Markdown 调研报告。",
+      "en": "Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo."
+    },
+    "resolving-merge-conflicts": {
+      "zh": "系统化定位并解决进行中的 Git merge 与 rebase 合并冲突",
+      "cat": "git_ops",
+      "detail": "适用场景：拉取分支或变基过程中出现多处代码冲突、拿不准保留哪一侧逻辑时。引导梳理双方变更意图、逐文件安全消解冲突并跑通回归测试，防止误删他人最新提交。",
+      "en": "Use when you need to resolve an in-progress git merge/rebase conflict."
+    },
+    "routing-middleware": {
+      "zh": "编写 Vercel 路由中间件在缓存前拦截请求、重写路径与个性化分发",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要在请求到达静态缓存或后端页面前做地理地域识别、灰度分流、路径重写、重定向或鉴权拦截时。强调保持边缘中间件轻量高速，避免在关键请求路径引入阻塞性外部慢查询。",
+      "en": "Vercel Routing Middleware guidance — request interception before cache, rewrites, redirects, personalization."
+    },
+    "run-workflow": {
+      "zh": "编写并运行 Python 动态工作流脚本编排多代理并行流水线",
+      "cat": "workflow",
+      "detail": "适用场景：任务可拆为大量独立文件/模块扇出处理，或需按多阶段流水线汇总交叉复核结果时。通过 Python 脚本调用 agent、parallel、pipeline 与 phase 原语编排执行，注意单任务请用子代理。",
+      "en": "Write and run a Python dynamic workflow script orchestrating agents with parallel/pipeline/phase"
+    },
+    "runtime-cache": {
+      "zh": "使用 Vercel Runtime Cache 区域键值缓存与按标签精准失效策略",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要在无服务器函数请求间短期共享计算结果或第三方接口响应以压低延迟与费用时。利用按区域就近存取的高速键值缓存配合 Cache Tag 精细化刷新，兼顾读取性能与数据实时性。",
+      "en": "Vercel Runtime Cache API guidance — ephemeral per-region key-value cache with tag-based invalidation."
+    },
+    "sandbox-migrate-to-next": {
+      "zh": "将 Cloudflare Sandbox 应用从稳定版平稳升级至 SDK 1.0 预览版",
+      "cat": "cloud_infra",
+      "detail": "适用场景：现有沙盒服务跑在稳定版 @cloudflare/sandbox 上，准备抢先体验或迁往 @cloudflare/sandbox@next 新接口时。系统对照两个版本的破坏性变更与生命周期差异，提供安全逐步迁移路径。",
+      "en": "Migrate Cloudflare Sandbox apps from stable @cloudflare/sandbox to @cloudflare/sandbox@next (SDK 1.0 preview). Use sandbox-next for apps already on the preview."
+    },
+    "sandbox-next": {
+      "zh": "基于新版 @cloudflare/sandbox@next 开发或维护边缘沙盒环境",
+      "cat": "cloud_infra",
+      "detail": "适用场景：直接基于 SDK 1.0 预览版构建全新的代码执行沙盒或维护已升级的应用时。遵循新版会话管理、命令执行与文件系统 API 规范，注意老版本迁移场景请改用 sandbox-migrate-to-next。",
+      "en": "Build or maintain Cloudflare Sandbox apps on @cloudflare/sandbox@next (SDK 1.0 preview). Use sandbox-migrate-to-next when porting a stable app."
+    },
+    "sandbox-stable": {
+      "zh": "基于稳定版 @cloudflare/sandbox 开发和维护线上沙盒运行环境",
+      "cat": "cloud_infra",
+      "detail": "适用场景：生产业务要求高稳定性，基于正式稳定版 Cloudflare Sandbox 包构建隔离执行容器时。覆盖容器实例拉起、命令流输出与资源超时回收配置，保障多租户代码运行安全可靠。",
+      "en": "Build or maintain Cloudflare Sandbox apps on the stable @cloudflare/sandbox package. Use sandbox-next for preview apps and sandbox-migrate-to-next for stable-to-preview migrations."
+    },
+    "scaffold-exercises": {
+      "zh": "生成符合校验规范的课程练习目录、题目、解答与讲解骨架",
+      "cat": "debug_test",
+      "detail": "适用场景：编写编程教程或互动课程，需要批量搭建章节目录、练习题桩代码、参考答案及配套讲解文档时。确保生成结构完全符合仓库自动化校验脚本要求，省去繁琐手工建目录。",
+      "en": "Create exercise directory structures with sections, problems, solutions, and explainers that pass linting."
+    },
+    "search": {
+      "zh": "优化 Mobbin 界面参考检索策略与关键词组合，提升匹配精准度",
+      "cat": "research",
+      "detail": "适用场景：在 Mobbin 搜应用截图或用户流程时总是搜不准、结果杂乱无关时。指导将宽泛产品诉求拆解为准确的界面模式与组件术语，大幅提高找到高契合度线上参考案例的概率。",
+      "en": "Gets better results from every Mobbin search, so the references match what you're working on."
+    },
+    "security-and-hardening": {
+      "zh": "面向用户输入、身份鉴权与外部集成的代码安全加固指南",
+      "cat": "security",
+      "detail": "适用场景：编写处理不可信表单输入、用户会话、隐私数据合规（GDPR/CCPA）或引入新依赖时。对照 OWASP Top 10 检查注入、越权与供应链漏洞，逐项给出安全加固改造方案。",
+      "en": "Hardens code against vulnerabilities."
+    },
+    "security-audit": {
+      "zh": "对代码仓、API、CLI 及后台服务开展端到端安全审查与渗透评估",
+      "cat": "security",
+      "detail": "适用场景：项目上线前需要开展全面安全审计、排查敏感信息泄露或执行漏洞专项挖掘时。系统梳理攻击面、鉴权边界与危险调用点，并可按需输出结构化安全审计报告。",
+      "en": "Security guidance and vulnerability review for codebases, APIs, services, CLI tools, libraries, and daemons."
+    },
+    "setup-matt-pocock-skills": {
+      "zh": "初始化仓库问题追踪器、分诊标签体系与领域文档目录结构",
+      "cat": "code",
+      "detail": "适用场景：准备在代码库中启用 Matt Pocock 系列工程工作流技能时。一次性配齐工单追踪器对接、标准分诊标签词表与领域文档存放规范，让后续规格沉淀与拆单工具开箱即用。",
+      "en": "Configure this repo for the engineering skills — set up its issue tracker, triage label vocabulary, and domain doc layout."
+    },
+    "setup-pre-commit": {
+      "zh": "一键接入 Husky 提交前门禁，集成代码格式化、类型与单测校验",
+      "cat": "git_ops",
+      "detail": "适用场景：希望在每次 git commit 前自动拦截格式错误、类型报错或单测失败时。配置 Husky 与 lint-staged（含 Prettier），把基础质量问题挡在本地提交阶段之前。",
+      "en": "Set up Husky pre-commit hooks with lint-staged (Prettier), type checking, and tests in the current repo."
+    },
+    "setup-ts-deep-modules": {
+      "zh": "在 TypeScript 仓库接入依赖巡检规则强制约束深模块边界",
+      "cat": "code",
+      "detail": "适用场景：TypeScript 多包或模块化项目中内部私有文件被随意跨目录引用、导致耦合失控时。自动配置 dependency-cruiser 规则，强制所有外部访问必须经由各模块统一入口文件暴露。",
+      "en": "Wire dependency-cruiser into a TypeScript repo so each package is a deep module — implementation hidden in subfolders, reachable only through its entry-point files. User-invoked."
+    },
+    "shipping-and-launch": {
+      "zh": "制定生产发布上线前核查清单、监控告警与灰度回滚预案",
+      "cat": "git_ops",
+      "detail": "适用场景：新功能即将推向正式环境、需要梳理上线前遗漏项或设计渐进式放量方案时。涵盖配置核验、可观测指标就绪确认、分阶段切流与异常快速回滚SOP。",
+      "en": "Prepares production launches."
+    },
+    "source-driven-development": {
+      "zh": "先查证官方一手最新文档再动手编码，杜绝过时接口写法",
+      "cat": "code",
+      "detail": "适用场景：接入变化快的新框架、SDK 或对调用正确性要求极高的功能开发时。要求每项关键接口用法先对照官方最新文档核实参数与行为，彻底避免依赖模型旧记忆写出已废弃的写法。",
+      "en": "Grounds every implementation decision in official documentation."
+    },
+    "spec-driven-development": {
+      "zh": "编码动工前先起草结构化功能规格说明，对齐目标与能力边界",
+      "cat": "code",
+      "detail": "适用场景：新项目启动、开发复杂特性或需求仍停留在模糊想法阶段时。先拆解独立可测的能力地图并撰写清晰 PRD 与技术规格文档，经确认后再切入编码，大幅减少理解偏差。",
+      "en": "Creates specs before coding."
+    },
+    "swarm": {
+      "zh": "蜂群并行模式：启动多个智能体在共享看板下协同拆分推进任务",
+      "cat": "builtin",
+      "detail": "适用场景：任务可拆为多个独立子模块并行推进，或需要专职审查员复核成果时。各成员在共享消息板上分工通信，支持独立工作区副本防冲突，消耗额度较高。",
+      "en": "Run a swarm: several agents working in parallel via a shared message board",
+      "aliases": [
+        "native_swarm"
+      ]
+    },
+    "tdd": {
+      "zh": "践行测试驱动开发（红-绿-重构循环）实现功能或修 Bug",
+      "cat": "debug_test",
+      "detail": "适用场景：开发核心业务逻辑、修复可复现缺陷或补强集成测试覆盖时。严格先写一条必然失败的测试（红），再用最简代码使其通过（绿），最后重构打磨结构，保障行为零回归。",
+      "en": "Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions \"red-green-refactor\", or wants integration tests."
+    },
+    "teach": {
+      "zh": "结合当前工作区项目背景为你系统讲解新技能或技术概念",
+      "cat": "workflow",
+      "detail": "适用场景：想深入搞懂某个框架原理、设计模式或刚引入的团队技能，而不满足于只看代码结果时。紧贴当前代码库实例由浅入深拆解概念与实操用法，边学边对照源码理解。",
+      "en": "Teach the user a new skill or concept, within this workspace."
+    },
+    "test-driven-development": {
+      "zh": "以测试先行的红绿重构闭环驱动任何逻辑变更与缺陷修复",
+      "cat": "debug_test",
+      "detail": "适用场景：准备修改既有业务行为或动手编写关键模块前，希望用自动化测试牢牢兜底时。先建立可验证的失败用例证明问题或需求存在，再实现功能并保持全部断言绿灯通过。",
+      "en": "Drives development with tests using the red-green-refactor loop."
+    },
+    "to-questionnaire": {
+      "zh": "将当前无法独自拍板的设计分歧整理成结构化问卷供人工决断",
+      "cat": "research",
+      "detail": "适用场景：方案推演到关键岔路口，涉及业务取舍或偏好选择必须交给产品负责人或客户填写确认时。把分歧背景、备选方案优缺点及影响面整理为简洁明了的选项问卷，方便对方快速勾选拍板。",
+      "en": "Turn a decision you can't fully answer into a questionnaire for someone else to fill in."
+    },
+    "to-spec": {
+      "zh": "将当前对话已对齐的讨论直接汇总为正式规格并发布追踪",
+      "cat": "code",
+      "detail": "适用场景：已经在对话中把需求背景与设计取舍聊透，不想再重复问答而想直接落盘定稿时。自动综合既有讨论提炼成结构化规格说明书，并同步发布至项目关联的问题追踪系统。",
+      "en": "Turn the current conversation into a spec and publish it to the project issue tracker — no interview, just synthesis of what you've already discussed."
+    },
+    "to-tickets": {
+      "zh": "把技术规格或当前讨论拆解成带阻塞依赖的曳光弹开发工单",
+      "cat": "code",
+      "detail": "适用场景：规格定稿后需要拆分排期给多人或并行智能体推进实施时。按可端到端跑通的最小曳光弹切片建单，清晰标注工单间的前后置阻塞依赖边，方便按拓扑顺序推进。",
+      "en": "Break a plan, spec, or the current conversation into a set of tracer-bullet tickets, each declaring its blocking edges, published to the configured tracker — edges as text in..."
+    },
+    "triage": {
+      "zh": "对 Issue 与外部 PR 开展分类定级、复现核实并输出简报",
+      "cat": "code",
+      "detail": "适用场景：仓库积压大量用户 Issue 或外部贡献 PR 需要系统筛选处理时。引导按状态机流转完成标签归类、本地复现核实与边界追问，最终沉淀出代理可直接接手开工的清晰简报。",
+      "en": "Move issues and external PRs through a state machine of triage roles — categorise, verify, grill if needed, and write agent-ready briefs."
+    },
+    "troubleshooting": {
+      "zh": "排查 Chrome DevTools MCP 目标连接失败与浏览器调试异常",
+      "cat": "debug_test",
+      "detail": "适用场景：启用 Chrome DevTools MCP 后遇到浏览器无法拉起、端口连接超时或找不到目标标签页时。结合官方排障指南逐项核查启动参数、远程调试端口与权限配置，快速恢复连通。",
+      "en": "Uses Chrome DevTools MCP and documentation to troubleshoot connection and target issues."
+    },
+    "turnstile-spin": {
+      "zh": "在前后端接入、修复或迁移 Cloudflare Turnstile 无感人机验证",
+      "cat": "cloud_infra",
+      "detail": "适用场景：表单提交或登录接口遭恶意脚本刷量，需要接入轻量友好的验证码替代传统繁琐拼图时。完整覆盖前端组件嵌入、令牌动态刷新以及服务端必做的 Siteverify 二次校验逻辑。",
+      "en": "Set up, repair, or migrate to Cloudflare Turnstile bot verification in an existing frontend and backend, including server-side Siteverify."
+    },
+    "using-agent-skills": {
+      "zh": "智能体技能发现与调度总则：判断当前任务该启用哪项技能",
+      "cat": "workflow",
+      "detail": "适用场景：新会话启动或面对复合型任务需要精准匹配专业技能时。作为元技能指导代理识别任务特征、读取对应 SKILL.md 规范并严格按流程执行，防止凭习惯跳过关键校验步骤。",
+      "en": "Discovers and invokes agent skills."
+    },
+    "vercel-agent": {
+      "zh": "配置并使用 Vercel Agent 代码评审、安全审计与生产排障助手",
+      "cat": "cloud_infra",
+      "detail": "适用场景：希望直接在 Vercel 控制台或 Slack 中呼叫官方 Agent 自动排查部署报错、做 PR 安全审查或执行授权运维动作时。指导安装授权配置及合理设定审批边界，提升团队线上响应效率。",
+      "en": "Vercel Agent guidance — dashboard and Slack chat, code review, Security Review, production investigation, approved actions, and product installation."
+    },
+    "vercel-cli": {
+      "zh": "使用 Vercel CLI 命令行完成部署预览、环境变量管理与日志排查",
+      "cat": "cloud_infra",
+      "detail": "适用场景：在本地终端或 CI 脚本中通过 vercel 命令快速触发预览部署、拉取环境变量或实时查看线上运行日志时。汇总高频命令组合与易错参数细节，避免手工在网页控制台反复点选配置。",
+      "en": "Vercel CLI expert guidance."
+    },
+    "vercel-connect": {
+      "zh": "通过 Vercel Connect 安全获取第三方服务的受控作用域临时凭据",
+      "cat": "cloud_infra",
+      "detail": "适用场景：应用需要代表用户或自身安全访问第三方平台 API，且不希望手动持久化存储长期高危密钥时。指导接入标准化受控令牌交换流程，严格遵循最小权限原则保障第三方集成安全。",
+      "en": "Vercel Connect expert guidance for securely obtaining scoped credentials for third-party services on behalf of apps or users."
+    },
+    "vercel-firewall": {
+      "zh": "配置 Vercel 防火墙、DDoS 自动防护、WAF 自定义规则与限流策略",
+      "cat": "cloud_infra",
+      "detail": "适用场景：网站遭遇恶意爬虫扫描、CC 流量攻击或需按 IP、路径与请求特征实施精准访问拦截及限频时。指导编写合理 WAF 规则与开启攻击模式（Attack Mode），同时注意配置系统白名单防误杀正常业务。",
+      "en": "Vercel Firewall expert guidance — automatic DDoS mitigation, the Vercel WAF (custom rules, IP blocking, managed rulesets, rate limiting), Attack Mode, system bypass, bot..."
+    },
+    "vercel-flags": {
+      "zh": "利用 Vercel Flags 在任意前端框架中管理特性开关与渐进发布",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要在 React、Vue 或任意 Web 应用中统一控制新功能灰度开关、开展 A/B 实验或快速线上降级回切时。提供跨框架接入指南、规则评估优化与控制台实时联动管理最佳实践。",
+      "en": "Feature flags, A/B tests, and gradual rollouts with Vercel Flags, in any app or framework."
+    },
+    "vercel-functions": {
+      "zh": "调优 Vercel Functions 无服务器函数运行时、长耗时与容器配置",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要选择 Node/Bun/Python 运行时、开启 Fluid Compute 并发复用、跑长达 30 分钟的 AI 任务或部署大体积 Docker 镜像函数时。帮助精细平衡冷启动速度、内存配额与执行成本。",
+      "en": "Vercel Functions expert guidance — Node.js/Bun/Python runtimes, Fluid Compute, long-duration (30 min) functions, large functions (5 GB bundles), Docker/OCI container images,..."
+    },
+    "vercel-sandbox": {
+      "zh": "使用 Vercel Sandbox 轻量微虚拟机安全隔离运行不可信生成代码",
+      "cat": "cloud_infra",
+      "detail": "适用场景：AI 编程助手、在线代码评测或自动化 Agent 需要执行用户提交或模型生成的任意高危代码片段时。基于瞬时 Firecracker 微虚拟机提供强内核级隔离运行环境，跑完即毁不污染宿主服务。",
+      "en": "Vercel Sandbox guidance — ephemeral Firecracker microVMs for running untrusted code safely."
+    },
+    "vercel-schedules": {
+      "zh": "配置 Vercel 定时任务或一次性调度以周期触发私有接口与队列",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要按 Cron 表达式定期执行数据同步、报表生成，或设定未来某个时间点一次性触发私有函数/队列任务时。规范鉴权校验防止定时端点被外部恶意探测调用，确保任务准时稳定执行。",
+      "en": "Vercel Schedules guidance — run a private function, route, or Vercel Queues topic on a cron cadence or once at a set time."
+    },
+    "vercel-services": {
+      "zh": "在单项目中配置并排障多前后端混合编排的 Vercel Services",
+      "cat": "cloud_infra",
+      "detail": "适用场景：一个仓库同时包含多个前端应用与 Python/Node 后端服务，希望在 Vercel 上统一部署与服务发现时。指导定义服务间内网路由与构建依赖配置，快速定位跨服务调用及端口绑定异常。",
+      "en": "Configure and troubleshoot Vercel Services for multiple frontends and backends in one project."
+    },
+    "vercel-storage": {
+      "zh": "选型与接入 Vercel Blob 对象存储、全局配置、Postgres 与 Redis",
+      "cat": "cloud_infra",
+      "detail": "适用场景：为应用挑选文件图片存储（Blob）、低延迟只读配置（Global Config）或集市托管的 Neon Postgres 与 Upstash Redis 时。清晰对比各存储方案读写延迟、一致性与计费模式，并给出连接池最佳实践。",
+      "en": "Vercel storage expert guidance — Blob, Global Config (formerly Edge Config), and Marketplace storage (Neon Postgres, Upstash Redis)."
+    },
+    "vercel-tracing": {
+      "zh": "接入 OpenTelemetry 链路埋点并查询分析 Vercel 分布式追踪",
+      "cat": "cloud_infra",
+      "detail": "适用场景：微服务或复杂全栈请求链路耗时难以定位，需要精确看清哪一步数据库或外部 API 调用拖慢响应时。指导配置 @vercel/otel 采集标准 Span 数据并检索分析调用瀑布，快速揪出性能长尾瓶颈。",
+      "en": "Set up OpenTelemetry instrumentation for Vercel Tracing and query the resulting spans."
+    },
+    "verification": {
+      "zh": "全链路端到端实测验收：打通页面渲染、接口响应与落盘验证",
+      "cat": "debug_test",
+      "detail": "适用场景：功能代码看似写完但尚未做真实全流程联调验收时。智能体会主动串联浏览器交互、API 请求返回与数据库真实落盘状态，逐环实测校验功能在真实环境下完全跑通。",
+      "en": "Full-story verification — infers what the user is building, then verifies the complete flow end-to-end: browser → API → data → response."
+    },
+    "wait-what": {
+      "zh": "紧急纠偏叫停：上一轮理解或方向跑偏，立刻重述对齐意图",
+      "cat": "workflow",
+      "detail": "适用场景：发现助手上一条回复或操作完全理解错了需求、开始往错误方向推进时。立刻按下暂停键重新梳理核心诉求与边界条件，在最小损失下把任务拉回正确轨道。",
+      "en": "Stop. That last message did not land — re-pitch it."
+    },
+    "wayfinder": {
+      "zh": "为跨多个会话的超大型工程绘制决策工单图并逐个击破推进",
+      "cat": "workflow",
+      "detail": "适用场景：单次会话上下文装不下的超长周期重构或大型特性研发时。将庞大目标拆解为挂在 Issue 追踪器上的决策路线图与依赖关系，每次只专注收敛解决一个节点直至全线贯通。",
+      "en": "Plan a huge chunk of work — more than one agent session can hold — as a shared map of decision tickets on your issue tracker, and resolve them one at a time until the way to..."
+    },
+    "web-perf": {
+      "zh": "全面审计并调优网页加载速度、Core Web Vitals 与跑分指标",
+      "cat": "debug_test",
+      "detail": "适用场景：网站首屏打开慢、CLS 布局抖动或 INP 交互延迟过高影响用户体验与 SEO 时。系统诊断关键渲染路径、脚本阻塞与图片加载策略，输出可量化的指标优化方案。",
+      "en": "Audit, diagnose, or optimize website loading and interaction performance, Core Web Vitals, and Lighthouse performance scores."
+    },
+    "wizard": {
+      "zh": "生成交互式终端向导脚本，分步引导人工完成专属操作步骤",
+      "cat": "workflow",
+      "detail": "适用场景：初始化云基础设施、配置 CI 密钥、操作陌生三方后台或执行一次性生产割接等仅人能做的步骤时。自动生成友好的交互式 Bash 向导逐步提示确认，注意代理能代劳的步骤不用它。",
+      "en": "Generate an interactive bash wizard that walks a human through steps only they can perform."
+    },
+    "workers-best-practices": {
+      "zh": "编写、配置或评审生产级 Cloudflare Workers 应用最佳实践规范",
+      "cat": "cloud_infra",
+      "detail": "适用场景：准备将 Workers 服务推向高并发生产环境，或评审现有边缘代码是否存在隐性内存与并发陷阱时。重点核查流式响应、上下文等待（waitUntil）、密钥管理与错误边界处理，确保边缘节点稳健运行。",
+      "en": "Cloudflare Workers best practices for production applications. Use when writing, reviewing, or configuring Workers."
+    },
+    "workers-development": {
+      "zh": "使用官方命令行工具在本地启动并深度调试边缘 Workers 应用",
+      "cat": "cloud_infra",
+      "detail": "适用场景：开发阶段需要在本地模拟边缘环境调试路由、利用 Local Explorer 查看与写入本地模拟 D1/KV/R2 绑定数据时。兼容官方命令行与 Cloudflare Vite 插件，缩短改代码到实时验证的反馈环。",
+      "en": "Run, inspect, and debug Cloudflare Workers during local development with cf dev, wrangler dev, or the Cloudflare Vite plugin, using Local Explorer to read and seed binding data..."
+    },
+    "workers-profiling": {
+      "zh": "剖析并优化已部署 Cloudflare 边缘函数与状态对象资源占用",
+      "cat": "cloud_infra",
+      "detail": "适用场景：线上边缘函数触发 CPU 超时限制、内存溢出或响应延迟周期性毛刺时。指导采集真实线上性能火焰图与内存分配快照，识别序列化开销与热点循环，针对性优化代码降低算力消耗。",
+      "en": "Profile or debug CPU usage and memory allocation in deployed Cloudflare Workers and Durable Objects. Then use this information to optimize your code."
+    },
+    "workflow": {
+      "zh": "基于 Vercel Workflow SDK 构建防崩溃可暂停的持久化长工作流",
+      "cat": "cloud_infra",
+      "detail": "适用场景：业务流程包含长时间人工审批等待、多步外部接口调用或需在节点故障后精确从断点续跑时。依托持久化状态机自动记录每步结果与重试逻辑，免去自己手写复杂定时轮询和状态表维护。",
+      "en": "Vercel Workflow SDK expert guidance."
+    },
+    "wrangler": {
+      "zh": "运行与排查带 wrangler 配置的 Cloudflare Workers 命令行作业",
+      "cat": "cloud_infra",
+      "detail": "适用场景：项目根目录存在 wrangler.jsonc/toml 配置文件，需要执行本地启动、预览部署、绑定资源管理或排查 CLI 报错时。精通各子命令差异与配置文件字段校验，快速解决部署与环境绑定卡点。",
+      "en": "Run or troubleshoot Wrangler CLI commands in projects that have a wrangler.jsonc, wrangler.json, or wrangler.toml file, including local development, Previews, deployment, and..."
+    },
+    "writing-beats": {
+      "zh": "长文构思提炼阶段：将原始素材串联为层层递进的叙事节拍",
+      "cat": "research",
+      "detail": "适用场景：手头积累了大量零散笔记与观点，准备正式动笔前先理顺文章逻辑骨架与概念铺垫顺序时。确保每个核心术语在后续论点依赖它之前都已交代清楚，让行文推进环环相扣。",
+      "en": "Writing, exploit — assemble raw material into a journey of beats, grounding each term before a beat leans on it."
+    },
+    "writing-for-agents": {
+      "zh": "编写或修订面向 AI 代理的技能文档、规则清单与引导手册",
+      "cat": "research",
+      "detail": "适用场景：需要新增或重构 SKILL.md、AGENTS.md 或 CLAUDE.md 等代理指令文件时。聚焦高信息密度、清晰边界条件、明确反模式约束与低上下文占用，避免写出让模型产生歧义的冗长废话。",
+      "en": "Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md."
+    },
+    "writing-fragments": {
+      "zh": "长文探索发散阶段：海量挖掘原始观察、金句与事实碎片素材",
+      "cat": "research",
+      "detail": "适用场景：写作初期刚定下主题，急需先摆脱框架束缚广泛收集真实案例、细节片段与矛盾冲突时。专注高纯度素材积累而不急于提前定型文章结构，为后续编排提供充足血肉支撑。",
+      "en": "Writing, explore — mine raw fragments, no structure yet."
+    },
+    "writing-shape": {
+      "zh": "长文成型打磨阶段：将大纲节拍逐段打磨成流畅自然的正文成稿",
+      "cat": "research",
+      "detail": "适用场景：文章骨架与素材都已齐备，进入逐段起草、控制节奏与打磨语言质感阶段时。注重段落间逻辑咬合、句式长短错落与真实叙事张力，确保成稿读起来克制有力且绝不注水。",
+      "en": "Writing, exploit — shape raw material into an article, paragraph by paragraph."
+    },
+    "xcode-project-setup": {
+      "zh": "安全修改 Xcode 工程配置，添加 Swift Package 依赖并链接",
+      "cat": "code",
+      "detail": "适用场景：iOS 或 macOS 工程需要引入 Firebase、Alamofire 等第三方 Swift 包依赖时。精准读写复杂的 .pbxproj 工程文件并正确挂载链接目标，避免手工文本替换损坏项目结构。",
+      "en": "Safely modifies Xcode projects (.pbxproj) to add Swift Packages and link files. Use this skill whenever an iOS project needs dependencies installed (e.g. Firebase, Alamofire).",
+      "aliases": [
+        "xcode_project_setup"
+      ]
+    },
+    "boltz-api-cli:boltz-check-status": {
+      "zh": "查询 Boltz 生物分子计算任务执行状态并拉取结果输出文件",
+      "cat": "research",
+      "detail": "适用场景：此前已提交蛋白结构预测或分子筛选异步作业，需要轮询当前进展并下载结果时。通过命令行核查任务队列状态、捕获运行报错并在完成后将结构文件与评分表安全落盘。"
+    },
+    "boltz-api-cli:boltz-cli-setup": {
+      "zh": "安装、升级、自检并完成 boltz-api 命令行工具的账号鉴权",
+      "cat": "research",
+      "detail": "适用场景：首次使用 Boltz 生物信息计算服务或切换环境后命令行报错未登录、版本过旧时。引导检查本地 CLI 安装路径、更新至兼容版本并配置有效访问凭据，确保后续预测任务正常提交。"
+    },
+    "boltz-api-cli:boltz-protein-design": {
+      "zh": "面向目标靶点蛋白从头设计高亲和力多肽或抗体结合分子",
+      "cat": "research",
+      "detail": "适用场景：药物研发早期需要针对特定受体蛋白表位设计全新结合多肽、迷你蛋白或抗体片段时。指导准备靶点结构输入、指定结合热点区域与生成约束参数，产出多组候选序列与置信度评估。"
+    },
+    "boltz-api-cli:boltz-protein-screen": {
+      "zh": "针对特定靶点蛋白批量运行计算筛选并排序候选蛋白结合体",
+      "cat": "research",
+      "detail": "适用场景：已有大量备选多肽或蛋白突变体序列，想通过高通量计算预筛缩小湿实验验证范围时。统一编排批量打分任务，综合结合界面稳定性与亲和力指标筛选出最优候选清单。"
+    },
+    "boltz-api-cli:boltz-small-molecule-adme": {
+      "zh": "依据 SMILES 分子式快速预测小分子药物的 ADME 药代性质",
+      "cat": "research",
+      "detail": "适用场景：先导化合物优化阶段需要评估候选小分子的吸收、分布、代谢、排泄与成药性风险时。支持批量输入标准 SMILES 字符串计算关键理化与药代参数，辅助尽早淘汰性质不佳分子。"
+    },
+    "boltz-api-cli:boltz-small-molecule-design": {
+      "zh": "围绕目标靶点口袋结构从头生成具有结合潜力的小分子配体",
+      "cat": "research",
+      "detail": "适用场景：基于已知蛋白三维结构与结合口袋开展苗头化合物从头发现时。配置口袋坐标与生成约束调用模型探索化学空间，输出符合基本价键与类药性要求的新型小分子候选结构。"
+    },
+    "boltz-api-cli:boltz-small-molecule-screen": {
+      "zh": "面向靶点蛋白高通量虚拟筛选 SMILES 化合物库并排序结果",
+      "cat": "research",
+      "detail": "适用场景：手里有一份待筛的商业化合物库或自定义 SMILES 清单，需要快速找出潜在高亲和力分子时。高效调度批量预测与打分汇总，按结合评分与置信度排序产出优先测试子集。"
+    },
+    "boltz-api-cli:boltz-structure-and-binding": {
+      "zh": "预测蛋白与配体复合物三维折叠构象并评估结合亲和力评分",
+      "cat": "research",
+      "detail": "适用场景：已有靶点序列及配体信息，需要验证两者空间对接模式与结合强弱预期时。输入序列或 SMILES 提交复合物结构预测，重点关注接口置信度指标与潜在空间冲突，注意区分预测与实测边界。"
+    },
+    "build-macos-apps:appkit-interop": {
+      "zh": "将 AppKit 原生桌面能力稳妥桥接融入 SwiftUI 界面体系",
+      "cat": "code",
+      "detail": "适用场景：纯 SwiftUI 难以满足特定 macOS 窗口控制、系统面板或底层事件监听需求时。指导通过 NSViewRepresentable 等桥接模式安全引入 AppKit 能力，确保生命周期与内存管理无误。"
+    },
+    "build-macos-apps:build-run-debug": {
+      "zh": "采用命令行终端优先工作流高效编译、运行并调试 macOS 应用",
+      "cat": "code",
+      "detail": "适用场景：希望脱离繁重 IDE 界面、由代理通过终端脚本完成 macOS 工程构建与排查时。规范 xcodebuild / swift 命令行参数、日志捕获与进程调试流程，提升本地研发迭代速度。"
+    },
+    "build-macos-apps:liquid-glass": {
+      "zh": "适配现代 macOS SwiftUI 设计规范与液态玻璃半透明材质",
+      "cat": "code",
+      "detail": "适用场景：为新版 macOS 应用打磨现代视觉层级、毛玻璃材质效果与系统原生控件风格时。对照最新系统人机界面规范合理运用 Liquid Glass 材质与动态光影，避免强行覆盖破坏原生质感。"
+    },
+    "build-macos-apps:packaging-notarization": {
+      "zh": "核查 macOS 应用分发打包、签名流程与 Apple 公证就绪度",
+      "cat": "code",
+      "detail": "适用场景：桌面端应用准备对外部用户正式分发上架或提供 DMG 安装包前。逐项检查归档构建产物、硬化运行时配置、公证凭据及装订票据流程，预防用户下载后触发系统安全拦截。"
+    },
+    "build-macos-apps:signing-entitlements": {
+      "zh": "排查 macOS 应用 codesign 签名、权限声明与沙盒拦截问题",
+      "cat": "code",
+      "detail": "适用场景：应用构建或启动时遭遇签名校验失败、沙盒权限缺失或 Gatekeeper 拒载报错时。系统检查 entitlements 声明文件、证书链及嵌套框架签名状态，快速定位并修复权限配置断点。"
+    },
+    "build-macos-apps:swiftpm-macos": {
+      "zh": "构建、运行并自动化测试基于 Swift Package 的 macOS 工程",
+      "cat": "code",
+      "detail": "适用场景：采用纯 Swift Package Manager 组织的桌面端库或命令行工具项目开发时。规范 Package.swift 平台声明、依赖解析与 XCTest 执行命令，保证多架构下稳定编译通过。"
+    },
+    "build-macos-apps:swiftui-patterns": {
+      "zh": "运用 SwiftUI 惯用模式搭建 macOS 场景、菜单栏、设置与多窗口",
+      "cat": "code",
+      "detail": "适用场景：构建原汁原味的 macOS 桌面应用界面架构与系统级交互入口时。涵盖 Settings 偏好设置窗口、MenuBarExtra、快捷键命令组及多文档场景的规范写法，贴合苹果桌面端交互习惯。"
+    },
+    "build-macos-apps:telemetry": {
+      "zh": "接入苹果统一日志 Logger 埋点并核验 macOS 运行时关键事件",
+      "cat": "code",
+      "detail": "适用场景：需要为桌面端应用建立轻量可检索的本地诊断日志体系时。指导基于 OSLog / Logger 分级记录子系统与分类事件，并利用命令行 log 工具实时过滤抓取运行时状态线索。"
+    },
+    "build-macos-apps:test-triage": {
+      "zh": "运行并剖析 macOS 失败测试报告，定向重跑加速缺陷定位",
+      "cat": "code",
+      "detail": "适用场景：macOS 工程单测或 UI 测试套件出现失败且输出日志庞杂时。协助解析测试结果束中的失败摘要，自动提取受损用例执行定向重跑与最小隔离排查，缩短修红耗时。"
+    },
+    "build-macos-apps:view-refactor": {
+      "zh": "将臃肿的 macOS SwiftUI 视图重构为清晰稳定的桌面端架构",
+      "cat": "code",
+      "detail": "适用场景：桌面端视图文件不断膨胀、状态绑定混乱导致预览失效或刷新卡顿时。按照数据流向拆分职责清晰的场景与子视图层级，规范状态持有边界，提升代码可维护性与渲染效率。"
+    },
+    "build-macos-apps:window-management": {
+      "zh": "精细定制 SwiftUI 桌面窗口标题栏、拖拽区、显隐与初始位置",
+      "cat": "code",
+      "detail": "适用场景：需要打造无边框沉浸式标题栏、多窗口协同或精准控制窗口默认尺寸及恢复行为时。指导合理组合 windowStyle 与窗口修饰符，避免自定义拖拽区误遮挡原生交通灯按钮交互。"
+    },
+    "build-web-apps:frontend-app-builder": {
+      "zh": "依据高审美视觉概念稿忠实构建结构完整的前端 Web 应用",
+      "cat": "code",
+      "detail": "适用场景：已确认视觉方向或参考设计图，准备落地完整可用前端页面与状态交互时。注重设计还原度、组件化拆解与响应式适配，同时避开粗糙模板感，确保页面细节经得起推敲。"
+    },
+    "build-web-apps:frontend-testing-debugging": {
+      "zh": "通过真机浏览器闭环调试并全面验证前端页面渲染与交互",
+      "cat": "code",
+      "detail": "适用场景：前端功能编写完毕需要对照真实浏览器的视口布局、事件流与接口返回做终检时。结合控制台日志、网络拦截与真实点击操作验证全链路交互，拒绝只靠静态编译通过就交差。"
+    },
+    "build-web-apps:react-best-practices": {
+      "zh": "在 Web 应用开发中落地 React 与 Next.js 核心性能优化准则",
+      "cat": "code",
+      "detail": "适用场景：开发或评审 React / Next.js 项目时，希望系统规避常见性能反模式。覆盖服务端组件边界划分、Suspense 流式加载、状态重渲染控制及第三方脚本延迟加载等实战技巧。"
+    },
+    "build-web-apps:shadcn": {
+      "zh": "高效管理 shadcn/ui 组件库：检索添加、样式微调与组合拼装",
+      "cat": "code",
+      "detail": "适用场景：项目基于 Tailwind 与 shadcn/ui 构建界面，需要引入新组件、排查样式覆盖冲突或定制主题变量时。规范 CLI 安装流程与变体扩展写法，保持组件代码可读且风格高度统一。"
+    },
+    "build-web-apps:stripe-best-practices": {
+      "zh": "指导 Stripe 支付系统选型集成、Webhook 验签与版本升级",
+      "cat": "code",
+      "detail": "适用场景：在 Web 产品中接入订阅计费、一次性收银台 Checkout 或处理异步支付回调通知时。强调使用最新官方 API 模式、严格校验 Webhook 签名及做好幂等防重入，规避线上掉单风险。"
+    },
+    "build-web-apps:supabase-postgres-best-practices": {
+      "zh": "调优 Supabase 与 Postgres 数据库表结构、索引与查询性能",
+      "cat": "code",
+      "detail": "适用场景：基于 Supabase 开展全栈研发，面临 RLS 行级权限性能损耗、慢查询或连接池耗尽问题时。系统梳理索引设计、安全策略写法与批量查询模式，兼顾数据隔离安全与毫秒级响应。"
+    },
+    "build-web-data-visualization:accessibility-and-inclusive-visualization": {
+      "zh": "提升数据图表无障碍阅读体验、键盘导航与色觉障碍兼容度",
+      "cat": "design",
+      "detail": "适用场景：打造面向公众或企业级系统的可视化图表，需要兼顾屏幕阅读器、色盲友好配色与键盘遍历时。指导补充语义化 ARIA 标注、纹理图案区分及配套数据表格降级视图，消除信息读取门槛。"
+    },
+    "build-web-data-visualization:canvas2d-data-visualization": {
+      "zh": "利用高性能 Canvas 2D 绘制十万级以上大规模数据可视化图表",
+      "cat": "design",
+      "detail": "适用场景：SVG 节点过多导致页面卡顿时，需要绘制海量散点、热力图或高频流式折线图时。覆盖高分屏 DPI 清晰度适配、离屏缓冲、空间索引拾取与增量重绘技巧，保证缩放拖拽丝滑流畅。"
+    },
+    "build-web-data-visualization:d3-data-visualization": {
+      "zh": "基于 D3.js 底层能力定制高度自由的交互式数据可视化图表",
+      "cat": "design",
+      "detail": "适用场景：通用图表库无法满足独特业务图形、力导向图、桑基图或自定义缩放联动需求时。规范 D3 比例尺、数据绑定更新周期与 React/DOM 职责边界，实现高表现力且不易内存泄漏的定制图表。"
+    },
+    "build-web-data-visualization:dashboards-and-real-time-visualization": {
+      "zh": "设计多维运营数据看板与实时流式推送可视化监控界面",
+      "cat": "design",
+      "detail": "适用场景：需要搭建实时监控大屏、业务经营分析看板或高频指标追踪页面时。合理规划信息密度、关键 KPI 视觉锚点、降采样窗口与增量刷新节流，避免高频推送把浏览器主线程拖垮。"
+    },
+    "build-web-data-visualization:data-visualization": {
+      "zh": "根据数据维度与交付形式自动匹配最合适的 Web 可视化方案",
+      "cat": "design",
+      "detail": "适用场景：面临复杂的图表展示需求，拿不准该选 SVG、Canvas、WebGL、地图还是统计图库时。作为可视化领域总路由，先拆解数据规模与交互复杂度，再精准引导至对应的专业实现技能。"
+    },
+    "build-web-data-visualization:gantt-chart-visualization": {
+      "zh": "设计与开发项目排期甘特图、里程碑与依赖连线可视化组件",
+      "cat": "design",
+      "detail": "适用场景：项目管理、生产排程或资源调度系统需要展示起止时间条、关键路径与任务依赖线时。覆盖时间轴尺度动态缩放、虚拟滚动渲染及拖拽调整工期等复杂交互细节的最佳实现方案。"
+    },
+    "build-web-data-visualization:geospatial-and-cartographic-visualization": {
+      "zh": "设计地理空间数据分布图、热力图层与交互式电子地图应用",
+      "cat": "design",
+      "detail": "适用场景：需要呈现区域销售分布、物流轨迹、基站覆盖或行政区划下钻数据看板时。指导选择合适投影坐标系、瓦片渲染引擎与聚合分层策略，避免海量点位叠加导致地图遮挡卡顿。"
+    },
+    "build-web-data-visualization:grammar-of-graphics-and-declarative-visualization": {
+      "zh": "基于图形语法（Vega / Observable 等）构建声明式可复用图表",
+      "cat": "design",
+      "detail": "适用场景：希望通过简洁稳定的 JSON 规格而非大量命令式绘图代码快速生成统计图表时。讲解数据映射、视觉通道编码与多视图联动声明规范，方便在 BI 报表与 AI 自动出图场景稳定复用。"
+    },
+    "build-web-data-visualization:node-link-and-diagram-layout": {
+      "zh": "为关系网络图、知识图谱与系统拓扑图选型并调优布局算法",
+      "cat": "design",
+      "detail": "适用场景：展示实体关系、调用链路、组织架构或微服务拓扑且节点连线容易交叉混乱时。对比分层布局、力导向与正交布线算法优劣，配合边捆绑与局部展开交互显著提升图谱可读性。"
+    },
+    "build-web-data-visualization:react-and-nextjs-data-visualization": {
+      "zh": "在 React 与 Next.js 应用中稳妥集成服务端与客户端图表",
+      "cat": "design",
+      "detail": "适用场景：在 SSR/RSC 架构下引入图表组件，遇到水合报错、window 未定义或容器宽高闪烁问题时。明确服务端预取与客户端懒加载边界，合理利用 ResizeObserver 实现稳定自适应重绘。"
+    },
+    "build-web-data-visualization:reports-pdfs-and-slide-automation": {
+      "zh": "排版并批量自动化生成数据驱动的 PDF 分析报告与演示文稿",
+      "cat": "design",
+      "detail": "适用场景：需要定时将统计图表、KPI 摘要与结论文本自动导出为可打印 PDF 或汇报材料时。严格控制分页断行、矢量图清晰度与页眉页脚规范，让程序批量生成的商业报告媲美人工精排效果。"
+    },
+    "build-web-data-visualization:scrollytelling-and-parallax-data-visualization": {
+      "zh": "设计伴随页面滚动推进的交互式叙事与视差数据长页故事",
+      "cat": "design",
+      "detail": "适用场景：制作年度数据盘点、深度行业专题报道或交互式数据新闻长页时。指导将滚动进度条与图表状态平滑绑定，控制好视图吸顶切换与文字步进节奏，让复杂数据像讲故事般自然展开。"
+    },
+    "build-web-data-visualization:statistical-and-uncertainty-visualization": {
+      "zh": "设计统计学严谨、清晰表达置信区间与预测波动的数据图表",
+      "cat": "design",
+      "detail": "适用场景：呈现实验 A/B 测试结果、回归预测区间、误差棒或概率分布对比等科学分析数据时。帮助选用小提琴图、扇形置信带等合适表达方式，防止误导性截断坐标轴掩盖真实数据波动。"
+    },
+    "build-web-data-visualization:testing-data-visualizations": {
+      "zh": "为数据可视化图表与分析看板编写数值校验与视觉回归测试",
+      "cat": "design",
+      "detail": "适用场景：确保图表组件在数据边界极端（空值、超大数、负值）或样式迭代后不出现坐标错位与重叠时。结合数据映射单测、无障碍检查与截图比对，构建可靠的可视化自动化验收防线。"
+    },
+    "build-web-data-visualization:threejs-data-visualization": {
+      "zh": "基于 Three.js 与 WebGL 渲染高性能三维空间数据可视化视图",
+      "cat": "design",
+      "detail": "适用场景：需要展示三维点云、地形高程模型、时空轨迹或百万级粒子分布等 3D 数据场景时。重点优化实例化渲染（InstancedMesh）、GPU 着色器计算与相机视角约束，保证直观且帧率稳定。"
+    },
+    "build-web-data-visualization:typescript-data-visualization-engineering": {
+      "zh": "使用强类型 TypeScript 工程化构建可长期维护的可视化模块",
+      "cat": "design",
+      "detail": "适用场景：大型数据产品需要沉淀团队内部通用图表库，防止脏数据或配置错误在运行时静默崩坏时。利用泛型约束数据结构与视觉映射字段校验，配合清晰模块分层提升扩展性与联调效率。"
+    },
+    "build-web-data-visualization:uml-and-software-architecture-visualization": {
+      "zh": "规范绘制清晰的 UML 时序图、类图、状态机与软件架构图",
+      "cat": "design",
+      "detail": "适用场景：撰写技术方案、系统文档或排查复杂调用流，需要用精确图形表达软件架构时。强调分组分层边界、一致箭线语义与精简标签文案，让系统依赖关系一目了然，避免杂乱连线交叉。"
+    },
+    "build-web-data-visualization:visualization-strategy-and-critique": {
+      "zh": "数据图表选型策划、信息层级编排与既有可视化作品诊断评审",
+      "cat": "design",
+      "detail": "适用场景：拿到一组多维指标不知该用什么图表达，或觉得现有报表杂乱抓不住重点时。从受众阅读路径出发诊断冗余装饰与视觉干扰，建议最恰当的图表组合与色彩聚焦策略。"
+    },
+    "circleci:chunk": {
+      "zh": "通过控制台或命令行使用 CircleCI Chunk 智能拆跑测试",
+      "cat": "git_ops",
+      "detail": "适用场景：CI 测试套件耗时过长，希望利用 CircleCI Chunk 自动均衡拆分任务加速反馈时。指导配置工作流分片参数与命令行调用，缩短每次提交的等待时间。"
+    },
+    "circleci:circleci-builds": {
+      "zh": "拉取构建日志并诊断修复 CircleCI 流水线失败任务",
+      "cat": "git_ops",
+      "detail": "适用场景：分支提交后 CircleCI 持续集成亮红灯、需要快速定位报错节点与环境差异时。系统分析构建步骤输出与依赖缓存状态，给出可落地的修复修改建议。"
+    },
+    "circleci:circleci-cli": {
+      "zh": "使用 CircleCI CLI 命令行在本地校验配置与管理远程构建",
+      "cat": "git_ops",
+      "detail": "适用场景：希望在推送代码前先用本地命令行验证 config.yml 语法或触发排查远程构建时。涵盖常用 CLI 子命令操作与本地模拟运行技巧，减少无效提交试错成本。"
+    },
+    "circleci:circleci-config": {
+      "zh": "编写并优化 CircleCI 配置文件以提升构建速度与运行稳定性",
+      "cat": "git_ops",
+      "detail": "适用场景：新建 .circleci/config.yml、拆分冗余工作流或解决缓存命中率低问题时。结合复用 Executor、并发控制与持久化工作区配置，打造清晰高效的构建管线。"
+    },
+    "coderabbit:code-review": {
+      "zh": "针对当前未提交或分支代码变更触发 CodeRabbit 深度审查",
+      "cat": "debug_test",
+      "detail": "适用场景：准备提交 PR 或刚完成一组复杂改动，想借助第三方 AI 审阅视角交叉扫雷时。自动对本地变更发起 CodeRabbit 审查，重点识别边界条件遗漏、潜在空指针与并发问题。"
+    },
+    "codex-security:assess-patch-risk": {
+      "zh": "评估安全修复补丁的变更影响面、回归隐患与合并风险",
+      "cat": "security",
+      "detail": "适用场景：拿到一份待合入的安全漏洞修复 Diff，准备判断是否会引发线上功能破坏时。结合调用链与权限上下文评估改动波及范围，明确发布前必须覆盖的回归检查项。"
+    },
+    "codex-security:attack-path-analysis": {
+      "zh": "针对已定位的安全缺陷推演端到端可利用攻击路径",
+      "cat": "security",
+      "detail": "适用场景：需要验证某个代码隐患在真实部署环境下能否被外部攻击者串联触发时。从入口参数一路追踪至敏感数据或系统执行点，评估真实危害等级与前提条件。"
+    },
+    "codex-security:deep-security-scan": {
+      "zh": "对整个代码仓库开展多维度深层次安全漏洞专项扫描",
+      "cat": "security",
+      "detail": "适用场景：常规静态检查无法满足高安全要求，需要深挖跨文件数据流与复杂越权漏洞时。结合上下文推理深层逻辑缺陷，过滤低价值误报并聚焦高危可利用风险。"
+    },
+    "codex-security:define-security-policy": {
+      "zh": "为指定范围编写清晰可执行的 SECURITY.md 安全扫描策略",
+      "cat": "security",
+      "detail": "适用场景：团队需要沉淀仓库专属的安全审计基线、敏感资产清单与漏洞上报规范时。根据项目技术栈与合规边界定制策略指南，让后续自动扫描与人工复查有章可循。"
+    },
+    "codex-security:finding-discovery": {
+      "zh": "系统性审计源码以发掘隐藏的安全漏洞与逻辑防护缺口",
+      "cat": "security",
+      "detail": "适用场景：接手陌生代码库或对核心业务模块开展安全摸底排查时。重点检视认证绕过、越权访问、反序列化及命令拼接等高频风险点，逐条输出带源码行号的缺陷线索。"
+    },
+    "codex-security:fix-finding": {
+      "zh": "针对已确认的安全漏洞编写最小修复补丁并验证彻底生效",
+      "cat": "security",
+      "detail": "适用场景：安全告警已定级确认，需要安全稳妥地修补漏洞而不破坏原有业务逻辑时。先分析成因再实施精准修复，并同步补齐防回归测试验证漏洞路径已被完全堵死。"
+    },
+    "codex-security:propose-security-hardening": {
+      "zh": "基于真实代码证据设计可落地的系统性安全加固改进方案",
+      "cat": "security",
+      "detail": "适用场景：不仅想修复单个漏洞，还希望从架构层面封堵同类风险时。立足仓库现有模式提出最小权限隔离、统一输入校验或密钥托管方案，避免脱离实际的空泛建议。"
+    },
+    "codex-security:security-diff-scan": {
+      "zh": "专门针对 Git Diff 增量代码变更执行精准安全风险审计",
+      "cat": "security",
+      "detail": "适用场景：PR 合并前或日常开发提交后，只想快速核查本次新增改动是否引入安全隐患时。聚焦变更片段及受影响上下游调用链，实现低耗时高命中的增量安全卡点检查。"
+    },
+    "codex-security:security-scan": {
+      "zh": "对整个仓库或指定子目录执行标准静态安全漏洞排查",
+      "cat": "security",
+      "detail": "适用场景：定期安全巡检或新接手外部开源组件需要快速做一轮常规安全扫雷时。排查常见硬编码密钥、危险 API 调用与配置错误，帮助快速摸清当前目录的安全水位。"
+    },
+    "codex-security:threat-model": {
+      "zh": "为当前代码系统建立结构化的安全边界与威胁分析模型",
+      "cat": "security",
+      "detail": "适用场景：新系统立项评审或重大架构改造前需要系统梳理潜在安全威胁时。从信任边界、数据流向、资产价值与攻击面四维建模，提前识别薄弱环节并制定对应缓解控制措施。"
+    },
+    "codex-security:track-findings": {
+      "zh": "在问题追踪平台或安全公告草稿中持续追踪并同步安全漏洞",
+      "cat": "security",
+      "detail": "适用场景：安全扫描产出多条待修项，需要按标准格式建单跟踪整改进度时。协助将漏洞详情、复现步骤与修复建议同步整理为清晰的工单或安全公告草稿。"
+    },
+    "codex-security:triage-finding": {
+      "zh": "对来自各类扫描工具的安全告警进行去重分诊与定级研判",
+      "cat": "security",
+      "detail": "适用场景：面对大量自动扫描报出的安全警告，需要快速甄别误报与真实高危项时。结合实际运行时可达性与业务影响面做分诊排序，把精力集中到真正需要立刻修复的问题上。"
+    },
+    "codex-security:validation": {
+      "zh": "结合上下文核实某条安全缺陷报告是否属于真实可复现风险",
+      "cat": "security",
+      "detail": "适用场景：收到外部漏洞通报或扫描器告警，但尚未确认其是否受前序拦截而实际无效时。通过路径回溯与构造最小验证用例客观核查，给出明确的真伪判定与证据链。"
+    },
+    "codex-security:verify-fix": {
+      "zh": "在不改动业务源码的前提下独立核验安全修复是否彻底有效",
+      "cat": "security",
+      "detail": "适用场景：开发提交安全补丁后，需要由独立视角复核漏洞是否仍存在绕过可能时。只读审查修复代码及对应回归测试边界条件，确保所有已知攻击变体均已被可靠拦截。"
+    },
+    "codex-security:vulnerability-writeup": {
+      "zh": "将已确认的安全漏洞整理撰写成严谨自洽的技术分析报告",
+      "cat": "security",
+      "detail": "适用场景：需要向上游开源社区提交漏洞披露、输出安全评审材料或归档复盘文档时。以准确源码证据为基础清晰阐述成因、影响范围、复现路径与修复建议，杜绝臆测夸大。"
+    },
+    "computer-use:computer-use": {
+      "zh": "直接接管并操控本机 Windows 桌面应用程序界面与键鼠交互",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要操作没有公开接口或命令行支持的本地桌面软件界面、点击按钮填写表单或完成跨软件重复性界面操作时。注意严格控制操作窗口边界，执行关键删除或提交动作前需仔细核对屏幕状态。"
+    },
+    "documents:documents": {
+      "zh": "创建、排版并精细修改 Word 与在线文档风格的专业文档",
+      "cat": "research",
+      "detail": "适用场景：需要生成商务合同、正式方案、技术白皮书或带规范样式页眉页脚的 .docx 文档时。注重段落样式层级、表格对齐、分页控制与版面留白，确保在不同办公软件打开均整洁美观。"
+    },
+    "expo:building-native-ui": {
+      "zh": "使用 Expo Router 构建贴近原生手感的跨端导航与动效界面",
+      "cat": "code",
+      "detail": "适用场景：开发 iOS、Android 及 Web 跨端 React Native 应用，追求流畅原生导航转场与控件体验时。涵盖文件路由结构、原生堆栈、Tab 栏及手势动效的规范落地写法。"
+    },
+    "expo:codex-expo-run-actions": {
+      "zh": "为 Expo 项目配置一键运行动作按钮与本地调试终端环境",
+      "cat": "code",
+      "detail": "适用场景：希望在开发环境中直接通过快捷操作一键拉起 Expo 模拟器、真机预览或常用脚本时。协助正确生成运行配置与环境变量映射，简化多端预览启动流程。"
+    },
+    "expo:expo-api-routes": {
+      "zh": "编写安全的 Expo Router API 路由处理密钥、校验与 Webhook",
+      "cat": "code",
+      "detail": "适用场景：在 Expo 全栈项目中新增服务端接口，用于中转第三方密钥请求、表单校验或接收外部回调时。规范请求体解析、鉴权防护与托管部署适配，确保敏感凭据绝不泄露至客户端包。"
+    },
+    "expo:expo-cicd-workflows": {
+      "zh": "编写并校验 Expo 项目的 EAS CI/CD 自动构建与发布流水线",
+      "cat": "code",
+      "detail": "适用场景：需要将移动应用打包、OTA 热更新与商店提审流程接入自动化流水线时。指导编写规范的 EAS Workflow YAML 配置并做语法核验，实现提交代码后自动触发多平台云端构建。"
+    },
+    "expo:expo-deployment": {
+      "zh": "将 Expo 应用打包发布至各大应用商店及云端全栈托管平台",
+      "cat": "code",
+      "detail": "适用场景：移动端应用或配套 Web 站点开发就绪，准备分发内测或正式上架时。完整覆盖面向 TestFlight、App Store、Google Play 与 EAS Hosting 的构建签名、提交审核与环境变量配置流程。"
+    },
+    "expo:expo-dev-client": {
+      "zh": "当标准 Expo Go 受限时构建并使用自定义原生开发客户端",
+      "cat": "code",
+      "detail": "适用场景：项目引入了自定义原生模块、推送通知或第三方原生 SDK，无法继续依赖 Expo Go 调试时。指导生成与运行专属 Dev Client 开发包，保留热重载效率同时支持完整原生能力联调。"
+    },
+    "expo:expo-module": {
+      "zh": "使用 Swift、Kotlin 与 TS 开发自定义 Expo 原生扩展模块",
+      "cat": "code",
+      "detail": "适用场景：需要封装系统底层硬件接口或接入暂无官方社区包的原生 SDK 时。基于现代 Expo Modules API 编写类型安全的跨端桥接代码与配置插件，支持自动链接无需手动改写原生工程。"
+    },
+    "expo:expo-tailwind-setup": {
+      "zh": "在 Expo 跨端项目中配置新版 Tailwind 原子类与原生样式体系",
+      "cat": "code",
+      "detail": "适用场景：希望在 React Native 跨端项目中使用 Tailwind CSS v4 与 NativeWind v5 原子类高效写样式时。规范构建配置、CSS 入口导入及平台差异兼容处理，防止热更新样式失效。"
+    },
+    "expo:expo-ui-jetpack-compose": {
+      "zh": "在 Expo 跨端应用中直接调用安卓原生 Compose 界面组件",
+      "cat": "code",
+      "detail": "适用场景：Android 端需要呈现完全符合 Material Design 原生手感与系统动效的界面控件时。指导接入 @expo/ui/jetpack-compose 桥接组件库，让 JS 逻辑层也能平滑驱动原生界面元素。"
+    },
+    "expo:expo-ui-swift-ui": {
+      "zh": "在 Expo 跨端应用中直接调用苹果原生 SwiftUI 界面组件",
+      "cat": "code",
+      "detail": "适用场景：iOS 端希望利用系统级 SwiftUI 控件获得最纯粹的苹果原生交互体验与质感时。讲解 @expo/ui/swift-ui 的组件属性映射、状态双向同步与平台条件渲染最佳写法。"
+    },
+    "expo:native-data-fetching": {
+      "zh": "实现与调试 Expo 移动端的网络请求、离线缓存与登录鉴权流",
+      "cat": "code",
+      "detail": "适用场景：移动端面临弱网断网、Token 无感刷新、本地持久化缓存或数据预加载需求时。系统梳理安全存储、并发请求去重与加载状态管理方案，保障移动设备下依然响应稳定流畅。"
+    },
+    "expo:upgrading-expo": {
+      "zh": "平滑升级 Expo SDK 版本、排查依赖冲突并适配新版编译器",
+      "cat": "code",
+      "detail": "适用场景：需要将老旧 Expo 项目升级至最新 SDK，同时适配 React 19 与 React Compiler 时。协助逐项清理废弃包、对齐原生依赖版本并运行预检工具，大幅降低大版本跨代升级踩坑概率。"
+    },
+    "expo:use-dom": {
+      "zh": "借助 Expo DOM 组件让现有 Web React 代码跨端复用至移动端",
+      "cat": "code",
+      "detail": "适用场景：手头已有成熟的富文本编辑器、复杂图表或网页组件，想快速嵌入原生 App 页面复用的场景。通过 Expo DOM 在原生 WebView 与网页间建立轻量通信桥，实现一套代码多端运行。"
+    },
+    "figma:figma-code-connect": {
+      "zh": "编写与维护 Figma Code Connect 映射模板连通设计组件与代码",
+      "cat": "design",
+      "detail": "适用场景：使用官方 Figma 插件配置设计组件与工程代码片段的映射关联时。协助生成并校验规范的 Code Connect 模板，确保开发人员在查看设计稿时能直接复制准确的组件调用代码。"
+    },
+    "figma:figma-create-new-file": {
+      "zh": "创建新 Figma Design、FigJam 或 Slides 文件前的强制前置规范",
+      "cat": "design",
+      "detail": "适用场景：通过 Figma 插件接口从零创建空白设计稿、协同白板或幻灯片文件时。每次调用建档工具前须先加载本规范，核对目标位置与文件类型参数，保证新文件归属清晰可访问。"
+    },
+    "figma:figma-design-to-code": {
+      "zh": "调用 Figma 设计上下文工具将界面稿转译为前端代码前必读",
+      "cat": "design",
+      "detail": "适用场景：借助 Figma 插件将选定画板或组件转化为 React/HTML/CSS 等生产代码前。强制先加载本规范指导上下文抓取与令牌映射，避免漏掉响应式约束、间距变量或切图资源。"
+    },
+    "figma:figma-generate-design": {
+      "zh": "将应用页面结构与多区块网页布局自动生成到 Figma 画布中",
+      "cat": "design",
+      "detail": "适用场景：在 Figma 插件工作流中需要把产品概念或代码结构快速渲染成 Figma 画布图层时。需配合 figma-use 基础规范一起执行，保证生成元素的命名、分组与自动布局结构整齐规范。"
+    },
+    "figma:figma-generate-diagram": {
+      "zh": "调用 Figma 自动图表生成接口绘制流程图与系统图前必读规范",
+      "cat": "design",
+      "detail": "适用场景：使用 Figma 插件在画布或白板中自动生成业务流程图、架构图或树状关系图前。必须先加载本规范以遵循图表描述语法与节点排版规则，提升一次性成图的整洁度。"
+    },
+    "figma:figma-generate-library": {
+      "zh": "从源码项目反向扫描生成或更新 Figma 设计令牌与规范组件库",
+      "cat": "design",
+      "detail": "适用场景：希望以现有代码库为真源，自动在 Figma 中同步建起标准色彩、字体变量与基础组件库时。通过解析代码样式提取规范映射，减少设计系统与研发实现长期脱节的维护成本。"
+    },
+    "figma:figma-implement-motion": {
+      "zh": "将 Figma 原型中的交互动效与曲线精准还原为前端动画代码",
+      "cat": "design",
+      "detail": "适用场景：基于 Figma 插件读取原型转场、微交互及缓动参数并落实到 Web/移动端代码时。指导精确转译时间轴与弹簧阻尼设置，确保上线后的动态手感与设计预期一致。"
+    },
+    "figma:figma-swiftui": {
+      "zh": "打通 SwiftUI 原生代码与 Figma 设计稿之间的双向精准转译",
+      "cat": "design",
+      "detail": "适用场景：在 Figma 插件辅助下开发苹果端 SwiftUI 界面，需要将设计节点映射为原生视图代码时。充分适配苹果系统排版字体、暗黑模式动态色板与原生容器修饰符写法。"
+    },
+    "figma:figma-use": {
+      "zh": "每次调用 use_figma 接口读写画布图层前必须加载的基础指南",
+      "cat": "design",
+      "detail": "适用场景：通过 Figma 插件直接编辑节点属性、排布样式或读取页面树结构时。属于必读操作契约，明确了安全批处理写法、样式引用方式及常见坐标陷阱，避免误操作破坏原有画布。"
+    },
+    "figma:figma-use-figjam": {
+      "zh": "在 FigJam 协作白板环境下调用 use_figma 工具的专属操作指南",
+      "cat": "design",
+      "detail": "适用场景：面向 FigJam 白板文件批量写入便签、连接线、分区或投票卡片时。须结合 figma-use 一同加载，专门覆盖白板图元属性与自适应布局特性，让自动化生成内容整齐不重叠。"
+    },
+    "figma:figma-use-motion": {
+      "zh": "使用 use_figma 工具为设计节点精细配置关键帧与时间轴动画",
+      "cat": "design",
+      "detail": "适用场景：通过 Figma 插件工具链给画布元素添加关键帧动画、缓动设置或查看既有动效样式时。搭配 figma-use 加载使用，帮助以结构化方式精准调整动效时长与状态变化曲线。"
+    },
+    "figma:figma-use-slides": {
+      "zh": "在 Figma Slides 演示文稿环境下使用 use_figma 工具的规范",
+      "cat": "design",
+      "detail": "适用场景：使用 Figma 插件自动化生成或调整 Figma Slides 幻灯片页面排版与样式时。需同 figma-use 联用，确保幻灯片母版、文本框防溢出与统一主题样式得到正确继承。"
+    },
+    "game-studio:game-playtest": {
+      "zh": "对网页游戏执行自动化试玩遍历、状态检查与 QA 质量验收",
+      "cat": "design",
+      "detail": "适用场景：网页游戏可玩版本就绪，需要系统模拟玩家操作以检验核心循环、碰撞判定与界面响应时。通过浏览器自动化跑通开局、得分、失败重开与边缘异常路径，及早暴露卡死或穿模漏洞。"
+    },
+    "game-studio:game-studio": {
+      "zh": "网页游戏研发总路由：按开发阶段匹配最契合的引擎与工作流",
+      "cat": "design",
+      "detail": "适用场景：准备开发 2D 或 3D 网页小游戏，但不确定该先立项设计、选 Phaser 还是 Three.js 时。自动识别目标玩法与当前进度，路由至架构立项、引擎编码、UI、资产管线或试玩验收技能。"
+    },
+    "game-studio:game-ui-frontend": {
+      "zh": "设计高辨识度的网页游戏 HUD 状态栏、菜单与战斗浮层界面",
+      "cat": "design",
+      "detail": "适用场景：为网页游戏打造开始菜单、暂停设置页、血条分数 HUD、背包弹层与结算面板时。兼顾游戏世界观美术质感与高响应操作反馈，确保覆盖层不影响 Canvas 主画布点击与帧率表现。"
+    },
+    "game-studio:phaser-2d-game": {
+      "zh": "基于 Phaser 引擎构建流畅的 2D 横版、俯视角或益智网页游戏",
+      "cat": "design",
+      "detail": "适用场景：开发像素风、横版过关、弹幕射击或卡牌策略等 2D 浏览器游戏时。规范 Phaser 场景生命周期、物理引擎碰撞组、输入管理与资源预加载机制，避免场景切换时事件监听重复绑定。"
+    },
+    "game-studio:react-three-fiber-game": {
+      "zh": "使用 React Three Fiber 开发与 React 状态深度融合的 3D 游戏",
+      "cat": "design",
+      "detail": "适用场景：希望以声明式组件风格开发 3D 网页游戏并方便与丰富 React 菜单界面交互时。指导将高频每帧动画留在 useFrame 中直接操作引用，严防逐帧触发 React 状态重渲染导致严重掉帧。"
+    },
+    "game-studio:sprite-pipeline": {
+      "zh": "生成、裁切并规范化 2D 游戏所需的精灵图集与序列帧动画资源",
+      "cat": "design",
+      "detail": "适用场景：需要为 2D 游戏角色与道具制作待机、奔跑、攻击等序列帧并打包为图集（Atlas）时。确保帧尺寸对齐、锚点中心一致与透明边缘干净无杂色，让引擎加载播放顺滑不抖动。"
+    },
+    "game-studio:three-webgl-game": {
+      "zh": "基于原生 Three.js 与 WebGL 打造极致性能的 3D 网页游戏内核",
+      "cat": "design",
+      "detail": "适用场景：对帧率与内存控制极为敏感、不依赖上层框架包装的 3D 浏览器游戏开发时。聚焦对象池复用、DrawCall 合批、固定步长物理更新与 GPU 资源释放，保障复杂场景下长久运行不卡顿。"
+    },
+    "game-studio:web-3d-asset-pipeline": {
+      "zh": "处理、压缩与优化网页端 3D 模型（glTF/GLB）及贴图纹理资产",
+      "cat": "design",
+      "detail": "适用场景：3D 模型体积过大拖慢网页加载、材质贴图丢失或法线光照异常时。指导实施网格减面、Draco/Meshopt 压缩、KTX2 纹理转换与 PBR 材质校验，在画质与秒开体验间取得最佳平衡。"
+    },
+    "game-studio:web-game-foundations": {
+      "zh": "在写游戏代码前先确立核心玩法循环、状态机与资产技术规范",
+      "cat": "design",
+      "detail": "适用场景：网页游戏创意刚起步，准备动手搭建工程骨架之前。先行敲定主循环架构、输入抽象、分辨率自适应及文件目录约定，从源头防止后期玩法扩展时逻辑耦合一团乱麻。"
+    },
+    "hyperframes:gsap": {
+      "zh": "HyperFrames 视频合成工程中的 GSAP 动效与时间轴编写参考",
+      "cat": "design",
+      "detail": "适用场景：在 HyperFrames 视频项目中借助 GSAP 编排精准卡点的文字入场、图形变换与镜头动效时。明确确定性帧渲染下的时间轴控制要点，确保离线导出逐帧画面与实时预览毫秒级对齐。"
+    },
+    "hyperframes:hyperframes": {
+      "zh": "使用 HyperFrames 制作网页级视频合成、字幕配音与音频可视化",
+      "cat": "design",
+      "detail": "适用场景：需要用 Web 技术制作带动态字幕、旁白配音、丝滑转场与音频波形联动的宣传片或解说视频时。完整覆盖多轨道时间轴编排、素材同步与合成输出规范，兼顾视觉表现与代码可复用性。"
+    },
+    "hyperframes:hyperframes-cli": {
+      "zh": "使用 hyperframes 命令行初始化、本地预览、转写与渲染导出视频",
+      "cat": "design",
+      "detail": "适用场景：通过终端快速新建 HyperFrames 视频项目、启动交互预览服务、生成字幕时间轴或批量渲染成片时。熟悉常用 CLI 参数与渲染管线检查命令，高效完成从开发预览到视频文件交付。"
+    },
+    "hyperframes:hyperframes-registry": {
+      "zh": "向 HyperFrames 视频项目中检索安装并接入预设动效注册表组件",
+      "cat": "design",
+      "detail": "适用场景：想直接复用社区或官方提供的标题卡、数据条、字幕条等现成视频动效模板组件时。指导通过注册表命令安装对应组件并正确接线数据属性，省去从零编写基础动画代码的时间。"
+    },
+    "hyperframes:website-to-hyperframes": {
+      "zh": "自动抓取真实网站界面素材并编排制作成产品宣传演示视频",
+      "cat": "design",
+      "detail": "适用场景：刚上线新产品或官网改版，需要快速制作一段带页面录屏质感的产品推介短视频时。自动提取目标网页关键视觉元素与文案结构，套用专业分镜节奏组装成高完成度 HyperFrames 视频工程。"
+    },
+    "lark-event": {
+      "zh": "通过 lark-cli 实时监听、订阅并流式消费飞书平台推送事件",
+      "cat": "cloud_infra",
+      "detail": "适用场景：开发飞书机器人、实时消息响应器或审批/任务/会议变更监听后台进程时。支持以标准 NDJSON 流式输出事件并可设置最大事件数与超时退出，专为 AI 代理作为受控子进程安全消费事件流而设计。"
+    },
+    "lark-shared": {
+      "zh": "飞书 CLI 统一初始化底座：登录鉴权、身份切换与业务权限管理",
+      "cat": "cloud_infra",
+      "detail": "适用场景：初次配置 lark-cli、切换 user 与 bot 双身份、按业务域补充授权（--domain）或排查缺权限与 _notice 提示时。所有 lark-* 技能均依赖此底座规范，确保二维码授权展示与 JSON 返回判定无误。"
+    },
+    "latex:latex-compile": {
+      "zh": "自动选用 Tectonic 或 TeX Live 编译复杂 LaTeX 论文与文稿",
+      "cat": "research",
+      "detail": "适用场景：学术论文、数学教材或长篇技术报告需要从 .tex 源码稳定编译生成最终 PDF 时。智能探测本机可用引擎并处理交叉引用、BibTeX 参考文献多轮编译，及时解析定位报错日志行。"
+    },
+    "latex:latex-doctor": {
+      "zh": "诊断本机 LaTeX 工具链完整性并运行最小化编译冒烟验证",
+      "cat": "research",
+      "detail": "适用场景：刚接手 LaTeX 项目或编译频繁报宏包缺失、字体找不到等环境问题时。全面巡检已安装的 TeX 发行版、环境变量与常用宏包就绪状态，并通过最小测试文件验证编译链路是否正常。"
+    },
+    "latex:texlive-runtime-installer": {
+      "zh": "检查现有 TeX 环境并按需自动部署受管精简版 TeX Live 运行时",
+      "cat": "research",
+      "detail": "适用场景：本机完全未安装 LaTeX 编译器或原有环境损坏、缺少基础宏包且不想手工折腾数 GB 安装包时。自动检测缺口并配置受管的轻量运行时环境，确保后续文档编译工作顺畅运行。"
+    },
+    "life-science-research:alphafold-skill": {
+      "zh": "检索并整理 AlphaFold 蛋白三维预测结构与置信度分布数据",
+      "cat": "research",
+      "detail": "适用场景：生物信息研究需要快速获取指定蛋白或基因对应的高精度 AlphaFold 预测模型时。按 UniProt 编号或基因名检索数据库，提取 pLDDT 置信度区间与结构下载链接，辅助蛋白功能区域分析。"
+    },
+    "life-science-research:bgee-skill": {
+      "zh": "检索并对比 Bgee 跨物种多器官正常组织基因表达谱数据",
+      "cat": "research",
+      "detail": "适用场景：研究特定基因在不同物种、发育阶段及健康组织中的本底表达分布差异时。查询 Bgee 标准化表达图谱与解剖结构映射，提供可信的跨物种比较证据，辅助判断基因组织特异性。"
+    },
+    "life-science-research:bindingdb-skill": {
+      "zh": "检索 BindingDB 数据库中实测的小分子与蛋白靶点结合亲和力",
+      "cat": "research",
+      "detail": "适用场景：药物研发或生信分析需要查找真实实验测得的 Ki、Kd、IC50 与 EC50 活性数据时。按靶点蛋白或化合物检索已发表的定量结合数据，注意核对实验测定条件与来源文献一致性。"
+    },
+    "life-science-research:biobankjapan-phewas-skill": {
+      "zh": "检索日本生物样本库 BioBank Japan 全表型关联研究数据",
+      "cat": "research",
+      "detail": "适用场景：研究东亚人群基因变异与多种临床疾病表型之间的遗传关联证据时。查询 BBJ PheWAS 统计摘要与显著位点信息，对比欧美队列差异，为东亚人群遗传风险评估提供重要参考。"
+    },
+    "life-science-research:biorxiv-skill": {
+      "zh": "检索并摘要整理 bioRxiv 与 medRxiv 生物医学预印本前沿论文",
+      "cat": "research",
+      "detail": "适用场景：追踪尚未正式刊发的最新生命科学、生信工具或临床研究进展时。按关键词、作者或时间范围检索预印本库并提炼核心方法与结论，阅读时须注意预印本尚未经同行评审验证。"
+    },
+    "life-science-research:biostudies-arrayexpress-skill": {
+      "zh": "检索 BioStudies 与 ArrayExpress 公开组学实验数据集元信息",
+      "cat": "research",
+      "detail": "适用场景：寻找可复用的 RNA-seq、芯片或其他高通量功能基因组学公开数据集时。检索研究设计、样本分组、测序平台及原始数据下载入口，帮助迅速评估该数据集是否符合二次分析需求。"
+    },
+    "life-science-research:cbioportal-skill": {
+      "zh": "检索 cBioPortal 公开肿瘤队列基因组研究与体细胞突变频谱",
+      "cat": "research",
+      "detail": "适用场景：分析特定癌种中候选驱动基因的突变频率、拷贝数变异或患者生存相关性时。查询 TCGA 等大型肿瘤研究数据集摘要，快速统计高频突变位点与共现互斥特征，支撑肿瘤机制调研。"
+    },
+    "life-science-research:cellxgene-skill": {
+      "zh": "检索 CELLxGENE 权威单细胞转录组图谱数据集与细胞注释摘要",
+      "cat": "research",
+      "detail": "适用场景：寻找特定器官、疾病状态或发育阶段的公开单细胞测序参考图谱时。按组织、细胞类型或技术平台筛选高质量数据集，获取样本规模与可用元数据概要，方便后续细胞分群对照分析。"
+    },
+    "life-science-research:chebi-skill": {
+      "zh": "检索 ChEBI 化学本体中的小分子结构、分类与生物角色信息",
+      "cat": "research",
+      "detail": "适用场景：需要确认代谢物或化学小分子的精确标准化本体编号、分子式与生化归类时。检索 ChEBI 化学实体层级树及与其他生信库的交叉索引，消除同一化合物多种俗名混用导致的歧义。"
+    },
+    "life-science-research:chembl-skill": {
+      "zh": "检索 ChEMBL 药物化学数据库中的生物活性与靶点作用数据",
+      "cat": "research",
+      "detail": "适用场景：开展药物重定位、靶点成药性评估或收集训练构效关系模型的活性数据时。全面检索已上市药物、临床候选物及高通量筛选化合物活性记录，整理作用机制与适应症关联线索。"
+    },
+    "life-science-research:civic-skill": {
+      "zh": "检索 CIViC 肿瘤基因变异临床解读证据与精准用药指导信息",
+      "cat": "research",
+      "detail": "适用场景：解读肿瘤样本检出的体细胞突变对靶向药敏感性、耐药性或预后判断的临床意义时。提取专家整理的分级证据条目与对应临床试验文献来源，助力肿瘤分子诊断报告撰写与溯源。"
+    },
+    "life-science-research:clinicaltrials-skill": {
+      "zh": "检索全球临床试验注册库项目状态、入排标准与试验设计详情",
+      "cat": "research",
+      "detail": "适用场景：调研某款在研新药或疗法当前全球推进到几期临床、招募地区与主要终点指标时。查询 ClinicalTrials.gov 实时注册记录，汇总干预方案、样本量与进度节点，输出清晰竞品或临床调研表。"
+    },
+    "life-science-research:clinvar-variation-skill": {
+      "zh": "检索 ClinVar 与 NCBI 人类基因变异临床致病性分级与证据",
+      "cat": "research",
+      "detail": "适用场景：在遗传病测序解读中评估某个具体位点属于致病、可能致病还是意义未明变异时。拉取多机构提交的评审星级、ACMG 判定依据及关联表型综合征，并重点标注存在冲突判定的记录。"
+    },
+    "life-science-research:efo-ontology-skill": {
+      "zh": "解析 EFO 实验因素本体词条定义、同义词与上下位层级扩展",
+      "cat": "research",
+      "detail": "适用场景：需要将非标准的疾病名称、表型或细胞系写法归一化为 GWAS 与组学库通用标准词时。查询 EFO 本体树提取精确 ID 与子孙节点列表，确保后续跨数据库检索不遗漏同义词或细分亚型。"
+    },
+    "life-science-research:encode-skill": {
+      "zh": "检索 ENCODE 计划人类与模式生物表观基因组调控数据集摘要",
+      "cat": "research",
+      "detail": "适用场景：分析特定细胞系或组织中的染色质可及性、组蛋白修饰或转录因子结合峰数据时。筛选 ENCODE 标准化的 ChIP-seq、ATAC-seq 实验条目与质控状态，快速锁定高可信度调控元件参考数据。"
+    },
+    "life-science-research:ensembl-skill": {
+      "zh": "检索 Ensembl 基因注释坐标、可变剪接转录本与变异影响预测",
+      "cat": "research",
+      "detail": "适用场景：确认基因在特定参考基因组版本（如 GRCh38）下的精确起止坐标、外显子结构及 VEP 注释时。查询跨物种同源基因与转录本支持度等级，避免坐标版本混用导致生信脚本对位错误。"
+    },
+    "life-science-research:epigraphdb-skill": {
+      "zh": "检索 EpiGraphDB 流行病学知识图谱中的孟德尔随机化因果证据",
+      "cat": "research",
+      "detail": "适用场景：探索某种生活方式、血液指标或分子特征与疾病结局之间是否存在潜在遗传因果关联时。查询图谱中预计算的 MR 关联通路与文献共现网络，为后续因果推断实验提供候选假设线索。"
+    },
+    "life-science-research:eqtl-catalogue-skill": {
+      "zh": "检索 eQTL Catalogue 统一流程计算的表达数量性状基因座数据",
+      "cat": "research",
+      "detail": "适用场景：需要将非编码区 GWAS 风险位点与不同免疫细胞或组织中的基因表达调控联系起来时。查询基于统一分析管线整理的 eQTL 与 sQTL 统计显著关联，辅助识别真正的靶向调控效应基因。"
+    },
+    "life-science-research:eva-skill": {
+      "zh": "检索欧洲变异档案馆 EVA 收录的人类与多物种遗传变异摘要",
+      "cat": "research",
+      "detail": "适用场景：查证非模式生物或人类补充变异位点的 rsID 归属、等位基因及提交研究来源时。对接 EVA 公开接口获取标准化变异记录与基因组坐标映射，补全单一数据库未收录的遗传位点信息。"
+    },
+    "life-science-research:finngen-phewas-skill": {
+      "zh": "检索芬兰大型队列 FinnGen 的全表型关联分析与高频位点数据",
+      "cat": "research",
+      "detail": "适用场景：挖掘具有独特遗传漂变特征的芬兰人群队列中基因变异与上千种医疗诊断表型的关联时。查询 FinnGen PheWAS 统计汇总结果，常用于发现罕见保护性或高外显率致病变异新线索。"
+    },
+    "life-science-research:genebass-gene-burden-skill": {
+      "zh": "检索 Genebass 基于全外显子组测序的基因水平负荷关联分析",
+      "cat": "research",
+      "detail": "适用场景：单个罕见编码区突变统计功效不足，需要从整个基因维度看功能丧失突变是否富集致病时。查询 UK Biobank 外显子数据的基因负荷检验 p 值与效应方向，精准锁定罕见变异核心靶点基因。"
+    },
+    "life-science-research:gnomad-graphql-skill": {
+      "zh": "检索 gnomAD 大规模人群等位基因频率与基因功能约束评分",
+      "cat": "research",
+      "detail": "适用场景：过滤遗传病候选变异时判断其在各大洲正常人群中的 MAF 频率，或评估基因耐受度（pLI/LOEUF）时。通过 GraphQL 查询分人群频率与纯合子携带情况，有效剔除常见良性多态位点。"
+    },
+    "life-science-research:gtex-eqtl-skill": {
+      "zh": "检索 GTEx 计划跨人体数十种正常组织的基因表达与调控关系",
+      "cat": "research",
+      "detail": "适用场景：查看目标基因在脑、心、肝、血等不同人体组织中的中位表达水平及特异 eQTL 效应时。拉取 GTEx 组织表达谱与剪接调控证据，帮助判断遗传变异最可能在哪些靶器官发挥生物学作用。"
+    },
+    "life-science-research:gwas-catalog-skill": {
+      "zh": "检索 GWAS Catalog 收录的全球全基因组关联研究与显著位点",
+      "cat": "research",
+      "detail": "适用场景：调研某个复杂疾病或数量性状已有多少篇权威 GWAS 论文报道及其核心易感 SNP 位点时。按性状、基因或位点检索汇总研究样本量、祖先背景与效应值，快速摸清该方向的遗传研究全貌。"
+    },
+    "life-science-research:hmdb-skill": {
+      "zh": "检索 HMDB 人类代谢组数据库中的内源性代谢物与通路关联",
+      "cat": "research",
+      "detail": "适用场景：非靶向或靶向代谢组学实验检出一批差异峰，需要查证代谢物生理浓度、器官来源与异常疾病关联时。获取标准化化学标识、生物体液分布与关联酶蛋白信息，助力代谢标志物解读。"
+    },
+    "life-science-research:human-protein-atlas-skill": {
+      "zh": "检索人类蛋白质图谱 HPA 中的组织、单细胞及亚细胞定位数据",
+      "cat": "research",
+      "detail": "适用场景：需要确认目标蛋白究竟表达在细胞核、线粒体还是细胞膜，以及在肿瘤与正常组织中的免疫组化染色强弱时。汇总 HPA 转录组与抗体病理染色证据，支撑靶点成药性与生物学验证。"
+    },
+    "life-science-research:ipd-skill": {
+      "zh": "检索 IPD 免疫多态性数据库中的 HLA 等位基因与命名序列信息",
+      "cat": "research",
+      "detail": "适用场景：开展免疫遗传学、器官移植配型或肿瘤新抗原呈递预测，需要核对严谨 HLA 分型命名时。查询 IPD-IMGT/HLA 权威等位基因序列与命名更新映射，避免分型精度不一致导致后续预测偏差。"
+    },
+    "life-science-research:locus-to-gene-mapper-skill": {
+      "zh": "综合多维功能证据将 GWAS 风险位点精准映射排序出候选靶基因",
+      "cat": "research",
+      "detail": "适用场景：拿到了全基因组关联分析的显著位点，却不知该位点真正调控的是最近基因还是远处基因时。融合染色质交互、eQTL 共定位与编码变异打分对区域内候选基因客观排序，告别只看物理距离的粗暴猜想。"
+    },
+    "life-science-research:metabolights-skill": {
+      "zh": "检索 MetaboLights 公开代谢组学实验研究元数据与质谱数据",
+      "cat": "research",
+      "detail": "适用场景：寻找特定疾病或样本类型的公开质谱/核磁代谢组学研究数据集做复现或荟萃分析时。检索研究设计、前处理协议、检测平台及可下载原始文件列表，快速评估外部公开队列的数据可用性。"
+    },
+    "life-science-research:mgnify-skill": {
+      "zh": "检索 MGnify 宏基因组与微生物组公开分析数据集及菌群特征",
+      "cat": "research",
+      "detail": "适用场景：调研肠道、口腔、海洋或土壤等不同环境样本的微生物群落构成与功能通路公开数据时。查询 EBI MGnify 标准化注释后的研究与运行样本元数据，方便跨生态位开展菌群丰度比较。"
+    },
+    "life-science-research:ncbi-blast-skill": {
+      "zh": "提交核酸或蛋白质序列至 NCBI BLAST 开展同源比对并汇总结果",
+      "cat": "research",
+      "detail": "适用场景：手头有一段未知测序片段或蛋白序列，需要查明它属于哪个物种、基因家族或结构域时。指导规范提交远程比对作业并等待取回高分命中列表，对比一致性与 E-value 指标输出清晰比对摘要。"
+    },
+    "life-science-research:ncbi-clinicaltables-skill": {
+      "zh": "检索 NCBI Clinical Tables 权威基因、疾病与临床指标标准对照表",
+      "cat": "research",
+      "detail": "适用场景：需要将口语化的基因别名、临床检验项目或罕见病名称映射为标准官方符号与编码时。通过轻量高速接口检索标准化医学词表，保障后续生信分析与跨库查询输入标识符的绝对准确。"
+    },
+    "life-science-research:ncbi-datasets-skill": {
+      "zh": "检索并获取 NCBI Datasets 参考基因组组装、注释与分类元数据",
+      "cat": "research",
+      "detail": "适用场景：需要下载某个物种最新高质量参考基因组、转录本序列包或核对物种分类学树时。提取基因组完整度指标、组装版本号及官方数据包检索信息，确保多组学分析基准一致可靠。"
+    },
+    "life-science-research:ncbi-entrez-skill": {
+      "zh": "通过 NCBI Entrez 检索 PubMed 生物医学文献与核酸蛋白库条目",
+      "cat": "research",
+      "detail": "适用场景：需要按布尔检索式批量查找特定基因、疾病或作者在 PubMed 上发表的最新研究文献时。规范构造 Entrez 检索查询并提取摘要、DOI 与关联库 ID，输出结构化带引用的文献综述底稿。"
+    },
+    "life-science-research:ncbi-pmc-skill": {
+      "zh": "检索 PubMed Central 开放获取生物医学全文论文并提取实验细节",
+      "cat": "research",
+      "detail": "适用场景：光看文献摘要不够，需要深入论文方法学或补充结果段落核对具体实验参数与样本量时。在 PMC 开放获取全文库中精准检索目标章节内容，为方案设计提供详实可溯源的文献依据。"
+    },
+    "life-science-research:opentargets-skill": {
+      "zh": "检索 Open Targets 平台整合的药物靶点与疾病关联综合证据",
+      "cat": "research",
+      "detail": "适用场景：新药立项评估某个靶点针对特定适应症的遗传学、体细胞突变、已知药物与动物模型支撑度时。拉取多源融合关联评分与安全性隐患提示，全面辅助研发团队判断靶点验证优先级。"
+    },
+    "life-science-research:pharmgkb-skill": {
+      "zh": "检索 PharmGKB 药物基因组学知识库与临床个体化用药指南",
+      "cat": "research",
+      "detail": "适用场景：评估患者特定基因多态性（如代谢酶 CYP 家族）对药物疗效、剂量调整或毒副作用的影响时。提取经权威专家认证的 CPIC 临床用药指南等级与基因-药物关联证据，指导精准用药分析。"
+    },
+    "life-science-research:pride-skill": {
+      "zh": "检索 PRIDE 蛋白质组学数据库收录的质谱原始数据与鉴定项目",
+      "cat": "research",
+      "detail": "适用场景：寻找特定组织、修饰类型（如磷酸化）或疾病队列的公开定量蛋白质组学质谱数据时。按物种、仪器型号或关键词筛选项目元数据与下载路径，加速蛋白质组学公开数据二次挖掘。"
+    },
+    "life-science-research:proteomexchange-skill": {
+      "zh": "通过 ProteomeXchange PROXI 跨多个国际蛋白组仓库统一检索",
+      "cat": "research",
+      "detail": "适用场景：希望一次性横跨 PRIDE、MassIVE 等多个国际蛋白质组数据联盟检索某数据集编号或蛋白肽段证据时。基于标准 PROXI 接口快速拉取统一项目摘要与可信肽段谱图记录。"
+    },
+    "life-science-research:pubchem-pug-skill": {
+      "zh": "检索 PubChem 化合物精准结构式、理化性质及生物活性记录",
+      "cat": "research",
+      "detail": "适用场景：需要查询任意化学小分子的标准 SMILES、InChIKey、分子量、脂水分配系数或专利同义名时。对接 PubChem PUG REST 接口实时核实化合物唯一标识，避免手动转录结构式出错。"
+    },
+    "life-science-research:quickgo-skill": {
+      "zh": "检索 QuickGO 基因本体（GO）术语定义、层级关系与蛋白功能注释",
+      "cat": "research",
+      "detail": "适用场景：做富集分析后需要核实某个 GO 通路的精确生物学定义、上下级归属或蛋白注释证据代码时。快速解析分子功能、生物过程与细胞组分术语图谱，让功能富集结果解读更严谨准确。"
+    },
+    "life-science-research:rcsb-pdb-skill": {
+      "zh": "检索 RCSB PDB 生物大分子实验解析晶体与冷冻电镜三维结构",
+      "cat": "research",
+      "detail": "适用场景：需要获取靶点蛋白与配体共晶结合的真实实验三维结构、分辨率及配体结合位点细节时。检索 PDB 条目元数据、实验方法、链组成及突变说明，辅助结构生物学与分子对接建模准备。"
+    },
+    "life-science-research:reactome-skill": {
+      "zh": "检索 Reactome 精细人工审编的细胞信号转导与代谢通路图谱",
+      "cat": "research",
+      "detail": "适用场景：深入理解一组差异基因在细胞内究竟如何上下游级联激活或抑制具体生化反应时。提取高质量专家审编通路层级、参与复合体与亚细胞反应位置，优于粗糙的黑盒通路名称匹配。"
+    },
+    "life-science-research:research-router-skill": {
+      "zh": "生命科学调研总路由：按科研问题精准分派至对应专业数据库技能",
+      "cat": "research",
+      "detail": "适用场景：面对跨越基因、变异、药物、结构与文献的复合型生物医学调研问题，不知先查哪个数据库时。智能拆解问题要素并调度串联最匹配的专项库技能，避免漏掉关键证据维度。"
+    },
+    "life-science-research:rhea-skill": {
+      "zh": "检索 Rhea 专家审编的酶催化生化反应平衡方程式与跨库映射",
+      "cat": "research",
+      "detail": "适用场景：构建代谢网络模型或精准查证某个酶究竟催化哪一步底物到产物的化学转化时。查询经过严格化学配平的反应方程式，获取与 UniProt、ChEBI 及 KEGG 严格对齐的反应标识符。"
+    },
+    "life-science-research:rnacentral-skill": {
+      "zh": "检索 RNAcentral 整合的非编码 RNA 序列、分类与跨库注释信息",
+      "cat": "research",
+      "detail": "适用场景：研究 miRNA、lncRNA、snoRNA 或环状 RNA 等非编码分子在不同物种中的保守序列与命名对应时。统一对接数十个 RNA 专科子库，帮助快速识别同一非编码分子的跨库编号。"
+    },
+    "life-science-research:string-skill": {
+      "zh": "检索 STRING 蛋白质相互作用网络、置信度评分与功能模块关联",
+      "cat": "research",
+      "detail": "适用场景：围绕一组候选靶蛋白探索其已知物理复合物、共表达或通路协同关系网络时。按物种查询高置信度互作边来源细分打分，助力识别核心枢纽蛋白与潜在功能复合物成员。"
+    },
+    "life-science-research:tpmi-phewas-skill": {
+      "zh": "检索台湾精准医疗计划 TPMI 队列的全表型遗传关联分析数据",
+      "cat": "research",
+      "detail": "适用场景：补充验证华人及东亚人群中特定基因位点与真实临床电子病历表型的关联强度时。检索 TPMI 大规模汉族人群 PheWAS 统计摘要，在人群遗传匹配度上对东亚疾病研究极具参考价值。"
+    },
+    "life-science-research:ukb-topmed-phewas-skill": {
+      "zh": "检索 UK Biobank 与 TOPMed 大型队列全表型遗传关联汇总结果",
+      "cat": "research",
+      "detail": "适用场景：利用欧美超大规模人群全基因组与表型资源检验目标基因或 SNP 的多效性关联时。同时覆盖 UKB 生物库与 TOPMed 高深度测序插补数据，适合评估潜在药物靶点的广泛表型安全边界。"
+    },
+    "life-science-research:uniprot-skill": {
+      "zh": "检索 UniProt 权威蛋白质氨基酸序列、功能域与翻译后修饰注释",
+      "cat": "research",
+      "detail": "适用场景：获取任意物种蛋白的标准条目编号、活性位点、跨膜区拓扑、亚型差异与权威文献功能概述时。作为蛋白信息基准源核对标识符，确保后续结构预测与通路分析均基于正确参考序列。"
+    },
+    "magicpath:magicpath": {
+      "zh": "利用 MagicPath 检索生成画布 UI 组件并与前端代码流无缝对接",
+      "cat": "design",
+      "detail": "适用场景：通过 MagicPath 探索组件变体、拼装高保真界面原型并将其导出接入实际项目代码库时。协助串联设计画布生成与本地代码落地流程，加速从界面灵感到可运行前端组件的转化效率。"
+    },
+    "mixpanel-headless:dashboard-expert": {
+      "zh": "全面创建、解读、分析并维护 Mixpanel 数据统计与业务看板",
+      "cat": "cloud_infra",
+      "detail": "适用场景：运营或产品需要快速搭建核心指标监控看板、解读现有漏斗留存图表波动原因或批量修改看板组件布局时。通过无头接口高效操作看板结构与查询参数，注意结合事件口径核对统计异常。"
+    },
+    "mixpanel-headless:mixpanel-auth": {
+      "zh": "管理 Mixpanel Headless 工具链的登录鉴权、账号与项目切换",
+      "cat": "cloud_infra",
+      "detail": "适用场景：首次接入 Mixpanel 无头分析环境、授权令牌过期或需要在多个产品项目空间之间切换数据上下文时。安全校验当前认证状态并切换目标项目 ID，确保后续埋点查询命中正确数据源。"
+    },
+    "mixpanel-headless:mixpanel-headless-setup": {
+      "zh": "安装配置 mixpanel_headless 及配套 Python 数据科学分析环境",
+      "cat": "cloud_infra",
+      "detail": "适用场景：本地机器初次部署 Mixpanel 自动化分析工具链或排查 Python 依赖版本冲突报错时。引导完成包安装、环境变量校验与最小连接测试，为后续深入事件归因与队列分析做好环境准备。"
+    },
+    "mixpanel-headless:mixpanelyst": {
+      "zh": "深度分析 Mixpanel 事件埋点、转化漏斗、留存曲线与用户分群",
+      "cat": "cloud_infra",
+      "detail": "适用场景：定位产品注册转化流失节点、对比不同渠道新用户七日留存差异或排查埋点上报口径异常时。综合多维细分维度跑数拆解，输出有数据支撑的归因结论与产品体验优化切入点。"
+    },
+    "ngs-analysis:ngs-amplicon-microbiome": {
+      "zh": "规划 16S 与 ITS 扩增子微生物组测序质控、去噪与多样性分析",
+      "cat": "research",
+      "detail": "适用场景：开展菌群 16S rRNA 或真菌 ITS 测序分析，需要从原始双端 Reads 做到 ASV 物种注释与群落差异比较时。规范引物切除、DADA2 去噪参数、稀疏曲线抽平及常见污染过滤流程。"
+    },
+    "ngs-analysis:ngs-analysis-router": {
+      "zh": "根据测序实验类型与分析阶段自动路由至匹配的高通量生信流程",
+      "cat": "research",
+      "detail": "适用场景：拿到一批高通量测序原始数据或中间矩阵，不确定该套用哪套质控、比对或变异检出规范时。综合文库类型（RNA/DNA/表观/单细胞）与当前数据形态精准匹配公开最佳实践流程。"
+    },
+    "ngs-analysis:ngs-atacseq-peaks-qc": {
+      "zh": "制定 ATAC-seq 染色质开放性测序数据质控、过滤与 Peak 识别流",
+      "cat": "research",
+      "detail": "适用场景：分析表观遗传染色质开放区域数据，需要评估核小体条带分布、线粒体比例与 TSS 富集度时。规范线粒体与黑名单区域过滤、Tn5 酶切位点偏移校正及可重复峰合并标准流程。"
+    },
+    "ngs-analysis:ngs-bcl-to-fastq": {
+      "zh": "校验测序仪下机 BCL 原始目录结构并规划 FASTQ 样本拆分流程",
+      "cat": "research",
+      "detail": "适用场景：刚从 Illumina 测序仪拷贝下机原始 BCL 目录，准备依据 SampleSheet 拆分生成各样本 FASTQ 时。严格核对条码（Index）匹配率、反向互补方向及目录完整性，严防样本混样错标。"
+    },
+    "ngs-analysis:ngs-bulk-rnaseq": {
+      "zh": "规划常规转录组 Bulk RNA-seq 从原始数据到差异表达的完整流",
+      "cat": "research",
+      "detail": "适用场景：开展批量组织或细胞系的常规转录组测序分析，需要打通质控、比对定量、差异分析与通路富集时。统筹实验设计批次效应检查、TPM/FPKM 与 Counts 正确用法，避免统计学误用。"
+    },
+    "ngs-analysis:ngs-bulk-rnaseq-counts-qc": {
+      "zh": "制定 Bulk RNA-seq 从 FASTQ 到基因定量矩阵与样本级质控方案",
+      "cat": "research",
+      "detail": "适用场景：刚完成 RNA-seq 上机测序，需要跑通接头修剪、STAR/Salmon 定量并检查样本离群或链特异性异常时。重点核查比对率、rRNA 残留及 PCA 聚类分布，把脏样本挡在下游差异分析之前。"
+    },
+    "ngs-analysis:ngs-bulk-rnaseq-differential-expression": {
+      "zh": "设计严谨的 Bulk RNA-seq 差异表达统计模型与结果可视化解读",
+      "cat": "research",
+      "detail": "适用场景：手头已有原始 Counts 定量矩阵，准备使用 DESeq2 或 edgeR 对比不同处理组差异基因时。严格校验模型设计矩阵、混杂批次因子、多重检验校正及收缩倍数阈值，输出可信差异基因清单。"
+    },
+    "ngs-analysis:ngs-chip-cutrun-peaks-qc": {
+      "zh": "制定 ChIP-seq、CUT&RUN 与 CUT&Tag 转录因子结合峰分析方案",
+      "cat": "research",
+      "detail": "适用场景：研究组蛋白修饰或转录因子在全基因组的结合图谱，需要区分窄峰与宽峰调用策略时。规范 Input/IgG 对照设置、FRiP 富集率质控、IDR 一致性检验与基序富集分析参数。"
+    },
+    "ngs-analysis:ngs-dna-germline-variants": {
+      "zh": "制定遗传性胚系全基因组、外显子或 Panel 测序变异检出流程",
+      "cat": "research",
+      "detail": "适用场景：针对遗传病患者或家系样本检测单核苷酸变异（SNV）与小片段插入缺失（Indel）时。遵循 GATK 等权威胚系最佳实践，规范重复标记、碱基质量重校正、联合分型与硬过滤质控参数。"
+    },
+    "ngs-analysis:ngs-dna-somatic-variants": {
+      "zh": "制定肿瘤配对或单肿瘤样本的体细胞高频及低频突变检出流程",
+      "cat": "research",
+      "detail": "适用场景：开展肿瘤组织配对正常血液或 FFPE 样本测序，精准检出体细胞驱动突变与肿瘤突变负荷时。注重污染度估计、方向性氧化损伤过滤、PON 面板去噪及亚克隆低 VAF 变异灵敏度平衡。"
+    },
+    "ngs-analysis:ngs-dna-umi-panel-variants": {
+      "zh": "制定带分子条形码 UMI 的超高深度靶向测序变异检出与去重流程",
+      "cat": "research",
+      "detail": "适用场景：液态活检 ctDNA 等超低频突变检测任务，必须依靠 UMI 一致性家族纠错压低测序背景噪音时。规范分子标签提取、双链一致性序列聚合与低频真阳性判定阈值，显著降低假阳性。"
+    },
+    "ngs-analysis:ngs-dna-variant-calling": {
+      "zh": "规划 WGS、WES 与靶向 DNA 测序变异检出通用架构与选型对比",
+      "cat": "research",
+      "detail": "适用场景：启动 DNA 测序变异分析项目前，需先理清胚系 vs 体细胞、长读长 vs 短读长及工具链选型时。明确覆盖深度质控指标、参考基因组一致性检查与 VCF 标准化规范，为下游注释打好基础。"
+    },
+    "ngs-analysis:ngs-epigenomics-peaks": {
+      "zh": "统筹表观基因组学测序峰值信号检测、标准化轨道与差异分析流",
+      "cat": "research",
+      "detail": "适用场景：联合分析 ATAC-seq、ChIP-seq 或 CUT&Tag 多组表观信号以揭示顺式调控元件重塑时。统一处理信号强度归一化、差异开放/结合区域检验及与近邻基因表达变化的相关性整合。"
+    },
+    "ngs-analysis:ngs-fastq-qc": {
+      "zh": "执行公开高通量测序 FASTQ 原始读段质量评估与接头修剪流水线",
+      "cat": "research",
+      "detail": "适用场景：拿到测序原始 .fastq.gz 文件后，动手任何下游分析前必须先做的基础质量体检。串联 FastQC/MultiQC 检查碱基质量衰减、GC 偏差与接头污染，并按文库特征执行恰当的修剪过滤。"
+    },
+    "ngs-analysis:ngs-runtime-env": {
+      "zh": "安装生信工具前全面核查当前计算节点的软件环境与依赖兼容性",
+      "cat": "research",
+      "detail": "适用场景：准备搭建 NGS 分析流水线，不确定本机 Conda、Docker、CPU 核心数及参考库路径就绪情况时。先跑环境盘点再动手装包，避免盲目安装导致版本冲突或磁盘空间爆满。"
+    },
+    "ngs-analysis:ngs-scrna-seq": {
+      "zh": "规划单细胞转录组 scRNA-seq 定量、双细胞过滤与细胞亚群注释",
+      "cat": "research",
+      "detail": "适用场景：从 10x Genomics 等单细胞平台下机数据出发，完整跑通特征定量、批次整合、降维聚类与类型注释时。注重动态线粒体比例阈值设定、批次效应评估与典型标志基因交叉验证。"
+    },
+    "ngs-analysis:ngs-shotgun-metagenomics": {
+      "zh": "规划鸟枪法宏基因组全序列测序的去宿主、物种定量与功能注释",
+      "cat": "research",
+      "detail": "适用场景：需要超越 16S 局限、在菌株分辨率层面解析微生物组物种构成与耐药/代谢通路潜力时。涵盖宿主基因组污染比对剔除、参考数据库比对定量及宏基因组组装（MAG）核心质控步骤。"
+    },
+    "ngs-analysis:scrna-seq-qc": {
+      "zh": "专项诊断并调优单细胞 scRNA-seq 质控过滤与环境游离 RNA 去噪",
+      "cat": "research",
+      "detail": "适用场景：单细胞数据集出现细胞数异常偏低、死细胞团块聚集或双细胞混淆严重影响聚类清晰度时。协助分析基因数/UMI/线粒体分布拐点、调优过滤门槛并评估环境 RNA 污染去除效果。"
+    },
+    "notion:notion-knowledge-capture": {
+      "zh": "将日常对话与零散素材沉淀归档为结构化 Notion 维基页面",
+      "cat": "cloud_infra",
+      "detail": "适用场景：在 Notion 插件工作流中把讨论结论、操作手册或故障复盘快速整理入库时。自动匹配知识库分类风格与模板格式写入页面，保留清晰出处背景，方便团队日后随时检索查阅。"
+    },
+    "notion:notion-meeting-intelligence": {
+      "zh": "结合 Notion 上下文智能筹备会议议程、会前资料与要点纪要",
+      "cat": "cloud_infra",
+      "detail": "适用场景：依托 Notion 插件为即将召开的团队会议准备背景材料，或在会后快速梳理决策结论与待办分配时。自动关联相关项目页与历史记录生成紧凑清晰的会议简报，减少低效口头对齐。"
+    },
+    "notion:notion-research-documentation": {
+      "zh": "检索 Notion 内部知识库并综合外部信息输出带引用的研报",
+      "cat": "cloud_infra",
+      "detail": "适用场景：借助 Notion 插件围绕特定课题翻查团队既有沉淀并结合外部资料撰写对比报告时。确保每个核心论点都附带准确的 Notion 页面或外部来源引用，方便审阅者逐条溯源核实。"
+    },
+    "notion:notion-spec-to-implementation": {
+      "zh": "把 Notion 产品与技术规格拆解为可执行研发计划与追踪清单",
+      "cat": "cloud_infra",
+      "detail": "适用场景：通过 Notion 插件读取规格书后直接分解研发子任务、识别技术依赖并在开发推进过程中更新同步进展时。打通需求文档与代码实施之间的信息断层，让项目状态保持最新对齐。"
+    },
+    "pdf:pdf": {
+      "zh": "精准读取解析、编排生成并视觉核验排版质量的专业 PDF 文档",
+      "cat": "research",
+      "detail": "适用场景：需要从复杂版面 PDF 提取文字表格，或生成带目录、矢量图表与分页控制的正式 PDF 报告时。生成后强调逐页转图核验排版溢出与断页是否美观，避免内容被生硬截断。"
+    },
+    "plugin-eval:evaluate-plugin": {
+      "zh": "对本地 Codex 插件包执行结构完整性、触发率与质量评估",
+      "cat": "debug_test",
+      "detail": "适用场景：开发或迭代本地插件包准备发布前，需要客观检验其整体可用性时。全面检查插件清单、技能触发准确度与实际输出质量，生成量化评分报告并定位需要补强的短板。"
+    },
+    "plugin-eval:evaluate-skill": {
+      "zh": "对单个本地技能 SKILL.md 进行规范合规与实战效果评估",
+      "cat": "debug_test",
+      "detail": "适用场景：刚写完或大幅改写一份 SKILL.md，不确定模型能否准确触发并按预期执行时。通过对照评估指标运行测试样例，检验描述触发精准度、步骤清晰度与约束遵守表现。"
+    },
+    "plugin-eval:improve-skill": {
+      "zh": "依据评估反馈自动生成技能文案重写建议与质量优化简报",
+      "cat": "debug_test",
+      "detail": "适用场景：技能评估发现触发漏报、指令含糊或执行走样等问题，需要系统修订 SKILL.md 时。基于具体失败证据提炼改写要点与结构优化方案，帮助持续拉高技能实战稳定性。"
+    },
+    "plugin-eval:metric-pack-designer": {
+      "zh": "为 plugin-eval 评估框架定制专属场景的自动化指标包",
+      "cat": "debug_test",
+      "detail": "适用场景：通用质量指标无法覆盖特定业务技能的验收标准时。协助拆解关键成功要素、设计可判定的检查规则与权重分布，构建专属于该类技能或插件的自动化回归评测集。"
+    },
+    "plugin-eval:plugin-eval": {
+      "zh": "自动匹配并启动最适合当前目标的插件或技能质量评估流程",
+      "cat": "debug_test",
+      "detail": "适用场景：想评估手头的插件包或技能文件，但不确定该先跑哪一套子评估流程时。作为统一调度入口识别目标目录结构与需求，引导选择全量插件评测或单技能定向体检。"
+    },
+    "presentations:Presentations": {
+      "zh": "制作排版精致、图文协调的 PowerPoint 与 Google Slides 演示稿",
+      "cat": "design",
+      "detail": "适用场景：需要自动化生成商业汇报、技术分享、项目总结等 .pptx 或在线幻灯片时。严格把控版面视觉层级、信息密度、图文比例与字体边界，避免文字重叠溢出，输出可直接上台展示的演示文稿。"
+    },
+    "remotion:remotion-best-practices": {
+      "zh": "根据编程式视频需求自动匹配并路由至最适合的 Remotion 规范",
+      "cat": "design",
+      "detail": "适用场景：使用 React 编写可编程视频项目前，拿不准字幕、地图、动画、渲染或版本升级等专项规范时。作为 Remotion 领域总索引，迅速加载对应场景的最佳实践避开常见卡帧与同步坑。"
+    },
+    "remotion:remotion-captions": {
+      "zh": "在 Remotion 视频中实现音频自动转字幕、逐词高亮与动效排版",
+      "cat": "design",
+      "detail": "适用场景：为口播视频、产品演示或教程短片添加精确到字词的动态卡拉 OK 式高亮字幕时。整合语音时间戳对齐与可定制文字动画样式，让视频无需手动剪辑软件即可批量产出专业字幕。"
+    },
+    "remotion:remotion-create": {
+      "zh": "从零初始化并规范搭建全新的 Remotion React 编程式视频项目",
+      "cat": "design",
+      "detail": "适用场景：准备新建一个用代码驱动的视频生成仓库或把视频模板集成进现有前端工程时。引导选择合适起步模板、配置合成注册表与基本分辨率帧率参数，快速跑通第一段可渲染视频。"
+    },
+    "remotion:remotion-docs": {
+      "zh": "实时查阅最新版 Remotion 官方核心 API、组件与配置用法说明",
+      "cat": "design",
+      "detail": "适用场景：编码过程中需要确认 Sequence、Spring、interpolate 或服务端渲染 API 最新参数签名时。对照官方权威文档核实用法，防止因版本演进使用了已弃用或行为变更的老旧接口。"
+    },
+    "remotion:remotion-interactivity": {
+      "zh": "在 Remotion Studio 中配置可视化参数面板实现实时可调视频",
+      "cat": "design",
+      "detail": "适用场景：希望运营或非技术人员无需改代码，直接在界面表单里改文案、换配色、传图片就能生成新视频时。指导使用 Zod Schema 声明输入属性并挂载实时可视化控件，提升模板复用度。"
+    },
+    "remotion:remotion-maps": {
+      "zh": "在 Remotion 编程式视频中绘制并制作高清交互式动态地图动画",
+      "cat": "design",
+      "detail": "适用场景：制作旅行路线演示、物流航线动效、城市变迁或地理数据可视化视频片段时。规范 Mapbox/地理矢量图层的确定性帧同步加载策略，保证视频渲染逐帧清晰且镜头平滑移动不闪烁。"
+    },
+    "remotion:remotion-markup": {
+      "zh": "应用 Remotion 动画时序、插值曲线与多图层视觉特效最佳实践",
+      "cat": "design",
+      "detail": "适用场景：需要让代码生成的图形、文字、转场与数据元素动得自然有节奏感而非生硬线性移动时。深入运用 spring 物理弹簧、interpolate 映射与遮罩合成技巧，注意严格避免依赖 CSS 动画导致导出丢帧。"
+    },
+    "remotion:remotion-multimedia": {
+      "zh": "在浏览器与渲染管线中探测、分析并处理音视频素材元信息",
+      "cat": "design",
+      "detail": "适用场景：需要动态获取外部视频时长、分辨率、音轨波形或进行裁切抽帧以喂给视频时间轴时。借助 Mediabunny 等工具在客户端安全解析媒体元数据，确保动态拼接多段外部素材时不越界错位。"
+    },
+    "remotion:remotion-render": {
+      "zh": "将 Remotion 视频合成工程稳定导出渲染为 MP4 视频或序列图",
+      "cat": "design",
+      "detail": "适用场景：视频代码编写完成，需要通过 CLI、Node API 或分布式云渲染批量导出高清成品文件时。覆盖编解码参数选择、并发渲染调优及字体/外链资源加载超时排查，确保成品音画同步无黑屏。"
+    },
+    "remotion:remotion-saas": {
+      "zh": "搭建支持用户在线实时预览并提交云端渲染视频的 SaaS 架构",
+      "cat": "design",
+      "detail": "适用场景：开发面向终端用户的在线视频剪辑、营销短片生成或自动化视频平台时。统筹前端 Player 实时预览、参数序列化传递与后端异步渲染队列回调架构，兼顾响应体验与算力成本控制。"
+    },
+    "remotion:remotion-studio": {
+      "zh": "启动 Remotion Studio 本地可视化预览环境并排查时间轴画面问题",
+      "cat": "design",
+      "detail": "适用场景：需要实时拖动时间轴逐帧检查动效细节、查看图层边界或调试输入属性变化时。指导正确启动预览服务器并排除端口冲突、热更新卡顿或资源路径加载异常等常见本地预览故障。"
+    },
+    "remotion:remotion-upgrade": {
+      "zh": "安全升级 Remotion 核心版本及配套音视频渲染依赖包",
+      "cat": "design",
+      "detail": "适用场景：项目长期未更新导致依赖落后，或遇到新系统兼容性问题需要升级全套 @remotion/* 包时。确保所有相关子包版本严格对齐并处理破坏性 API 变更，避免版本错配引发打包或渲染崩溃。"
+    },
+    "reverse-engineer-anything": {
+      "zh": "使用 REA 逆向分析原生程序、Electron 应用、固件与网页包",
+      "cat": "code",
+      "detail": "适用场景：手头只有编译后的桌面客户端、Electron/JS 打包产物、固件或混淆代码，需要摸清内部机制与接口协议时。基于 REA 开展静态反编译与版本对比分析，普通源码仓架构分析无需启用。"
+    },
+    "sentry:sentry": {
+      "zh": "只读接入 Sentry 平台查询线上异常报错、事件与调用链路",
+      "cat": "debug_test",
+      "detail": "适用场景：线上服务抛出未捕获异常、用户反馈报错但本地无法复现时。安全只读连接 Sentry 获取堆栈详情、高频报错趋势与环境上下文，辅助快速锁定线上缺陷所在代码行。"
+    },
+    "spreadsheets:Spreadsheets": {
+      "zh": "创建并精修带动态公式、条件格式与规范样式的专业电子表格",
+      "cat": "research",
+      "detail": "适用场景：制作财务模型、预算表、经营台账或带跨表联动公式与可视化图表的 .xlsx / 在线表格时。注重公式规范（严禁硬编码计算结果）、列宽适配、数字千分位格式及零公式报错校验。"
+    },
+    "spreadsheets:excel-live-control": {
+      "zh": "通过桌面端实时接口直接读写并操作当前已打开的 Excel 工作簿",
+      "cat": "research",
+      "detail": "适用场景：用户已在电脑上打开了本地 Excel 文件，希望助手直接读取当前选区、修改单元格或刷新透视表时。直接联动运行中的 Excel 进程实时操作，同时注意复杂大改动前提示保存备份。"
+    },
+    "superpowers:brainstorming": {
+      "zh": "动手编码前先做充分头脑风暴，明确用户意图与方案设计",
+      "cat": "workflow",
+      "detail": "适用场景：准备新建特性、开发组件或调整业务行为之前的必经构思阶段。通过梳理需求背景、发散对比备选方案并对齐关键设计边界，有效避免还没想清楚就埋头写代码导致大幅返工。"
+    },
+    "superpowers:dispatching-parallel-agents": {
+      "zh": "将互不依赖的多项独立子任务并行分派给多个子代理同步推进",
+      "cat": "workflow",
+      "detail": "适用场景：面临两个以上无共享状态且可独立验证的排查或开发子任务时。避免线性串行苦等，将切片任务同时派发给多个子代理并发执行并汇总结果，大幅压缩总体等待耗时。"
+    },
+    "superpowers:executing-plans": {
+      "zh": "严格按照书面实施计划分批执行，并在关键节点引入复查确认",
+      "cat": "workflow",
+      "detail": "适用场景：手头已有经过确认的分步实施计划文档，准备稳扎稳打落地编码时。按批次推进修改并逐项验证，每完成关键里程碑主动停顿检查汇报，确保实际实现不偏离原定设计。"
+    },
+    "superpowers:finishing-a-development-branch": {
+      "zh": "收尾开发分支：跑通全量验收并决策合并、提 PR 或清理分支",
+      "cat": "workflow",
+      "detail": "适用场景：功能代码编写与测试均已就绪，准备把特性分支合入主干收尾时。先强制运行测试确认全绿，再清晰呈现本地合并、推送创建 PR 或保留/清理分支等选项并安全落地。"
+    },
+    "superpowers:receiving-code-review": {
+      "zh": "收到代码评审反馈后先结合源码客观核实，不盲目照单全收",
+      "cat": "workflow",
+      "detail": "适用场景：收到同事或审阅代理提出的 CR 修改建议，准备响应处理时。拒绝机械迎合，要求先对照真实代码上下文独立核验建议是否成立、是否会引入新问题，确认合理后再精准修改。"
+    },
+    "superpowers:requesting-code-review": {
+      "zh": "在合并代码或进入下一阶段前发起聚焦式代码质量评审",
+      "cat": "workflow",
+      "detail": "适用场景：完成重要任务切片、实现核心模块或准备合并分支前的质量把关时刻。整理变更摘要与对应需求目标，拉起独立评审视角核查潜在缺陷、越界修改与规范合规性。"
+    },
+    "superpowers:subagent-driven-development": {
+      "zh": "在当前会话中通过主控派发加阶段复查的子代理模式推进计划",
+      "cat": "workflow",
+      "detail": "适用场景：在同一对话下执行包含多个独立任务单元的实施计划，希望兼顾执行隔离与过程把控时。主控逐个派发任务给全新子代理实现，并安排规格与质量复查双道关卡验收。"
+    },
+    "superpowers:systematic-debugging": {
+      "zh": "在尝试任何修复补丁前先通过系统化根因定位锁定故障本质",
+      "cat": "workflow",
+      "detail": "适用场景：遇到测试失败、运行报错或行为异常却一时看不清原因时。严禁凭直觉试错打补丁，严格按观察现象、定位调用链、验证假设与最小修复四步推进，根治反复复发问题。"
+    },
+    "superpowers:test-driven-development": {
+      "zh": "严格执行先写失败用例再写业务代码的测试驱动开发铁律",
+      "cat": "workflow",
+      "detail": "适用场景：任何新功能编码或缺陷修复任务即将动手写实现代码前。强制要求先编写能精准暴露需求或 Bug 的失败测试并亲眼看到报错，随后只写让测试变绿的最小代码，杜绝事后补假测试。"
+    },
+    "superpowers:using-git-worktrees": {
+      "zh": "在隔离目录创建 Git Worktree 工作树，实现多分支并行零冲突",
+      "cat": "workflow",
+      "detail": "适用场景：当前工作区还有未完成改动或需要同时并行推进多个功能分支开发与测试时。按规范选定安全隔离路径创建独立工作树并验证环境初始化，避免来回切换分支弄乱现场。"
+    },
+    "superpowers:using-superpowers": {
+      "zh": "Superpowers 工作流总纲：建立技能触发优先与规范执行纪律",
+      "cat": "workflow",
+      "detail": "适用场景：启用 Superpowers 套件的每个会话开局阶段。确立遇到任何对应场景哪怕只有微弱可能也要先检查并加载对应技能的原则，防止跳过头脑风暴、计划与测试直接莽写代码。"
+    },
+    "superpowers:verification-before-completion": {
+      "zh": "交付前硬性验证守则：必须亲眼见命令实测通过才能宣称完成",
+      "cat": "workflow",
+      "detail": "适用场景：准备向用户汇报任务完成、发起提交或合并 PR 的最后一刻。严禁凭印象或历史结果宣称已修好，必须实际执行最新全量验证命令并读取完整退出码与输出后再作结论。"
+    },
+    "superpowers:writing-plans": {
+      "zh": "将确认后的需求或规格转化为细粒度可执行的分步实施计划",
+      "cat": "workflow",
+      "detail": "适用场景：方案设计已经对齐且涉及多文件改动，准备正式排期开工之前。将任务拆解为带明确文件路径、代码块思路与每步验证命令的清晰步骤清单，便于直接按单执行或交由子代理推进。"
+    },
+    "superpowers:writing-skills": {
+      "zh": "按照规范创建、实测并打磨高触发率可复用的新技能文档",
+      "cat": "workflow",
+      "detail": "适用场景：准备把一套通用工作流或领域经验写成标准 SKILL.md 技能，或修改既有技能前。套用测试驱动思路先验证模型在无技能时的失误点，再针对性编写简练清晰的触发描述与执行守则。"
+    },
+    "template-creator:template-creator": {
+      "zh": "从用户提供的参考样例提炼结构规范并创建可复用的个人模板",
+      "cat": "research",
+      "detail": "适用场景：手头有一份格式考究的历史周报、合同或汇报样式，希望沉淀下来让日后同类文档自动套用时。拆解版面结构、字段占位与写作口吻制成标准模板，并在后续更新时保持向后兼容。"
+    },
+    "temporal:temporal-cloud-setup": {
+      "zh": "配置连接 Temporal Cloud 云端命名空间并跑通首个示例流",
+      "cat": "git_ops",
+      "detail": "适用场景：初次接入 Temporal Cloud 托管服务、配置 mTLS/API Key 鉴权与命名空间连接时。引导完成连接校验与最小示例工作流运行，快速验证云端调度链路通畅。"
+    },
+    "temporal:temporal-developer": {
+      "zh": "在主流编程语言中编写、测试与调试 Temporal 持久化工作流",
+      "cat": "git_ops",
+      "detail": "适用场景：使用 TS、Python、Go 或 Java 开发长周期、需防崩溃续跑的分布式工作流时。规范信号处理、重试策略与确定性编码约束，避免回放执行时出现非预期状态分叉。"
+    },
+    "temporal:temporal-ops": {
+      "zh": "监控运维 Temporal 集群并排查工作流堆积与执行故障",
+      "cat": "git_ops",
+      "detail": "适用场景：线上 Temporal Cloud 或自建集群出现任务队列积压、Worker 掉线或延迟告警时。协助定位瓶颈指标、调整任务轮询并发度并安全处理卡死的工作流实例。"
+    },
+    "temporal:temporal-serverless": {
+      "zh": "在无服务器计算平台上部署、扩缩容与运维 Temporal Worker",
+      "cat": "git_ops",
+      "detail": "适用场景：需要将 Temporal Worker 托管到 Serverless 容器或函数环境以按需弹性伸缩时。覆盖冷启动优化、长连接保活与优雅停机排空设计，确保任务不丢失。"
+    },
+    "test-android-apps:android-emulator-qa": {
+      "zh": "通过 adb 驱动 Android 模拟器执行端到端真机交互 QA 验收",
+      "cat": "debug_test",
+      "detail": "适用场景：Android 应用开发完成需要做全流程点击验证、表单测试或界面回归排查时。直接通过 adb 控制模拟器启动应用、模拟手势输入并截图核对状态，无需人工逐页盲点测试。"
+    },
+    "test-android-apps:android-performance": {
+      "zh": "采集分析 Android 应用 CPU、帧率、内存及冷启动耗时追踪",
+      "cat": "debug_test",
+      "detail": "适用场景：Android App 出现列表滑动掉帧、冷启动过慢或内存占用异常飙升时。借助系统级 Trace 采集与剖析工具定位主线程耗时阻塞、过度绘制及内存抖动根源。"
+    },
+    "twilio-developer-kit:conversation-intelligence": {
+      "zh": "集成 Twilio 对话智能分析实现通话录音转写、情感与意图识别",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要自动将客服通话录音转为带说话人分离的文本，并提取客户情绪倾向、违规质检或核心诉求摘要时。指导配置语言分析操作符（Operators）与结果回调解析，提升客服质检效率。"
+    },
+    "twilio-developer-kit:twilio-account-setup": {
+      "zh": "完成 Twilio 开发者账号初始化、API 凭据配置与环境连通测试",
+      "cat": "cloud_infra",
+      "detail": "适用场景：新接入 Twilio 通信服务，需要申请 Account SID、Auth Token 或 API Key 并跑通首个验证环境时。规范敏感凭据环境变量存储与测试沙盒区别，确保后续短信语音模块安全接入。"
+    },
+    "twilio-developer-kit:twilio-agent-augmentation-architect": {
+      "zh": "设计基于 Twilio 的人机协同智能辅助客服架构与实时提示流",
+      "cat": "cloud_infra",
+      "detail": "适用场景：希望在人工坐席应答来电或回复消息时，由 AI 在后台实时提取知识库建议、情绪预警与话术推荐时。规划低延迟媒体流分支、坐席界面推送与通话结束自动摘要闭环架构。"
+    },
+    "twilio-developer-kit:twilio-agent-connect": {
+      "zh": "配置 Twilio 智能语音机器人与人工坐席的无缝热转接连接方案",
+      "cat": "cloud_infra",
+      "detail": "适用场景：AI 客服处理遇到复杂客诉或高价值客户时，需要完整保留前序对话上下文并平滑转接至人工坐席时。规范 Flex/TaskRouter 上下文透传、排队兜底与转接失败回退处理逻辑。"
+    },
+    "twilio-developer-kit:twilio-ai-agent-architect": {
+      "zh": "规划基于 Twilio 的语音及多模态 AI 对话智能体系统整体架构",
+      "cat": "cloud_infra",
+      "detail": "适用场景：从零构建能直接接打电话、收发 WhatsApp/短信并实时调用业务接口的 AI 客服或外呼产品时。统筹信令延迟预算、语音打断策略、记忆同步与高可用降级设计，避免线上对话卡顿脱节。"
+    },
+    "twilio-developer-kit:twilio-call-recordings": {
+      "zh": "配置并调用 Twilio 通话录音录制、双轨加密存储与回调处理",
+      "cat": "cloud_infra",
+      "detail": "适用场景：合规质检或客户回溯场景需要对语音通话进行单轨/双轨录音、按需暂停录敏感信息（如银行卡号）与安全下载时。明确 Webhook 状态通知校验及录音文件生命周期自动清理策略。"
+    },
+    "twilio-developer-kit:twilio-cli-reference": {
+      "zh": "Twilio CLI 常用命令速查：本地调试、日志流查看与资源管理",
+      "cat": "cloud_infra",
+      "detail": "适用场景：在终端快速切换账户配置、开启实时报错日志尾随（debugger logs）、转发本地 Webhook 端口或管理号码时。提供准确 CLI 子命令参考，提高本地通信联调效率。"
+    },
+    "twilio-developer-kit:twilio-compliance-onboarding": {
+      "zh": "梳理并完成 Twilio 短信及语音发号商资质审核与监管合规入驻",
+      "cat": "cloud_infra",
+      "detail": "适用场景：面向美国 A2P 10DLC、免费电话或海外地区发信前，需要提交企业品牌认证与使用场景报备资料时。逐项核对营业信息一致性与退订文案规范，显著降低因材料不符被运营商驳回的概率。"
+    },
+    "twilio-developer-kit:twilio-compliance-traffic": {
+      "zh": "合规管控 Twilio 消息与语音外呼流量，预防运营商拦截封号",
+      "cat": "cloud_infra",
+      "detail": "适用场景：业务规模扩大后遇到短信送达率下滑、被误判垃圾营销或特定国家号码遭限流时。协助落实退订词自动处理、发送速率平滑控制与内容合规自查，守护发信号码长期信誉。"
+    },
+    "twilio-developer-kit:twilio-conference-calls": {
+      "zh": "基于 Twilio 开发多方电话会议创建、主持人控制与参与者管理",
+      "cat": "cloud_infra",
+      "detail": "适用场景：远程协作、多方仲裁或客服监听/强插场景需要动态拉入多位通话方、单独静音或录播会议时。规范会议房间状态事件监听、保持音乐配置与异常掉线自动重连机制。"
+    },
+    "twilio-developer-kit:twilio-content-template-builder": {
+      "zh": "使用 Twilio 模板构建器统一创建跨渠道富媒体交互消息模板",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要在 WhatsApp、RCS 与短信间统一发送带图片卡片、快捷回复按钮或列表菜单的交互式模板消息时。集中管理多语言内容模板并适配不同渠道的自动降级渲染格式。"
+    },
+    "twilio-developer-kit:twilio-conversation-orchestrator": {
+      "zh": "基于 Twilio 编排跨渠道异步对话路由、会话生命周期与状态机",
+      "cat": "cloud_infra",
+      "detail": "适用场景：客户可能先发短信、后切 WhatsApp 或网页聊天，需要把碎片消息合并为统一连续会话流时。协调参与者身份映射、上下文聚合与自动超时结单逻辑，提升跨渠道服务连贯性。"
+    },
+    "twilio-developer-kit:twilio-conversations-classic-api": {
+      "zh": "Twilio 经典 Conversations API 多方群聊开发与向新版架构迁移",
+      "cat": "cloud_infra",
+      "detail": "适用场景：维护仍在使用经典 Conversations API 的存量多端聊天项目，或计划排查其参与者、消息回执与 Webhook 同步问题时。同时提供面向现代异步通信架构的平滑演进对比建议。"
+    },
+    "twilio-developer-kit:twilio-customer-memory": {
+      "zh": "接入 Twilio 客户长期记忆体系实现跨渠道画像与历史上下文同步",
+      "cat": "cloud_infra",
+      "detail": "适用场景：希望 AI 代理或人工坐席每次接待老客户时都能立刻调取其过往订单偏好、历史诉求与情绪记忆时。规范用户特征抽取、隐私脱敏存储及实时对话窗口召回注入策略。"
+    },
+    "twilio-developer-kit:twilio-customer-support-architect": {
+      "zh": "设计端到端全渠道智能客户服务中心架构与工单闭环系统",
+      "cat": "cloud_infra",
+      "detail": "适用场景：企业搭建覆盖语音热线、短信、邮件与社媒消息的统一联络中心时。统筹前置自助分流、智能路由排队、坐席协同面板及质检数据分析全链路架构选型，兼顾扩展性与稳定性。"
+    },
+    "twilio-developer-kit:twilio-debugging-observability": {
+      "zh": "利用 Twilio 调试器、错误码字典与实时监控排查线上通信异常",
+      "cat": "cloud_infra",
+      "detail": "适用场景：突然出现短信发不出、语音通话单边无声或 Webhook 频繁超时报错时。结合错误码精准检索根因，关联 Call SID / Message SID 追踪全链路投递状态并配置异常告警阈值。"
+    },
+    "twilio-developer-kit:twilio-email-deliverability-advisor": {
+      "zh": "诊断并优化 Twilio SendGrid 邮件送达率、域名信誉与进收件箱率",
+      "cat": "cloud_infra",
+      "detail": "适用场景：业务通知或营销邮件频频落入用户垃圾箱、遭主流邮箱服务商退信或打开率突然暴跌时。系统核查 SPF/DKIM/DMARC 认证、IP 预热节奏与列表清洗策略，稳步修复发信域名声誉。"
+    },
+    "twilio-developer-kit:twilio-email-send": {
+      "zh": "快速集成 Twilio 邮件发送接口与动态 HTML 邮件模板渲染能力",
+      "cat": "cloud_infra",
+      "detail": "适用场景：应用需要快速接入注册验证、账单通知等事务性邮件发送能力时。涵盖发件人验证、附件处理、动态变量注入与常见发送限流重试处理，保证关键通知邮件可靠触达。"
+    },
+    "twilio-developer-kit:twilio-enterprise-knowledge": {
+      "zh": "在 Twilio 智能体方案中安全接入企业内部知识库实时检索增强",
+      "cat": "cloud_infra",
+      "detail": "适用场景：让语音或聊天机器人依据公司最新产品手册、退换货政策与常见 FAQ 精准作答而非编造答案时。规范文档切分索引、低延迟语义召回与回答置信度兜底转人工触发机制。"
+    },
+    "twilio-developer-kit:twilio-iam-auth-setup": {
+      "zh": "配置 Twilio IAM 账号权限控制、API Key 轮换与子账户资源隔离",
+      "cat": "cloud_infra",
+      "detail": "适用场景：多团队或 SaaS 多租户环境需要严格隔离计费账单、通信资源与最小接口访问权限时。指导用细粒度 API Key 替代主 Auth Token，划分开发/生产子账户边界降低密钥泄露影响面。"
+    },
+    "twilio-developer-kit:twilio-identity-verification-advisor": {
+      "zh": "针对注册防刷与风控场景选型并设计 Twilio 身份核验链路方案",
+      "cat": "cloud_infra",
+      "detail": "适用场景：产品面临虚假号批量注册、账号盗号或高危交易确认，需要在体验与安全性间做验证强度分级时。综合评估短信/语音 OTP、静默网络认证与号码风险评分组合，堵住验证逻辑漏洞。"
+    },
+    "twilio-developer-kit:twilio-isv-sms-best-practices": {
+      "zh": "ISV 多租户 SaaS 平台集成 Twilio 短信服务的架构与合规最佳实践",
+      "cat": "cloud_infra",
+      "detail": "适用场景：软件服务商代表成百上千家下游企业客户统一开通短信代发业务时。详细规范子账户拓扑结构、代客户提交监管资质流、账单计量隔离及单租户异常流量熔断机制。"
+    },
+    "twilio-developer-kit:twilio-lookup-phone-intelligence": {
+      "zh": "调用 Twilio Lookup API 识别手机号码归属、运营商与防欺诈风险",
+      "cat": "cloud_infra",
+      "detail": "适用场景：用户注册或下发关键营销触达前，需要自动清洗无效空号、识别虚拟号段（VoIP）或校验换卡欺诈风险时。有效降低无效短信资费浪费并拦截高风险黑产号码。"
+    },
+    "twilio-developer-kit:twilio-marketing-promotions-advisor": {
+      "zh": "合规设计并编排基于 Twilio 多渠道触达的营销推广活动方案",
+      "cat": "cloud_infra",
+      "detail": "适用场景：策划大促通知、会员唤醒或新品推广触达，既要高转化又不能触碰全球反垃圾通信法规时。明确用户显式订阅留痕、静默时段发送限制、高频退订熔断与分批平滑投递策略。"
+    },
+    "twilio-developer-kit:twilio-messaging-channel-advisor": {
+      "zh": "在短信、WhatsApp 与 RCS 等多种消息渠道间做场景选型与路由",
+      "cat": "cloud_infra",
+      "detail": "适用场景：业务覆盖多国用户，拿不准核心触达该主推传统 SMS、WhatsApp 还是支持富媒体的 RCS 时。综合各地区渠道普及率、资费成本、交互能力及自动回退链路，给出务实的多渠道路由方案。"
+    },
+    "twilio-developer-kit:twilio-messaging-overview": {
+      "zh": "Twilio 消息通信平台核心概念、资源模型与全局能力全景总览",
+      "cat": "cloud_infra",
+      "detail": "适用场景：团队初次接触 Twilio 消息体系，需要快速理清 Messaging Service、Sender Pool、状态回调与合规模型关系时。作为通信域入门地图，帮助在动手编码前先建立清晰的全局概念框架。"
+    },
+    "twilio-developer-kit:twilio-messaging-services": {
+      "zh": "配置 Twilio Messaging Services 发信号码池、地理匹配与回退",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要管理多个发信号码、实现按收件人区号智能匹配本地发信号、平滑分摊发送配额或配置故障备用通道时。通过统一服务抽象层管理路由规则，免去在业务代码里硬编码具体发信号码。"
+    },
+    "twilio-developer-kit:twilio-messaging-webhooks": {
+      "zh": "安全接收、签名校验并异步处理 Twilio 上行短信与状态回执",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要实时捕获用户回复的短信内容（如退订/确认）或追踪每条消息的已送达/失败回执状态时。重点强调 X-Twilio-Signature 验签防伪造与快速返回 200 响应再异步入队处理。"
+    },
+    "twilio-developer-kit:twilio-notifications-alerts-advisor": {
+      "zh": "设计高可靠关键业务告警与多渠道优先级递进通知触达系统",
+      "cat": "cloud_infra",
+      "detail": "适用场景：系统故障告警、医疗紧急通知或资金异动提醒要求“必须触达”，单个渠道失败需自动升级拨打语音电话时。规划跨渠道降级梯队、去重抑制风暴与触达回执闭环监控。"
+    },
+    "twilio-developer-kit:twilio-numbers-senders": {
+      "zh": "搜索采购、绑定配置并全生命周期管理 Twilio 号码与发信身份",
+      "cat": "cloud_infra",
+      "detail": "适用场景：为不同国家或业务线检索购买合适能力的电话号码（支持语音/短信/MMS），并将其绑定至对应应用或消息池时。包含短号、免费号码申请注意事项及闲置号码释放清理规范。"
+    },
+    "twilio-developer-kit:twilio-organizations-setup": {
+      "zh": "配置 Twilio 企业级多组织架构、统一账号体系与集中计费管控",
+      "cat": "cloud_infra",
+      "detail": "适用场景：大型集团企业需要跨多个独立事业部统一管理 SSO 单点登录、账单合并结算与跨账户审计权限时。指导搭建规范的组织层级与域验证，提升企业级通信资产管理安全度。"
+    },
+    "twilio-developer-kit:twilio-rcs-messaging": {
+      "zh": "开发支持高清卡片、轮播图与快捷按钮的 Twilio RCS 商务消息",
+      "cat": "cloud_infra",
+      "detail": "适用场景：希望突破传统纯文本短信限制，在手机原生短信收件箱内向用户投递带品牌认证标识与交互按钮的富媒体消息时。覆盖品牌代理注册、卡片消息体构造及不支持设备自动降级为 SMS 策略。"
+    },
+    "twilio-developer-kit:twilio-regulatory-compliance-bundles": {
+      "zh": "准备并提交各国通信监管要求的 Twilio 号码实名合规资料包",
+      "cat": "cloud_infra",
+      "detail": "适用场景：购买或启用欧洲、亚太等多国本地或移动电话号码前，需按当地电信法规提交企业或个人实名证明文件时。预先核对证件格式、地址匹配与授权函模板，加快合规包审批通过速度。"
+    },
+    "twilio-developer-kit:twilio-reliability-patterns": {
+      "zh": "落地 Twilio 通信接口的指数退避重试、降级与高可用容错模式",
+      "cat": "cloud_infra",
+      "detail": "适用场景：应对高峰期并发触发 429 限流、偶发网络抖动或依赖区域可用性异常，确保关键通知不丢不重时。结合熔断器模式、幂等队列设计与超时预算控制，打造金融级稳健通信链路。"
+    },
+    "twilio-developer-kit:twilio-security-api-auth": {
+      "zh": "全面加固 Twilio API 鉴权、Webhook 签名验证与定期密钥轮换",
+      "cat": "cloud_infra",
+      "detail": "适用场景：安全审查发现项目仍在代码中混用主账户凭据或未验证入站 Webhook 请求真实性时。指导切换受限 API Key、启用严格 HMAC 签名校验及实施零停机密钥平滑轮换方案。"
+    },
+    "twilio-developer-kit:twilio-security-compliance-hipaa": {
+      "zh": "在医疗健康场景下合规配置符合 HIPAA 标准的 Twilio 隐私链路",
+      "cat": "cloud_infra",
+      "detail": "适用场景：医疗软件涉及患者受保护健康信息（PHI）的短信提醒、语音问诊或视频沟通，必须满足美国 HIPAA 合规要求时。梳理签署 BAA 协议前提、禁用明文日志留存与加密存储配置清单。"
+    },
+    "twilio-developer-kit:twilio-security-hardening": {
+      "zh": "系统审计并加固 Twilio 通信集成账号的防盗刷与数据安全水位",
+      "cat": "cloud_infra",
+      "detail": "适用场景：防范国际高危号段短信轰炸盗刷（SMS Pumping）、账户权限过大或敏感通信日志泄露风险时。一站式落实地理位置发送白名单、异常消费告警与欺诈防护开关，守住账单与数据安全底线。"
+    },
+    "twilio-developer-kit:twilio-send-message": {
+      "zh": "快速调用 Twilio 标准接口发送单条短信、彩信或跨渠道消息",
+      "cat": "cloud_infra",
+      "detail": "适用场景：业务只需要用最简明可靠的方式发出一封验证码、通知短信或测试消息时。指导正确传入发信身份、E.164 标准格式目标号码及状态回调地址，快速跑通基础发信流程。"
+    },
+    "twilio-developer-kit:twilio-sendgrid-account-setup": {
+      "zh": "初始化 SendGrid 邮件账号、发信域名认证与 API 密钥权限",
+      "cat": "cloud_infra",
+      "detail": "适用场景：首次启用 SendGrid 发送应用邮件，需要完成发信域名 SPF/DKIM DNS 认证并生成最小权限 API Key 时。正确的域名认证是确保邮件不被拒收的第一步，同时注意做好本地密钥安全托管。"
+    },
+    "twilio-developer-kit:twilio-sendgrid-deliverability-advisor": {
+      "zh": "排查 SendGrid 邮件进垃圾箱原因并优化送达率与退信控制",
+      "cat": "cloud_infra",
+      "detail": "适用场景：发现注册验证信送达延迟或营销邮件被 Gmail/QQ 等收件方频繁拦截退回时。综合分析退信码详情、发信 IP 信誉分与邮件正文触发垃圾过滤特征，制定针对性的域名声誉修复计划。"
+    },
+    "twilio-developer-kit:twilio-sendgrid-email-send": {
+      "zh": "通过 SendGrid API 高效发送事务性通知及动态模板批量邮件",
+      "cat": "cloud_infra",
+      "detail": "适用场景：应用程序需要对接 SendGrid Web API v3 发送单封通知或传入动态 Handlebars 变量渲染模板邮件时。规范批量收件人分组隔离写法，避免一封邮件暴露其他收件人邮箱地址。"
+    },
+    "twilio-developer-kit:twilio-sendgrid-email-settings": {
+      "zh": "合理配置 SendGrid 链接点击追踪、自动退订页与邮件解析选项",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要控制邮件中链接是否经过追踪域名改写、配置一键退订页样式或开启邮件转发解析规则时。兼顾打开点击数据统计需求与苹果/谷歌隐私预加载误统计过滤及 HTTPS 追踪域名安全。"
+    },
+    "twilio-developer-kit:twilio-sendgrid-engagement-quality": {
+      "zh": "剖析 SendGrid 打开率、点击率与退信指标，提升邮件触达效果",
+      "cat": "cloud_infra",
+      "detail": "适用场景：长期运营后发现用户互动指标下滑、部分沉睡邮箱拉低整体域名信誉时。协助识别机器点击噪音、设定自动化日落清洗策略（Sunset Policy）与细分发送频率控制，提高真实有效触达。"
+    },
+    "twilio-developer-kit:twilio-sendgrid-inbound-parse": {
+      "zh": "配置 SendGrid Inbound Parse 自动解析用户回复邮件并推送接口",
+      "cat": "cloud_infra",
+      "detail": "适用场景：工单系统或协作工具希望支持用户直接“回复邮件即评论入库”时。指导配置专用子域名 MX 记录、接收 multipart 表单数据与附件解析，并做好来源校验与垃圾邮件过滤。"
+    },
+    "twilio-developer-kit:twilio-sendgrid-suppressions": {
+      "zh": "管理 SendGrid 硬退信、垃圾投诉与全局退订黑名单抑制列表",
+      "cat": "cloud_infra",
+      "detail": "适用场景：用户反映收不到重要密码重置邮件（可能因先前邮箱暂满被列入硬退信列表）或需批量导入历史退订名单时。清晰区分各类抑制列表作用边界，安全执行状态排查或按需谨慎移除恢复。"
+    },
+    "twilio-developer-kit:twilio-sendgrid-webhooks": {
+      "zh": "接入并验签 SendGrid 事件 Webhook 实时追踪邮件全生命周期",
+      "cat": "cloud_infra",
+      "detail": "适用场景：业务系统需要精确记录每封发出邮件何时投递、打开、点击或退信以便在内部看板展示时。指导开启 ECDSA 签名验证防伪造事件，并处理大促期间高并发批量 JSON 数组异步消费。"
+    },
+    "twilio-developer-kit:twilio-sms-send-message": {
+      "zh": "集成 Twilio 可编程短信（SMS）发送接口与投递状态回执处理",
+      "cat": "cloud_infra",
+      "detail": "适用场景：专精于传统短信通道开发的场景，需要处理 GSM-7 与 Unicode 中文字符分段计费、长短信拼接及运营商回执码解读。帮开发者精准预估字符分段成本并优化国内及国际短信格式。"
+    },
+    "twilio-developer-kit:twilio-taskrouter-routing": {
+      "zh": "使用 Twilio TaskRouter 编排多技能客服队列与智能任务分配",
+      "cat": "cloud_infra",
+      "detail": "适用场景：客服中心需要根据客户语种、VIP 等级与问题类型将来电或工单精准匹配给具备对应技能的空闲坐席时。规范 Worker 属性定义、工作流路由表达式与超时溢出升级策略。"
+    },
+    "twilio-developer-kit:twilio-verify-send-otp": {
+      "zh": "借助 Twilio Verify 托管服务快速实现多渠道一次性验证码核验",
+      "cat": "cloud_infra",
+      "detail": "适用场景：注册、登录或敏感操作需要发送短信/语音/邮箱验证码并验证时。强烈建议优先使用托管 Verify 而非自己造轮子存验证码，内置防暴力破解尝试限制、本地化多语言模板与防盗刷保护。"
+    },
+    "twilio-developer-kit:twilio-voice-conversation-relay": {
+      "zh": "基于 Twilio ConversationRelay 快速接入实时 AI 语音流式对话",
+      "cat": "cloud_infra",
+      "detail": "适用场景：想把大模型直接接到真实电话线路上，却不想从头处理复杂的底层语音编解码与打断检测时。借助托管的 STT/TTS 桥接层通过简洁 WebSocket 文本流即可实现自然流畅的超低延迟语音对话。"
+    },
+    "twilio-developer-kit:twilio-voice-outbound-calls": {
+      "zh": "通过 Twilio Voice API 发起智能外呼语音通话与状态全程控制",
+      "cat": "cloud_infra",
+      "detail": "适用场景：告警自动外呼通知、预约确认提醒或合规外呼系统需要程序主动拨打用户电话并判断是真人应答还是语音信箱时。规范答录机检测（AMD）配置、响铃超时及通话中动态指令修改。"
+    },
+    "twilio-developer-kit:twilio-voice-twiml": {
+      "zh": "编写 TwiML 语音指令流精确控制呼入菜单导航、录音与转接",
+      "cat": "cloud_infra",
+      "detail": "适用场景：用户拨打热线电话后需要播放欢迎语、接收按键（DTMF）或语音菜单选择、转接指定分机或挂起排队音乐时。规范 XML 标签安全转义与状态切换端点设计，打造清晰流畅的语音交互体验。"
+    },
+    "twilio-developer-kit:twilio-webhook-architecture": {
+      "zh": "设计高并发、防重放且异步解耦的 Twilio Webhook 生产级架构",
+      "cat": "cloud_infra",
+      "detail": "适用场景：通信量剧增导致回调接口超时重试风暴，或面临第三方攻击者重放伪造回调风险时。结合签名与时间戳校验、前置极速应答及队列异步削峰，保障任何突发流量下回调事件不丢不错。"
+    },
+    "twilio-developer-kit:twilio-whatsapp-manage-senders": {
+      "zh": "申请验证并全流程管理 Twilio WhatsApp Business 商业发信号码",
+      "cat": "cloud_infra",
+      "detail": "适用场景：企业准备开通官方认证的 WhatsApp 商业客服与通知通道，完成 Meta 商业账户关联与号码审核注册时。注意把控展示名称审核规范与质量评级监控，防止账号被降级限发。"
+    },
+    "twilio-developer-kit:twilio-whatsapp-send-message": {
+      "zh": "调用 Twilio 接口发送 WhatsApp 审批模板消息与 24 小时会话消息",
+      "cat": "cloud_infra",
+      "detail": "适用场景：向海外用户发送 WhatsApp 订单更新、多媒体附件或互动客服消息时。严格区分主动触达必须使用已过审模板消息与 24 小时客服窗口期自由消息规则，避免因违规格式导致投递失败。"
+    },
+    "visualize:visualize": {
+      "zh": "将抽象想法与复杂数据转化为高质感交互式 HTML 可视化页",
+      "cat": "design",
+      "detail": "适用场景：希望把技术概念、调研结论或分析数据做成比纯文字更直观生动的独立交互网页时。注重信息架构编排、细腻排版与恰当交互控件设计，输出开箱即用、审美在线的单文件或工程级 HTML 展示页。"
+    },
+    "zotero:Zotero": {
+      "zh": "检索个人 Zotero 文献库题录并自动插入标准化参考文献引用",
+      "cat": "research",
+      "detail": "适用场景：撰写学术论文或技术综述需要引用已收集在 Zotero 里的文献，且须严格匹配期刊引用格式时。支持按作者、标题或标签检索本地库条目并生成准确 BibTeX/正文引用，杜绝编造虚假参考文献。"
+    },
+    "create-statusline": {
+      "zh": "为 Codex CLI 定制并配置专属终端底部状态栏与模型指示器",
+      "cat": "cloud_infra",
+      "detail": "适用场景：希望在终端交互底部实时显示当前工作分支、激活模型、Token 占用或自定义指标时。指导修改 CLI 状态栏配置模板与样式脚本，同时注意只开启真实需要的轻量信息以免拖慢终端刷新。"
+    },
+    "imagegen": {
+      "zh": "面向网站、游戏或内容创作场景调用模型生成与编辑优质图片",
+      "cat": "design",
+      "detail": "适用场景：为应用落地页、产品宣传、游戏道具或文章配图生成原创视觉资产或局部修图改稿时。引导编写画面主体、光影构图、风格与留白描述，结合参考图控制一致性并核验生成结果落盘质量。"
+    },
+    "openai-docs": {
+      "zh": "解答 Codex 与 ChatGPT 工作流疑问并指导 OpenAI API 首次配置",
+      "cat": "cloud_infra",
+      "detail": "适用场景：查阅 Codex CLI / IDE 用法、OpenAI 官方模型特性对比或引导开发者完成首次 API Key 获取与模型调用测试时。直接依据官方文档准确答疑，帮助快速跑通合规接口接入。"
+    },
+    "review-agent": {
+      "zh": "专项审阅代码变更，重点挖掘隐藏逻辑漏洞与可落地 Bug",
+      "cat": "debug_test",
+      "detail": "适用场景：高风险模块改动完成或合并代码前，需要专职“挑刺”视角做深度缺陷排查时。聚焦状态竞争、异常处理缺失与契约破坏等真实运行隐患，不纠结无关代码风格琐事。"
+    },
+    "skill-creator": {
+      "zh": "从零创建或迭代重构符合规范的新技能包与配套脚本资源",
+      "cat": "workflow",
+      "detail": "适用场景：需要将特定领域的专业知识、操作工作流或工具脚本沉淀为标准技能目录时。协助合理拆分 SKILL.md 正文与参考资料、撰写精准触发摘要并检验结构合规性，避免上下文臃肿。"
+    },
+    "skill-installer": {
+      "zh": "从官方仓库或指定 GitHub 路径发现并安装精选 Codex 技能",
+      "cat": "workflow",
+      "detail": "适用场景：希望浏览官方精选技能目录或根据仓库路径直接安装扩展技能到本地环境时。支持列出可用技能清单并一键拉取落地，安装后提示重启加载使新技能在当前环境生效。"
+    },
+    "animation-vocabulary": {
+      "zh": "网页动效术语反查词典：把口语动效描述翻译为精确专业词汇",
+      "cat": "design",
+      "detail": "适用场景：只记得某个弹层、橡皮筋回弹或抽屉的动态手感却叫不出名字，想精准和 AI 或设计师沟通时。只负责把模糊描述精准对应到专业术语，不负责直接编写动画实现代码。",
+      "en": "Look up exact web animation terminology from vague effect descriptions"
+    },
+    "apple-design": {
+      "zh": "将苹果界面设计与流体物理动效方法论落地到 Web 前端平台",
+      "cat": "design",
+      "detail": "适用场景：打造或复查手势驱动 UI、弹簧动画、底部抽屉拖拽、惯性可中断过渡、半透明材质层级与光学排版时。注重减少动效适配、即时反馈、空间一致性与克制优雅的设计根基。",
+      "en": "Apple HIG interface craft, fluid physics, gestures, and typography for the web"
+    },
+    "data2motion-lite": {
+      "zh": "脚本驱动将数字、表格或 CSV 一键转为品牌风动画图表网页",
+      "cat": "design",
+      "detail": "适用场景：希望在无视觉反馈条件下把统计数值或表格快速变成流畅动画图表且 100% 保证模板还原度时。只需提取数据并填写极简 JSON 规格调用构建脚本，外观、SVG 与动效全程由脚本严格托管。",
+      "en": "Generate brand-consistent animated chart HTML from data/CSV via JSON spec"
+    },
+    "emil-design-eng": {
+      "zh": "Emil Kowalski 设计工程理念：打磨交互手感与组件隐形细节",
+      "cat": "design",
+      "detail": "适用场景：精雕组件库微交互、弹出层动效决策、按钮按压反馈及打磨整体产品操作顺滑度时。凝练了顶尖设计工程师关于克制动画、可中断过渡、热区容错与视觉一致性的实战准则。",
+      "en": "Emil Kowalski's design engineering philosophy on UI polish, components, and motion"
+    },
+    "find-animation-opportunities": {
+      "zh": "只读扫描项目代码与界面，发掘高价值动效机会并给出参数方案",
+      "cat": "design",
+      "detail": "适用场景：觉得应用界面偏生硬想“让它更有生气”，但不确定哪些状态切换值得加动画、哪些不该乱加时。严格只读输出带精确时长与缓动数值的方案建议并否决冗余动画，动手改代码前使用。",
+      "en": "Read-only scan for high-value animation opportunities with exact timing specs"
+    },
+    "human-writing": {
+      "zh": "去除 AI 腔与商业黑话的通用自然中文长文创作及润色改稿",
+      "cat": "research",
+      "detail": "适用场景：撰写知乎回答、论坛长帖、公众号深度文章、人物历史叙事或小说对白等中文作品时。写成一个见过事、愿意把来龙去脉讲清楚的真人说话，正文禁用冒号、破折号及“不是……而是……”句式。",
+      "en": "Natural Chinese writing and editing free of AI tropes and corporate jargon"
+    },
+    "improve-animations": {
+      "zh": "通盘审计代码库既有动效代码并输出带优先级的纯只读改造路线",
+      "cat": "design",
+      "detail": "适用场景：希望系统排查并提升整个应用的动画流畅度与交互质感，产出一份其他代理可直接按单施工的方案时。只做通盘勘察与优先级规划而不直接改源码，适合大型动效重构前置体检。",
+      "en": "Audit codebase animations and produce a prioritized improvement roadmap"
+    },
+    "pick-ui-library": {
+      "zh": "按具体前端场景从精选矩阵中挑选最趁手的高质量 UI 与工具库",
+      "cat": "design",
+      "detail": "适用场景：新项目选型或新增特定功能时，在组件库、图标、图表、动效、表格与状态管理库间做决策。优先推荐适配 Tailwind、无障碍完善且定制自由度高的现代轻量库，避开过时臃肿依赖。",
+      "en": "Pick the right frontend UI, chart, motion, or state library for a task"
+    },
+    "project-health-check": {
+      "zh": "对项目脚本、数据链路与方案开展批判性体检并输出整改报告",
+      "cat": "debug_test",
+      "detail": "适用场景：阶段开发告一段落交付前，或怀疑链路存在静默失败、契约漂移与假验证时。按固定结构逐项深挖真 Bug、遗漏项、优化空间与人工待办，避免“看起来跑通”的伪完成。",
+      "en": "Critical project health check for silent failures, drift, edge cases, and QA gaps"
+    },
+    "request-research": {
+      "zh": "借自研浏览器桥接逆向后台页面请求并沉淀为可验证取数链路",
+      "cat": "research",
+      "detail": "适用场景：网页端能看到数据但无现成导出按钮，需要把商家后台或报表页面自己发出的接口研究成自动化脚本时。严格走被动监听、逐参数照抄、单点探针对格、字段消歧与三层验证全流程，依赖 8765/8767 桥接。",
+      "en": "Reverse-engineer web dashboard network requests into verifiable data pipelines"
+    },
+    "review-animations": {
+      "zh": "按照高工艺设计工程标准对新增或修改的动画代码做严格质量复核",
+      "cat": "design",
+      "detail": "适用场景：前端动画或微交互代码编写完成准备合入前，核查是否存在掉帧属性、过度炫技或未尊重减弱动效偏好等问题。从物理自然度、中断响应性、性能开销与可访问性四维把关给出精准修改意见。",
+      "en": "Review animation code against high-craft design engineering standards"
+    },
+    "xiaohongshu-cli": {
+      "zh": "调用 xiaohongshu-cli 完成小红书搜笔记、互动与发帖操作",
+      "cat": "social",
+      "detail": "适用场景：需要以命令行方式自动化搜索小红书笔记、阅读正文、查看博主主页或执行点赞收藏评论关注时。所有小红书社区交互操作优先通过该 CLI 封装安全触发。",
+      "en": "Use xiaohongshu-cli for Xiaohongshu search, reading, engagement, and posting"
+    },
+    "antigravity_guide": {
+      "zh": "Antigravity 桌面端、命令行与开发工具全景功能导航",
+      "cat": "workflow",
+      "detail": "适用场景：询问 Antigravity 2.0、agy 命令行、Python SDK、快捷键、规则或配置体系用法时。提供与 antigravity-guide 对应的内置指南入口，快速查阅配置路径与常用技巧。",
+      "en": "Comprehensive guide, quick reference, and sitemap for Google Antigravity, CLI, IDE, and SDK"
+    },
+    "automation": {
+      "zh": "交互式设计并创建按 Cron 周期运行的后台自动化定时任务",
+      "cat": "workflow",
+      "detail": "适用场景：想配置每天自动汇总邮件、每周生成待办清单或定时巡检采集等常驻后台自动化作业时。通过问答收敛触发周期、执行内容与推送方式，也可直接由 /automation 斜杠命令唤起。",
+      "en": "Interactive guide to design and create a scheduled background cron automation"
+    },
+    "conversations": {
+      "zh": "通过本地 HTTP 接口编程查询、创建、置顶与归档对话记录",
+      "cat": "workflow",
+      "detail": "适用场景：需要批量检索本地 Antigravity 会话列表、读取运行状态、重命名加星标归档或由外部脚本自动拉起新对话时。封装本地接口操作契约，免去手工逐个点击整理的繁琐。",
+      "en": "Manage local Antigravity conversations programmatically over HTTP+JSON"
+    },
+    "generative_ui": {
+      "zh": "在对话内嵌或独立产物中渲染富交互 HTML 图表、流程图与控件",
+      "cat": "design",
+      "detail": "适用场景：需要用直观可交互的图形、数据可视化、滑块计算器或教学演练替代纯文字 Markdown 回复时。将结构严谨且带事件交互的 HTML 界面安全渲染到内嵌挂件或独立产物视图中提升理解效率。",
+      "en": "Render rich interactive HTML widgets, diagrams, and visualizations inline or as artifacts"
+    },
+    "mcp-app-development": {
+      "zh": "开发、主题适配与调试带交互式 UI 面板的 MCP 应用插件",
+      "cat": "workflow",
+      "detail": "适用场景：为 MCP 工具返回的 JSON 结果挂载可交互前端界面，使其能在对话内、侧边栏或全屏页呈现时。指导 UI 通信协议、主题风格适配、插件打包及渲染异常排查。",
+      "en": "Build, package, and debug MCP Apps with interactive UI for Antigravity"
+    },
+    "migrate-agent-settings": {
+      "zh": "将 Claude、Codex、Cursor 等代理的旧配置一键迁移为新插件",
+      "cat": "workflow",
+      "detail": "适用场景：从 Claude Code、Codex、Cursor 或 Gemini CLI 切换过来，希望把原有的 MCP 服务、技能、命令与规则迁入 Antigravity 时。自动扫描整理成单个标准插件包便于统一启停管理。",
+      "en": "Migrate MCP servers, skills, commands, and rules from other coding agents into an Antigravity plugin"
+    },
+    "migrate-workflows": {
+      "zh": "自动扫描全局与工作区旧版 workflows 文件并迁移为现代技能",
+      "cat": "workflow",
+      "detail": "适用场景：历史仓库中仍保留着旧式 workflow 配置，需要升级接入新版 SKILL.md 体系时。自动扫描现有工作流定义、生成对应技能目录结构并将旧文件安全归档，平滑完成格式升级。",
+      "en": "Automatically migrate legacy workflows to modern SKILL.md skills across configs"
+    },
+    "native_swarm": {
+      "zh": "蜂群并行模式：启动多个智能体在共享看板下协同拆分推进任务",
+      "cat": "builtin",
+      "detail": "适用场景：任务可拆为多个独立子模块并行推进，或需要专职审查员复核成果时。与 /swarm 对应原生蜂群引擎能力，支持多角色在共享看板下并发协作与汇总。",
+      "en": "Run a swarm: several agents working in parallel via a shared message board"
+    },
+    "permissioned-github": {
+      "zh": "在受限沙盒环境下规范调用 GitHub 工具并按需申请权限",
+      "cat": "git_ops",
+      "detail": "适用场景：在隔离运行环境中执行 git 或 gh CLI 操作遇到权限拦截、认证受限或网络报错时。明确安全交互边界与权限申报话术，禁止擅自绕过隔离策略，遇阻及时提示人工授权。",
+      "en": "Guidelines for interacting with GitHub (gh/git) and requesting permissions in restricted environments"
+    },
+    "plugin": {
+      "zh": "一站式管理或封装插件包，统筹技能、代理、规则与 MCP 启停",
+      "cat": "workflow",
+      "detail": "适用场景：需要启用、停用、安装、卸载插件，或将一组零散的技能、钩子与 MCP 服务打包成独立命名空间插件时。也可由 /plugin 命令触发，注意底层原生定制机制参阅 agy-customizations。",
+      "en": "Manage and create plugins — namespaced bundles of skills, agents, rules, MCP servers, and hooks"
+    },
+    "swarm_monitor": {
+      "zh": "蜂群停滞巡检员：定时检测任务板阻塞并精准唤醒卡住成员",
+      "cat": "workflow",
+      "detail": "适用场景：仅限在原生蜂群模式中被协调者明确指派为监控员（monitor）的工作代理加载。通过定时巡检消息板进展判断整体是否停滞，并点名唤醒对应阻塞成员推进，其他成员切勿加载。",
+      "en": "Native-swarm monitor worker that detects swarm stalls on a timer and unsticks progress"
+    },
+    "swarm_narrator": {
+      "zh": "蜂群总览播报员：持续将消息板真实进展同步到界面概览面板",
+      "cat": "workflow",
+      "detail": "适用场景：仅限蜂群模式中负责界面播报的工作代理使用。自动汇总消息板关键节点、任务状态变动与交付结果，实时更新 Swarm 概览面板信息，让协调者与用户直观掌握全局推进节奏。",
+      "en": "Native-swarm narrator worker that keeps the Swarm UI Overview facts current"
+    },
+    "swarm_pane": {
+      "zh": "蜂群协调者概览面板规范：维护计划列表与界面截图时间线",
+      "cat": "workflow",
+      "detail": "适用场景：蜂群主控协调者（coordinator）向 Swarm Overview 面板同步任务拆解计划、里程碑状态与可视化进展时使用。规范面板数据结构与更新节奏，确保界面呈现清晰准确的团队全貌。",
+      "en": "Coordinator guide for populating the Swarm UI Overview plan and screenshot timeline"
+    },
+    "ui-plugin-navigation": {
+      "zh": "识别关联任务场景的 UI 插件侧边栏并在对话中生成一键入口",
+      "cat": "workflow",
+      "detail": "适用场景：当前正在处理的任务刚好有对应的运行中 UI 插件面板可辅助操作，或用户刚启用新面板时。自动探测可用侧边栏并在聊天回复里嵌入快捷胶囊按钮，点一下即可展开切换。",
+      "en": "Discover relevant UI plugin side-pane panels and surface a one-click pill in chat"
+    },
+    "lark-approval": {
+      "zh": "飞书审批助手：查询待办已办单据、查看详情与发起审批",
+      "cat": "cloud_infra",
+      "detail": "适用场景：处理飞书审批待办、查阅审批流进度或发起原生审批单据时。默认以用户身份执行，支持审批查询与提交，注意非审批待办走 lark-task 且三方审批不支持原生提单。",
+      "en": "Lark Approval: query pending/completed approvals, inspect definitions, and submit native approval instances."
+    },
+    "lark-apps": {
+      "zh": "飞书妙搭开发：创建、设计、部署与运维全栈应用与触发器",
+      "cat": "cloud_infra",
+      "detail": "适用场景：基于飞书妙搭（Spark/Miaoda）新建业务系统、原型页、应用数据库或配置定时/审批触发器时。支持本地全栈开发与云端生成发布，不负责普通云文档或幻灯片编辑。",
+      "en": "Lark Miaoda (Spark) Apps: create, design, build, deploy, and manage full-stack web apps, triggers, and logs."
+    },
+    "lark-attendance": {
+      "zh": "飞书考勤查询：快速拉取并核对本人日常考勤打卡记录",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要核对个人近期考勤打卡时间或异常打卡记录时。调用前会自动注入默认员工类型参数避免重复追问，仅用于考勤记录查询，执行前需具备对应只读权限。",
+      "en": "Lark Attendance: query personal attendance and check-in records via lark-cli."
+    },
+    "lark-base": {
+      "zh": "飞书多维表格：建表建模、读写记录、公式视图与应用页面",
+      "cat": "cloud_infra",
+      "detail": "适用场景：操作飞书多维表格（/base/）或 BaseApp 应用页面（/app/）时。支持字段设计、视图筛选、统计公式及权限配置，注意本地 Excel/CSV 导入建表应先走 lark-drive。",
+      "en": "Lark Base (Bitable): manage tables, fields, records, views, formulas, BaseApp pages, and permissions."
+    },
+    "lark-calendar": {
+      "zh": "飞书日历助手：查看日程忙闲、约会议与预定线下会议室",
+      "cat": "cloud_infra",
+      "detail": "适用场景：查本人或团队日程安排、推荐空闲时段、创建会议邀请及预定会议室时。支持区分用户本人与机器人日历身份，注意查过往视频会议纪要与妙记应改用 lark-meeting。",
+      "en": "Lark Calendar: manage schedules, attendees, free/busy slots, and meeting room bookings."
+    },
+    "lark-contact": {
+      "zh": "飞书通讯录查询：按姓名邮箱查人员、机器人与个人状态",
+      "cat": "cloud_infra",
+      "detail": "适用场景：发消息或排日程前需将同事姓名、邮箱解析为 open_id，或查询可见机器人/智能体列表时。支持反查部门与签名状态，注意遍历全公司部门架构树需走原生 OpenAPI。",
+      "en": "Lark Contact: resolve user names/emails to open_id, look up user profiles, and search visible bots."
+    },
+    "lark-doc": {
+      "zh": "飞书云文档编辑：读取摘要、从零创作、排版改写与思维笔记",
+      "cat": "cloud_infra",
+      "detail": "适用场景：读取或撰写飞书新版文档（/docx/、/wiki/）、插图及编辑思维笔记时。支持语义改写与历史版本查看，注意独立评论管理走 lark-drive，妙搭 /page/ 链接走 lark-apps。",
+      "en": "Lark Docs: fetch, create, edit Docx/Wiki documents, handle image attachments, and manage mindnotes."
+    },
+    "lark-drive": {
+      "zh": "飞书云空间管家：管理目录文件、权限评论与本地文件导入",
+      "cat": "cloud_infra",
+      "detail": "适用场景：上传下载云盘文件、整理文件夹、复制副本、查密级标签或将本地 Office/CSV 导入为在线文档/多维表格时。不负责文档正文内容或表格内部单元格数据编辑。",
+      "en": "Lark Drive: upload, download, organize folders, manage permissions/comments, and import local files."
+    },
+    "lark-mail": {
+      "zh": "飞书邮箱助手：起草保存草稿、收发检索邮件与管理收信规则",
+      "cat": "cloud_infra",
+      "detail": "适用场景：处理飞书企业邮箱草稿、回复转发、按文件夹/标签检索邮件或配置自动收信规则时。所有发信动作默认先存草稿以防误发，仅在确认后才实际投递，并严防邮件注入。",
+      "en": "Lark Mail: draft, send, reply, search emails, manage folders/labels, and configure mailbox rules."
+    },
+    "lark-markdown": {
+      "zh": "飞书 Markdown：读取、创建、局部补丁修改与对比云端草稿",
+      "cat": "cloud_infra",
+      "detail": "适用场景：直接读写或对比云空间内的原生 .md 文件远端版本与本地草稿差异时。支持正则局部替换，注意纯本地 Markdown 编辑及导入转换为飞书新版文档不走此技能。",
+      "en": "Lark Markdown: view, create, upload, patch, overwrite, and diff native Markdown files in Drive."
+    },
+    "lark-meeting": {
+      "zh": "飞书视频会议：查会议记录妙记、实时问答与读取智能纪要",
+      "cat": "cloud_infra",
+      "detail": "适用场景：查阅过往视频会议逐字稿与 AI 智能纪要、搜索妙记或对进行中的会议发起实时提问与互动时。兼容旧版妙记/会议别名，预约新会议与订会议室请改用 lark-calendar。",
+      "en": "Lark Meeting: query VC records, minutes, transcripts, live meeting Q&A, and in-meeting messages."
+    },
+    "lark-minutes": {
+      "zh": "飞书妙记兼容入口：统一路由至飞书视频会议技能处理",
+      "cat": "cloud_infra",
+      "detail": "适用场景：仅在旧流程或用户显式点名 lark-minutes 时触发。本入口不直接执行命令，所有妙记搜索、下载与会议产物查询任务均自动转交 lark-meeting 统一规范处理。",
+      "en": "Lark Minutes compatibility entry: routes legacy minutes requests to lark-meeting."
+    },
+    "lark-note": {
+      "zh": "飞书会议笔记兼容入口：统一转交视频会议技能处理",
+      "cat": "cloud_infra",
+      "detail": "适用场景：仅在历史配置或用户显式指定 lark-note 时启用。作为兼容路由层不直接处理业务，相关智能纪要与会议笔记操作统一遵循 lark-meeting 流程执行。",
+      "en": "Lark Note compatibility entry: routes legacy meeting note requests to lark-meeting."
+    },
+    "lark-okr": {
+      "zh": "飞书 OKR 管理：查看创建目标关键结果、对齐关系与进展",
+      "cat": "cloud_infra",
+      "detail": "适用场景：查询本人或团队的 OKR 周期目标、编辑关键结果量化指标、记录进展或核对上下级对齐关系时。默认采用用户身份操作，待办拆解与日程安排请分别走任务与日历技能。",
+      "en": "Lark OKR: view and edit OKR periods, objectives, key results, alignments, and progress updates."
+    },
+    "lark-openapi-explorer": {
+      "zh": "飞书 OpenAPI 探索：检索官方文档并裸调未封装原生接口",
+      "cat": "cloud_infra",
+      "detail": "适用场景：现有 lark-* 技能或 lark-cli 快捷命令无法覆盖特定业务需求时。按官方 llms.txt 层级文档定位接口路径、入参与权限，再通过 lark-cli api 精准发起原生调用。",
+      "en": "Lark OpenAPI Explorer: discover un-wrapped native Feishu/Lark OpenAPI endpoints from official docs."
+    },
+    "lark-sheets": {
+      "zh": "飞书电子表格：单元格读写、公式计算、图表美化与导入导出",
+      "cat": "cloud_infra",
+      "detail": "适用场景：创建编辑飞书电子表格（/sheets/）、迁移 Excel 公式、制作透视表与图表或建模测算时。操作前需先读对应子场景参考，注意多维表格业务请改用 lark-base。",
+      "en": "Lark Sheets: create and edit spreadsheets, formulas, styles, charts, pivot tables, and Excel/CSV sync."
+    },
+    "lark-skill-maker": {
+      "zh": "飞书技能工坊：将常用飞书 API 操作封装成可复用定制技能",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要将一套高频飞书操作流程（含快捷命令或原生 OpenAPI 调用）固化为团队可复用技能时。会按 Shortcut 优先原则调研参数与权限要求，并生成标准 SKILL.md。",
+      "en": "Lark Skill Maker: package lark-cli commands and Feishu OpenAPI workflows into reusable custom skills."
+    },
+    "lark-slides": {
+      "zh": "飞书幻灯片制作：创建演示文稿、读取与局部修改单页内容",
+      "cat": "cloud_infra",
+      "detail": "适用场景：生成或精修飞书幻灯片（/slides/）页面排版、配图视觉与字体自适应时。内置严格版面防溢出与无图禁令规范，注意云文档内独立画板与正文编辑不走此技能。",
+      "en": "Lark Slides: create presentations, read slide decks, and manage or update individual slide pages."
+    },
+    "lark-task": {
+      "zh": "飞书任务清单：创建跟踪待办、拆分子任务与分配协作成员",
+      "cat": "cloud_infra",
+      "detail": "适用场景：创建个人或项目待办事项、拆分子任务、归集任务清单、上传附件或更新任务智能体数据时。严格执行命令发现流程不瞎猜参数，注意审批单据需改走 lark-approval。",
+      "en": "Lark Task: create and update tasks, subtasks, task lists, collaborators, attachments, and task agents."
+    },
+    "lark-vc": {
+      "zh": "飞书视频会议旧版入口：统一交由 lark-meeting 技能接管",
+      "cat": "cloud_infra",
+      "detail": "适用场景：仅在外部脚本或用户明确点名 lark-vc 时作为兼容入口响应。本身不包含执行细则，所有视频会议记录查询与会中操作一律引导至 lark-meeting 技能完成。",
+      "en": "Lark VC compatibility entry: delegates legacy lark-vc video conference requests to lark-meeting."
+    },
+    "lark-vc-agent": {
+      "zh": "飞书会议机器人兼容入口：统一交由 lark-meeting 协调执行",
+      "cat": "cloud_infra",
+      "detail": "适用场景：仅当上游显式指定 lark-vc-agent 时触发的兼容转发层。机器人入会、会中消息发送与实时字幕内容问答均统一按照 lark-meeting 的身份与路由规范执行。",
+      "en": "Lark VC Agent compatibility entry: routes legacy bot meeting interactions to lark-meeting."
+    },
+    "lark-whiteboard": {
+      "zh": "飞书画板助手：导出画板预览图源码及用多种格式更新内容",
+      "cat": "cloud_infra",
+      "detail": "适用场景：提取飞书云文档内嵌画板的预览图、SVG 或 Mermaid/PlantUML 源码，或向画板写入新架构图时。依赖 lark-cli 与 whiteboard-cli，正文与表格编辑不归本技能管辖。",
+      "en": "Lark Whiteboard: inspect, export as preview/SVG/source, and update whiteboards inside Feishu docs."
+    },
+    "lark-wiki": {
+      "zh": "飞书知识库管理：检索维护知识空间、目录节点与空间成员",
+      "cat": "cloud_infra",
+      "detail": "适用场景：浏览飞书知识库节点树、搬迁或复制文档节点及管理空间成员权限时。优先使用用户身份避免误查应用空间，且受限于平台规则 bot 身份不可直接添加部门成员。",
+      "en": "Lark Wiki: manage knowledge spaces, space members, node hierarchies, shortcuts, and /wiki/ URLs."
+    },
+    "lark-workflow-meeting-summary": {
+      "zh": "会议纪要汇总流：按时间范围归集飞书会议并生成结构化报告",
+      "cat": "workflow",
+      "detail": "适用场景：需要一键整理本周会议纪要、输出会议周报或回顾一段时期内的全部讨论结论时。串联认证检查与 lark-meeting 产物检索能力，自动过滤合并形成清晰汇报文本。",
+      "en": "Lark Meeting Summary Workflow: aggregate meeting minutes over a date range into structured reports."
+    },
+    "lark-workflow-standup-report": {
+      "zh": "飞书日程待办摘要：联动日历与任务生成每日站会安排简报",
+      "cat": "workflow",
+      "detail": "适用场景：每天早上快速盘点今天、明天或本周的日程会议与未完成待办事项时。协同调用日历日程与任务清单接口，一站式输出条理清晰的个人工作摘要，助力高效开局。",
+      "en": "Lark Standup Report Workflow: combine calendar agenda and pending tasks into a daily summary."
+    },
+    "lark-im": {
+      "zh": "飞书即时通讯：收发群聊与私聊消息、检索会话与回复互动",
+      "cat": "cloud_infra",
+      "detail": "适用场景：需要通过飞书向指定同事或群聊发送通知、回复消息线程或拉取历史聊天上下文时。执行前需核验 user/bot 操作身份与消息发送目标，防止误向生产大群推送内容。",
+      "en": "Lark IM: send, reply, search messages and manage group or direct chats via lark-cli."
+    },
+    "figma": {
+      "zh": "Figma 设计插件：设计稿转代码、组件映射与画布编辑",
+      "en": "Turn Figma designs into production code, map components with Code Connect, and create or edit Figma files in Antigravity.",
+      "cat": "design",
+      "aliases": [
+        "Figma"
+      ],
+      "detail": "适用场景：在研发中直接读取 Figma 设计稿、生成前端代码或维护设计系统组件映射。集成 Figma MCP 与全套设计技能，打通设计稿、Code Connect 与 FigJam 协作。"
+    },
+    "canva": {
+      "zh": "Canva 设计插件：创建、批量排版与品牌合规检查设计稿",
+      "en": "Create, edit, review, resize, and brand-check Canva designs with the Canva MCP server.",
+      "cat": "design",
+      "aliases": [
+        "Canva"
+      ],
+      "detail": "适用场景：日常制作海报、营销图、批量套版物料或做多平台尺寸适配时。通过 Canva MCP 连接云端画布，支持文本改写、尺寸裁剪、批注落地及品牌规范体检。"
+    },
+    "chrome-devtools-plugin": {
+      "zh": "Chrome DevTools 插件：真机网页自动化、调试与性能分析",
+      "en": "Reliable automation, in-depth debugging, and performance analysis in Chrome using Chrome DevTools and Puppeteer",
+      "cat": "debug_test",
+      "aliases": [
+        "Chrome DevTools",
+        "chrome-devtools-mcp"
+      ],
+      "detail": "适用场景：开发调试 Web 应用时检查 DOM、抓网络请求、测 LCP 性能或无障碍问题。基于 Puppeteer 与 DevTools 协议驱动 Chrome，注意带登录态采集仍优先用自研 Bridge。"
+    },
+    "mobbin": {
+      "zh": "Mobbin 设计灵感插件：检索海量真实应用截图并重构界面",
+      "en": "Give your AI agent 600,000+ real app screens, and the skills to use them. Includes the Mobbin MCP and a skill that redesigns your screen from patterns real apps ship, in your own design system, with the references behind every change.",
+      "cat": "design",
+      "aliases": [
+        "Mobbin"
+      ],
+      "detail": "适用场景：产品改版、寻找标杆页面交互模式或做竞品 UI 调研时。内置超 60 万张真实线上应用界面截图库与检索技能，可结合自身设计规范给出有据可依的改版方案。"
+    },
+    "gemini-api": {
+      "zh": "Gemini API 插件：调用多模态模型生成媒体与实时交互流",
+      "en": "Build applications and shell workflows with the Gemini Interactions API, Decisions API, Live API, Genie 4 interactive worlds, and Gemini API CLI, including text, image, video, speech, and music generation, managed agents, and real-time multimodal streaming.",
+      "cat": "cloud_infra",
+      "aliases": [
+        "Gemini API"
+      ],
+      "detail": "适用场景：集成 Gemini 文本、图像、音视频生成、Live 实时语音流或 Genie 4 交互世界时。提供 CLI 与多类开发规范技能，确保使用最新官方 Interactions API 而非过时接口。"
+    },
+    "firebase": {
+      "zh": "Firebase 后端插件：认证、Firestore 数据库与全栈托管开发",
+      "en": "Prototype, build & run modern apps that users love with Firebase's backend, AI, and operational infrastructure.",
+      "cat": "cloud_infra",
+      "aliases": [
+        "Firebase"
+      ],
+      "detail": "适用场景：快速搭建包含登录认证、实时数据库、崩溃监控与云托管的现代应用时。覆盖 Auth、Firestore 安全规则审计、App Hosting 部署及 Firebase AI Logic 集成等完整能力。"
+    },
+    "notion": {
+      "zh": "Notion 协作插件：打通工作区知识库、会议纪要与任务追踪",
+      "en": "Connect Antigravity to your Notion workspace with the Notion MCP server, plus skills for research, documentation, meeting prep, specs, trackers, and project updates.",
+      "cat": "cloud_infra",
+      "aliases": [
+        "Notion"
+      ],
+      "detail": "适用场景：需要从 Notion 检索资料、沉淀会议纪要、拆解需求文档或生成项目周报时。通过 Notion MCP 直接读写工作区页面与数据库，实现代码进度与团队知识库双向同步。"
+    },
+    "vercel-plugin": {
+      "zh": "Vercel 云平台插件：Next.js 开发、AI SDK 集成与云端部署",
+      "en": "Build and deploy web apps and AI agents on Vercel with skills for Next.js, AI SDK, and cloud services, plus the official Vercel MCP server.",
+      "cat": "cloud_infra",
+      "aliases": [
+        "Vercel",
+        "vercel"
+      ],
+      "detail": "适用场景：开发与部署 Next.js 应用、接入 Vercel AI SDK 或排查线上缓存/函数故障时。集成了官方 MCP 服务及 40 余项平台技能，涵盖沙盒运行、防火墙配置与环境变量管理。"
+    },
+    "agy-fast": {
+      "zh": "AGY 极速工具箱：合并批量搜索、原子多处改写与并发检查以降低延迟",
+      "en": "Reduce Antigravity task latency with batched search, atomic multi-hunk edits, symbol-aware slice reading, concurrent checks, and fast session snapshots.",
+      "cat": "code",
+      "aliases": [
+        "agy-fast_fast"
+      ],
+      "detail": "适用场景：跨多文件做文本/正则检索、一次应用多处局部改动或并发执行构建/测试检查时。通过把多次零散调用合并为单次工具请求，显著减少云端安全校验次数与往返等待延迟。"
+    },
+    "agent-swarms": {
+      "zh": "智能体蜂群插件：解锁多智能体并行协同能力",
+      "en": "Unlock the power of agent swarms.",
+      "cat": "workflow",
+      "aliases": [
+        "Agent Swarms",
+        "swarms"
+      ],
+      "detail": "适用场景：需要将大型任务拆分为多条并行工作流并由多个智能体同步推进时。提供原生蜂群协调底座与通信机制，适合研发、审查与验证多角色协同作战场景。"
+    }
+  },
+  "atMentions": {
+    "Files": {
+      "zh": "文件",
+      "en": "Files",
+      "cat": "at_files",
+      "detail": "适用场景：需要让智能体精准读取或修改项目中的某个源码、配置或文档文件。支持按文件名模糊搜索并直接把文件内容注入当前对话上下文。"
+    },
+    "File": {
+      "zh": "文件",
+      "en": "File",
+      "cat": "at_files",
+      "detail": "适用场景：在提问或下发修改指令时指定单个目标文件。选定后会把该文件的路径与内容摘要关联到本轮消息，避免助手猜错修改位置。"
+    },
+    "Search workspace files": {
+      "zh": "搜索工作区文件",
+      "en": "Search workspace files",
+      "cat": "at_files",
+      "detail": "适用场景：只记得部分文件名而不确定具体目录层级时。输入关键词即可实时检索当前工作区内的全部文件，快速筛选后附加为对话上下文。"
+    },
+    "Directories": {
+      "zh": "目录文件夹",
+      "en": "Directories",
+      "cat": "at_files",
+      "detail": "适用场景：需要让助手整体了解某个模块、功能目录或子项目的组织结构。引用目录后可按层级浏览其下文件，方便开展跨文件重构或排查。"
+    },
+    "Directory": {
+      "zh": "目录文件夹",
+      "en": "Directory",
+      "cat": "at_files",
+      "detail": "适用场景：指定单个文件夹作为任务作用域或输出目标位置。适合用于限定搜索范围、新建模块落盘路径或审查特定子目录的整体实现。"
+    },
+    "Folders": {
+      "zh": "文件夹",
+      "en": "Folders",
+      "cat": "at_files",
+      "detail": "适用场景：快速浏览或引用当前工作区中的常见文件夹节点。选定目录后可减少无关文件干扰，让模型聚焦于对应业务域的代码与配置。"
+    },
+    "Search workspace folders": {
+      "zh": "搜索工作区文件夹",
+      "en": "Search workspace folders",
+      "cat": "at_files",
+      "detail": "适用场景：大型仓库目录较深时按名称快速定位目标文件夹。支持实时关键字匹配工作区目录树，选中后即可把文件夹上下文带入对话。"
+    },
+    "Browse": {
+      "zh": "浏览分类",
+      "en": "Browse",
+      "cat": "at_files",
+      "detail": "适用场景：不确定具体路径或文件名，想按类型逐步浏览可用上下文资源时。可展开文件、目录、历史对话、规则或工具等分类逐级挑选。"
+    },
+    "Recently opened": {
+      "zh": "最近打开",
+      "en": "Recently opened",
+      "cat": "at_files",
+      "detail": "适用场景：刚查看或编辑过某个文件，想立刻在对话中引用它继续处理。直接列出近期访问记录，省去反复输入长路径或重新搜索的时间。"
+    },
+    "Open tabs": {
+      "zh": "已打开标签页",
+      "en": "Open tabs",
+      "cat": "at_files",
+      "detail": "适用场景：正在对照多个已打开的编辑器标签页排查问题或梳理需求。可快速选取当前窗口激活或打开的文件，将其直接带入本轮问答上下文。"
+    },
+    "Images": {
+      "zh": "图片",
+      "en": "Images",
+      "cat": "at_files",
+      "detail": "适用场景：需要把界面截图、报错画面、设计稿或流程图发给模型识图分析。支持附加工作区图片或本地图像，用于 UI 还原或问题诊断。"
+    },
+    "Workspace": {
+      "zh": "工作区",
+      "en": "Workspace",
+      "cat": "at_files",
+      "detail": "适用场景：需要把整个当前工作区根目录或全局项目上下文纳入视野时。适合跨模块全局检索、项目结构盘点或全局规范核查类任务。"
+    },
+    "Conversation": {
+      "zh": "对话",
+      "en": "Conversation",
+      "cat": "at_conv",
+      "detail": "适用场景：在新会话中想继续沿用以往某次讨论的结论、方案或踩坑记录。可检索并引用单条历史对话，让当前智能体继承既有上下文脉络。"
+    },
+    "Conversations": {
+      "zh": "历史对话",
+      "en": "Conversations",
+      "cat": "at_conv",
+      "detail": "适用场景：跨会话接续工作或回顾此前类似任务的处理方式时。支持浏览历史对话列表并关联引用，避免重复解释项目背景与历史决策。"
+    },
+    "Past Conversations": {
+      "zh": "过往对话",
+      "en": "Past Conversations",
+      "cat": "at_conv",
+      "detail": "适用场景：查找更早之前已归档或跨天进行的协作会话记录。选中后可将过往对话的关键摘要或上下文片段注入当前新线程继续推进。"
+    },
+    "Search conversations": {
+      "zh": "搜索历史对话",
+      "en": "Search conversations",
+      "cat": "at_conv",
+      "detail": "适用场景：历史会话较多，想按标题或关键词快速找回某次讨论时。支持模糊检索过往对话记录，方便迅速复用历史分析结果与修改方案。"
+    },
+    "from CLI": {
+      "zh": "来自 CLI",
+      "en": "from CLI",
+      "cat": "at_conv",
+      "detail": "适用场景：查找并引用曾在命令行终端 CLI 会话中产生的对话记录或任务上下文。方便将终端侧调试结论无缝衔接到桌面端界面继续处理。"
+    },
+    "from IDE": {
+      "zh": "来自 IDE",
+      "en": "from IDE",
+      "cat": "at_conv",
+      "detail": "适用场景：查找并引用在编辑器 IDE 环境中发起过的历史对话线程。适合把代码编辑阶段的上下文带回当前工作区做进一步联调或总结。"
+    },
+    "from Cider": {
+      "zh": "来自 Cider",
+      "en": "from Cider",
+      "cat": "at_conv",
+      "detail": "适用场景：引用来自 Cider 环境同步过来的历史会话上下文。便于跨环境接续处理同一代码仓或项目任务，保持前后方案口径一致。"
+    },
+    "Artifact": {
+      "zh": "产物",
+      "en": "Artifact",
+      "cat": "at_conv",
+      "detail": "适用场景：需要引用之前生成并保存的方案文档、报告或设计产物时。附加对应产物后，可要求模型基于现有版本继续修订或对照落地代码。"
+    },
+    "Artifacts": {
+      "zh": "产物列表",
+      "en": "Artifacts",
+      "cat": "at_conv",
+      "detail": "适用场景：集中浏览当前会话或历史中产出的各类结构化 Markdown 文档与报告。方便快速挑选特定产物作为本轮修改、评审或交付的依据。"
+    },
+    "Rules": {
+      "zh": "规则",
+      "en": "Rules",
+      "cat": "at_rules",
+      "detail": "适用场景：开工前显式注入团队规范、项目红线或特定技术栈约定。可从已配置的规则文件中挑选加载，显著减少模型生成时的风格偏差与返工。"
+    },
+    "Rule": {
+      "zh": "规则",
+      "en": "Rule",
+      "cat": "at_rules",
+      "detail": "适用场景：针对当前任务精准挂载某一条项目或全局规则约束。适合在执行敏感修改或代码审查前，强化模型对特定规范与红线的遵守。"
+    },
+    "Browse rules": {
+      "zh": "浏览可用规则",
+      "en": "Browse rules",
+      "cat": "at_rules",
+      "detail": "适用场景：查看当前工作区与全局目录中已加载的全部规则文件清单。支持预览规则来源并按需点选附加，确保不同任务套用正确的约束条件。"
+    },
+    "Skills": {
+      "zh": "技能",
+      "en": "Skills",
+      "cat": "at_rules",
+      "detail": "适用场景：浏览或显式引用已安装的专项技能说明与工作流模板。挂载对应技能后，智能体会严格遵循其内置步骤、校验口径与避坑要求执行。"
+    },
+    "Workflows": {
+      "zh": "工作流",
+      "en": "Workflows",
+      "cat": "at_rules",
+      "detail": "适用场景：调用或引用已定义的标准自动化工作流步骤模板。适合周期性例行操作、多步骤发布检查或需要固定产出格式的协作流程。"
+    },
+    "Plugins": {
+      "zh": "插件",
+      "en": "Plugins",
+      "cat": "at_rules",
+      "detail": "适用场景：查看并引用已安装插件提供的扩展工具集、MCP 能力或领域技能。通过指定插件上下文，可引导智能体优先使用对应官方集成接口。"
+    },
+    "Plugin": {
+      "zh": "插件",
+      "en": "Plugin",
+      "cat": "at_rules",
+      "detail": "适用场景：在任务中点名使用某款已启用的外部平台插件（如 Figma、Vercel 等）。选中后将激活该插件附带的专属工具、文档与调用约定。"
+    },
+    "Customizations": {
+      "zh": "自定义配置",
+      "en": "Customizations",
+      "cat": "at_rules",
+      "detail": "适用场景：需要查看或引用个人自定义配置（含规则、技能、插件与钩子）时。便于集中管理个性化工作环境或排查自定义扩展的生效状态。"
+    },
+    "Terminal": {
+      "zh": "终端",
+      "en": "Terminal",
+      "cat": "at_tools",
+      "detail": "适用场景：命令行构建、测试或脚本执行报错，想让助手直接结合报错日志排查时。可把终端上下文附带给模型，省去手动复制大段堆栈输出。"
+    },
+    "Attach terminal output": {
+      "zh": "附加终端输出内容",
+      "en": "Attach terminal output",
+      "cat": "at_tools",
+      "detail": "适用场景：终端刚刚打印出编译错误、单测失败信息或命令行运行结果时。一键捕获最新输出片段并附入输入框，让助手基于真实日志定位根因。"
+    },
+    "MCP Servers": {
+      "zh": "MCP 服务器",
+      "en": "MCP Servers",
+      "cat": "at_tools",
+      "detail": "适用场景：需要调用外部服务或本地桥接工具（如浏览器、数据库、设计平台）时。可列出已连接的 MCP 服务状态并选取对应能力接入当前对话。"
+    },
+    "MCP server": {
+      "zh": "MCP 服务器",
+      "en": "MCP server",
+      "cat": "at_tools",
+      "detail": "适用场景：指定某个已配置的 MCP 服务实例来执行外部读写或查询动作。选定后模型会优先围绕该服务暴露的工具集规划调用步骤。"
+    },
+    "Browse MCP resources": {
+      "zh": "浏览 MCP 资源与工具",
+      "en": "Browse MCP resources",
+      "cat": "at_tools",
+      "detail": "适用场景：查看各个 MCP 服务当前暴露出来的资源列表、数据表或可执行工具。方便在复杂集成任务中确认接口名称与可用参数结构。"
+    },
+    "MCP Tools": {
+      "zh": "MCP 工具",
+      "en": "MCP Tools",
+      "cat": "at_tools",
+      "detail": "适用场景：精确指定需要智能体调用的某个 MCP 工具函数。适合在多工具共存时缩小选择范围，确保助手直接命中目标外部能力。"
+    },
+    "Search Google Drive": {
+      "zh": "搜索 Google 云端硬盘",
+      "en": "Search Google Drive",
+      "cat": "at_tools",
+      "detail": "适用场景：需要把 Google Drive 中的在线文档、表格或幻灯片作为背景资料引用时。输入关键词即可直接检索云端文件，无需手工下载导入。"
+    },
+    "Google Drive": {
+      "zh": "Google 云端硬盘",
+      "en": "Google Drive",
+      "cat": "at_tools",
+      "detail": "适用场景：在对话中关联 Google Drive 云端文件或共享目录资源。支持通过 @drive 检索或直接粘贴分享链接，快速将云端文档内容引入协作。"
+    },
+    "Docs, Sheets, Slides, and folders": {
+      "zh": "搜索文档、表格、幻灯片与文件夹",
+      "en": "Docs, Sheets, Slides, and folders",
+      "cat": "at_tools",
+      "detail": "适用场景：按名称或类型筛选 Google 云端硬盘中的文档、电子表格、演示文稿及目录。需先启用对应集成授权后方可直接拉取在线内容。"
+    },
+    "Install or enable the Google Drive plugin in Customizations to search files with @drive: or paste Drive links": {
+      "zh": "请在「自定义配置」中安装并启用 Google Drive 插件以支持云盘检索",
+      "en": "Install or enable the Google Drive plugin in Customizations to search files with @drive: or paste Drive links",
+      "cat": "at_tools",
+      "detail": "适用场景：当前尚未开启 Google Drive 扩展但需要使用 @drive 搜索或解析云盘链接时。前往自定义配置页安装启用并完成账号授权即可使用。"
+    },
+    "Code": {
+      "zh": "代码",
+      "en": "Code",
+      "cat": "at_code",
+      "detail": "适用场景：需要快速定位并引用工作区内的函数、类或特定代码片段。通过代码上下文索引可精确聚焦相关实现，减少不必要的文件全文读取。"
+    },
+    "Code Search": {
+      "zh": "代码搜索",
+      "en": "Code Search",
+      "cat": "at_code",
+      "detail": "适用场景：只知道关键字、报错文案或业务术语，想在全仓代码里搜出相关片段时。支持跨文件检索匹配结果并将命中的上下文引入当前对话。"
+    },
+    "Symbols": {
+      "zh": "代码符号",
+      "en": "Symbols",
+      "cat": "at_code",
+      "detail": "适用场景：希望按函数名、类名、接口或类型定义批量引用代码结构时。直接检索语法树符号节点，适合梳理调用链路与重构类型契约。"
+    },
+    "Symbol": {
+      "zh": "代码符号",
+      "en": "Symbol",
+      "cat": "at_code",
+      "detail": "适用场景：精确指向某一个具体函数、组件或变量定义位置。附加单个符号后，模型会重点读取其定义签名与周边实现细节。"
+    },
+    "Diff": {
+      "zh": "代码差异",
+      "en": "Diff",
+      "cat": "at_code",
+      "detail": "适用场景：准备做代码审查、写提交说明或排查刚改坏的逻辑时。可直接把当前未提交的 Git 变更差异作为上下文喂给助手分析。"
+    },
+    "Changes": {
+      "zh": "当前更改",
+      "en": "Changes",
+      "cat": "at_code",
+      "detail": "适用场景：聚焦查看本地工作区中尚未暂存或刚修改的文件变更集。引用后可快速让助手核对改动遗漏、补充单测或检查是否违背规范。"
+    },
+    "Git": {
+      "zh": "Git 上下文",
+      "en": "Git",
+      "cat": "at_code",
+      "detail": "适用场景：需要结合分支状态、提交历史或冲突文件来排查版本问题时。可将 Git 仓库元数据与变更记录注入对话，辅助解决合并或回滚问题。"
+    },
+    "Web": {
+      "zh": "网页",
+      "en": "Web",
+      "cat": "at_web",
+      "detail": "适用场景：本地代码库之外需要联网检索最新技术文档、开源动态或外部网页信息时。引用网页上下文可触发在线查询并基于实时内容作答。"
+    },
+    "URL": {
+      "zh": "网页链接",
+      "en": "URL",
+      "cat": "at_web",
+      "detail": "适用场景：手头已有具体的接口文档、文章或报错页面网址，希望助手直接读取分析时。粘贴或引用对应链接即可提取页面核心正文供参考。"
+    },
+    "URLs": {
+      "zh": "网页链接",
+      "en": "URLs",
+      "cat": "at_web",
+      "detail": "适用场景：需要同时对照多篇在线资料或参考页面来进行综合分析时。支持批量关联多个网页地址作为本轮调研或开发的参考依据。"
+    },
+    "Browser": {
+      "zh": "内置浏览器",
+      "en": "Browser",
+      "cat": "at_web",
+      "detail": "适用场景：需要结合桌面端内置浏览器当前打开的页面内容、DOM 或控制台状态排查问题时。注意涉及个人登录态的电商/社媒后台应改用自研 Bridge。"
+    },
+    "Docs": {
+      "zh": "文档资料",
+      "en": "Docs",
+      "cat": "at_web",
+      "detail": "适用场景：开发过程中需要查阅官方框架手册、SDK 用法或项目配套文档时。可快速引用已索引的技术文档库，避免因记忆过时写出错误接口调用。"
+    },
+    "Documents": {
+      "zh": "文档资料",
+      "en": "Documents",
+      "cat": "at_web",
+      "detail": "适用场景：需要关联项目需求文档、设计说明或各类参考资料文件进行核对时。支持选取已有文档内容作为需求验收或代码实现的对照标准。"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+# Changelog
+
+All notable enhancements added in this maintained fork of [`nkjDSLcvanv/antigravity-codex-theme`](https://github.com/nkjDSLcvanv/antigravity-codex-theme) are documented here. Upstream `core/` remains unmodified (`v1.5.9`).
+
+## [1.5.9-enh.1] - 2026-12-09
+
+### Added
+- **In-Place Native Sidebar Project Drag-and-Drop (`enhancements/ui/sidebar-project-view.js`)**:
+  - Added geometric `getBoundingClientRect()` hit-testing across `[data-sidebar-section-drop-id]` headers and `[data-sidebar-row-id][data-sidebar-section-id]` rows so cross-project dragging works seamlessly even while React activates `[data-testid="pointer-drag-shield"]` and `pointer-events: none`.
+  - Dispatches optimistic Redux updates (`trajectorySummaries/applyOptimisticAnnotation`) on `pointerup` without blocking event propagation, auto-expands collapsed destination folders, shows a 3.6s Undo toast, preserves true native origins across chained moves, and persists state in `localStorage` with stream re-sync.
+  - Synchronizes bidirectionally with Codex **Activity View** (`#ag-activity-view`) card drag and project badges.
+- **Slash (`/`) & Mention (`@`) Workbench Enhancer (`enhancements/ui/mention-menu-enhancer.js`)**:
+  - Added a 19-category filter bar, single-line scannable menu layout, dark/light adaptive CSS, and hover detail popover.
+- **Slim Monochrome Local File-Link Context Menu (`enhancements/ui/file-link-context-menu.js`)**:
+  - Added right-click menu on local file links, code spans, and `[data-path]` elements supporting OS explorer reveal (`window.electronNative.revealInFilePicker`) and path/parent-folder copying while guarding `contentEditable`, `TEXTAREA`, and `.monaco-editor`.
+- **Extended Localization & Idempotent Compiler (`enhancements/sync-user-layer.js`, `enhancements/data/`)**:
+  - Added 735+ curated dictionary entries covering Customize Sidebar options, Marketplace categories/plugins, and Slash/Mention commands.
+- **Automated Test Suites & GitHub Actions CI**:
+  - Added `tests/enhancements-sidebar-project-view.test.mjs`, `tests/enhancements-file-link-menu.test.mjs`, and `tests/enhancements-mention-menu.test.mjs`, plus `check:enhancements` and `sync:enhancements` scripts.
+
+### Fixed
+- **Radix Menu & Customize Sidebar Localization Exclusion Bug**:
+  - Isolated Radix `[role="menu"]`, `[role="menubar"]`, `[role="menuitem*"]`, and `[role="dialog"]` popovers from `translateNativePopover()`, and only tagged `data-agy-native-tip-zh="1"` when native popover lookups actually matched—preventing `selectors.excludeI18n` from suppressing general i18n on newly expanded dropdown menus.
+- **UI Ergonomics**:
+  - Removed intermediate hidden toggle buttons and distracting bottom native-sidebar drop docks in favor of direct drag-onto-folder-header behavior.

@@ -57,8 +57,8 @@
       "bytes": 45676
     },
     "i18n.json": {
-      "sha256": "9d93d45f997fda2ea45791b3fda371f0eb6008c62d5a2063208c5e9db8aa7d02",
-      "bytes": 156599
+      "sha256": "6a5934d56a12da49c63f1d22c87a330dc4a869796b503b16657aa280a3b88d80",
+      "bytes": 156852
     },
     "installer/cdp-launch.mjs": {
       "sha256": "d144e112da48cfea083c710b1cbe73546c9cf109d83fcb7b5488f5755df01cb6",

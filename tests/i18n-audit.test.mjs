@@ -1045,7 +1045,12 @@ test('Antigravity 2.39.0: localizes Agent Access, guided model selection, MCP fo
     ['Changes take effect after restarting Antigravity.', '重启 Antigravity 后生效。'],
     ['Until Tomorrow, 9:00 AM.', '推迟至明天 9:00 AM。'],
     [' · Offline', ' · 离线'],
-    ['copy link', '复制链接']
+    ['copy link', '复制链接'],
+    ['Projects (Archived)', '项目管理（已归档）'],
+    ['Workspaces (Archived)', '工作区（已归档）'],
+    ['Conversations (Archived)', '对话管理（已归档）'],
+    ['Restore Conversation', '恢复会话'],
+    ['Move Conversation', '移动会话']
   ];
 
   const nodes = staticAndDynamicCases.map(([input]) => ({ nodeType: 3, nodeValue: input, parentElement: mkEl() }));

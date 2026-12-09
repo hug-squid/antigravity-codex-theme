@@ -180,7 +180,9 @@
     const RE_BANKED_RESET_EXPIRES = /^·\s*Expires\s+(.+?)\s*\((\d+)d left\)$/i;
     const RE_BANKED_N_AVAILABLE = /^(\d+)\s+(?:banked\s+resets?\s+)?available$/i;
     const RE_BANKED_N_LEFT = /^(\d+)\s+left$/i;
-    const RE_RESTART_TO_APPLY = /^Changes take effect after restarting\s+(.+?)\.?$/i;
+    const RE_RESTART_TO_APPLY = /^Changes take effect after (?:restarting|relaunching)\s+(.+?)\.?$/i;
+    const RE_UNTIL_TOMORROW = /^Until Tomorrow,\s*(.+?)\.?$/i;
+    const RE_WINDOW_MINIMIZED = /^(.+?)\s+is minimized$/;
     const RE_SAVED_API_KEY_ENDING = /^Saved Gemini API key ending in\s+(.+)$/i;
     const RE_COULD_NOT_IMPORT_COOKIES = /^Could not import cookies for\s+(.+?)\.?$/i;
     const RE_OAUTH_ENTER_FIELD = /^Enter your\s+(.+?)\s+to continue to OAuth sign-in\.?$/i;
@@ -694,6 +696,21 @@
       ) {
         return '仓库';
       }
+      if (baseVal === undefined && contextEl.closest('[data-testid="add-user-mcp-server-form"]')) {
+        if (trimmed === 'Name') return '名称';
+        if (trimmed === 'Add') return '添加';
+      }
+      if (
+        baseVal === undefined &&
+        trimmed === 'Tomorrow' &&
+        contextEl.closest('[data-testid="conversation-snooze-preset-tomorrow"], [data-testid="conversation-snooze-menu-tomorrow"]')
+      ) {
+        return '明天';
+      }
+      if (baseVal === undefined && contextEl.closest('[data-testid="computer-live-state-minimized"]')) {
+        const mMin = trimmed.match(RE_WINDOW_MINIMIZED);
+        if (mMin) return mMin[1].trim() + ' 已最小化';
+      }
       return baseVal;
     }
 
@@ -1053,6 +1070,10 @@
           return replaceTrimmed(raw, trimmed, '已由 ' + mVerBy[1].trim() + ' 核验');
         }
       } else if (firstUpper === 'U') {
+        const mUntilTomorrow = trimmed.match(RE_UNTIL_TOMORROW);
+        if (mUntilTomorrow) {
+          return replaceTrimmed(raw, trimmed, '推迟至明天 ' + mUntilTomorrow[1].trim() + '。');
+        }
         const mUpNext = trimmed.match(RE_SWARM_UP_NEXT);
         if (mUpNext) {
           return replaceTrimmed(raw, trimmed, '接下来 · ' + mUpNext[1].trim());

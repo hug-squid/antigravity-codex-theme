@@ -1217,3 +1217,166 @@ test('60-i18n-engine excludes code/diff containers (.code-line, .code-block, .cm
     h.cleanup();
   }
 });
+
+test('Antigravity 2.39.0: localizes Agent Access, guided model selection, MCP form, snooze, message actions, computer live states & relaunch copy while scoping short words safely', () => {
+  const staticAndDynamicCases = [
+    ['Agent Access', '智能体访问'],
+    ['Model Selection', '模型选择'],
+    ['Guided model selection', '引导式模型选择'],
+    [
+      'Allow or block sites from saving files to your computer through the built-in browser.',
+      '允许或阻止网站通过内置浏览器向您的电脑保存文件。'
+    ],
+    ['Add site', '添加站点'],
+    ['Computer Use', '桌面操控'],
+    [
+      'Control which apps the agent can use without asking. Terminals, code editors, password managers, and System Settings are always blocked.',
+      '控制智能体无需询问即可使用的应用。终端、代码编辑器、密码管理器与系统设置始终处于阻止状态。'
+    ],
+    ['Agent emotes', '智能体表情动画'],
+    ['Play hover and status emotes on agent avatars', '在智能体头像上播放悬停与状态表情动画'],
+    ['Add MCP server', '添加 MCP 服务器'],
+    ['Server URL', '服务器 URL'],
+    ['Authentication', '身份验证'],
+    ['Sign in with OAuth', '使用 OAuth 登录'],
+    ['Adding...', '正在添加...'],
+    ['Relaunch', '重新启动'],
+    ['Relaunching...', '正在重启...'],
+    ['Changes take effect after relaunching Antigravity.', '重启 Antigravity 后生效。'],
+    ['Changes take effect after restarting Antigravity.', '重启 Antigravity 后生效。'],
+    [
+      'Add your Google AI Studio key to use Gemini models at API pricing for chats on this computer.',
+      '添加您的 Google AI Studio 密钥，即可在本机对话中按 API 定价使用 Gemini 模型。'
+    ],
+    ['Snooze', '稍后提醒'],
+    ['Snoozed', '已推迟'],
+    ['In 1 hour', '1 小时后'],
+    ['In 3 hours', '3 小时后'],
+    ['Next week', '下周'],
+    ['Wake now', '立即唤醒'],
+    ['Waking in 1 hour.', '将在 1 小时后唤醒。'],
+    ['Waking in 3 hours.', '将在 3 小时后唤醒。'],
+    ['Until Tomorrow, 9:00 AM.', '推迟至明天 9:00 AM。'],
+    ['Forked conversation', '分叉对话'],
+    [' · Offline', ' · 离线'],
+    ['Deleted conversation', '已删除的对话'],
+    ['Original conversation', '原始对话'],
+    ['Copy message link', '复制消息链接'],
+    ['Message link copied', '消息链接已复制'],
+    ['Copy text', '复制文本'],
+    ['Quote in reply', '引用回复'],
+    ['No active computer session', '当前无活跃的桌面操控会话'],
+    ['Starting computer view…', '正在启动桌面视图…'],
+    ['Screen is locked', '屏幕已锁定'],
+    ['Computer is working', '桌面操控运行中'],
+    ['Live preview unavailable', '实时预览不可用'],
+    ['Window hidden for privacy', '窗口已因隐私保护隐藏'],
+    ['Remote Control link', '远程控制链接'],
+    ['Remote Control Instances', '远程控制实例'],
+    ['Remote Control channel closed', '远程控制通道已关闭'],
+    ["Remote Control isn't active on this instance. Enable it in", '当前实例未启用远程控制。请在'],
+    [', then reopen this dialog.', '中启用，然后重新打开此对话框。'],
+    ['Scan the code to open this device in Remote Control, or', '扫码在远程控制中打开此设备，或'],
+    ['copy link', '复制链接'],
+    ['Loading Remote Control QR code…', '正在加载远程控制二维码…'],
+    ['Resolving link…', '正在解析链接…'],
+    ['Remote instance is unreachable', '远程实例无法访问'],
+    ['Remote browser control grant required', '需要授予远程浏览器控制权限'],
+    ['Remote skill deletion is not available.', '暂不支持删除远程技能。'],
+    ['Remote only', '仅远程'],
+    ['Cloud Conversation', '云端对话'],
+    ['Cloud automation', '云端自动化'],
+    ['Cloud trigger', '云端触发器'],
+    ['Use enterprise SSO', '使用企业 SSO'],
+    ['Workforce Identity Federation URL', 'Workforce Identity Federation 网址'],
+    ['Other plan options', '其他方案选项'],
+    [
+      'Pay only for the tokens you use, billed through Gemini platform API.',
+      '仅按实际使用的 Token 付费，通过 Gemini platform API 计费。'
+    ],
+    ['Signing Out...', '正在退出登录...'],
+    ['Creating projects for your conversations', '正在为您的对话创建项目'],
+    ['This may take a few minutes', '这可能需要几分钟'],
+    ['Send to:', '发送至：'],
+    ['Untitled thread', '未命名话题'],
+    ['Create new now', '立即新建'],
+    ['Cancel routing check', '取消路由检查'],
+    ['Get more access', '获取更多权限']
+  ];
+
+  const nodes = staticAndDynamicCases.map(([input]) => ({ nodeType: 3, nodeValue: input, parentElement: mkEl() }));
+
+  const searchInputDots = mkEl({
+    tagName: 'INPUT',
+    attrs: { placeholder: 'Search settings...' }
+  });
+
+  const mcpForm = mkEl({
+    tagName: 'FORM',
+    attrs: { 'data-testid': 'add-user-mcp-server-form' },
+    closestMatchers: ['[data-testid="add-user-mcp-server-form"]']
+  });
+  const mcpName = { nodeType: 3, nodeValue: 'Name', parentElement: mcpForm };
+  const mcpAdd = { nodeType: 3, nodeValue: 'Add', parentElement: mcpForm };
+
+  const snoozeTomorrowEl = mkEl({
+    tagName: 'DIV',
+    attrs: { 'data-testid': 'conversation-snooze-preset-tomorrow' },
+    closestMatchers: ['[data-testid="conversation-snooze-preset-tomorrow"]']
+  });
+  const snoozeTomorrow = { nodeType: 3, nodeValue: 'Tomorrow', parentElement: snoozeTomorrowEl };
+
+  const minimizedEl = mkEl({
+    tagName: 'DIV',
+    attrs: { 'data-testid': 'computer-live-state-minimized' },
+    closestMatchers: ['[data-testid="computer-live-state-minimized"]']
+  });
+  const minimizedNode = { nodeType: 3, nodeValue: 'Safari is minimized', parentElement: minimizedEl };
+
+  // Unscoped bare words, brand badges, and effort tiers must stay untranslated
+  const preservedInputs = [
+    'Name',
+    'Add',
+    'Tomorrow',
+    'Safari is minimized',
+    'New',
+    'Minimal',
+    'Low',
+    'Medium',
+    'High',
+    'Extra High',
+    'XHigh',
+    'Max',
+    'Neon Banana',
+    'Nano Banana'
+  ];
+  const preservedNodes = preservedInputs.map((w) => ({ nodeType: 3, nodeValue: w, parentElement: mkEl() }));
+
+  const h = runI18nHarness({
+    nodes: [...nodes, mcpName, mcpAdd, snoozeTomorrow, minimizedNode, ...preservedNodes],
+    attrEls: [searchInputDots]
+  });
+  try {
+    for (let i = 0; i < staticAndDynamicCases.length; i++) {
+      assert.equal(
+        nodes[i].nodeValue,
+        staticAndDynamicCases[i][1],
+        `2.39.0 translation mismatch for ${JSON.stringify(staticAndDynamicCases[i][0])}`
+      );
+    }
+    assert.equal(searchInputDots.getAttribute('placeholder'), '搜索设置...');
+    assert.equal(mcpName.nodeValue, '名称');
+    assert.equal(mcpAdd.nodeValue, '添加');
+    assert.equal(snoozeTomorrow.nodeValue, '明天');
+    assert.equal(minimizedNode.nodeValue, 'Safari 已最小化');
+    for (let i = 0; i < preservedInputs.length; i++) {
+      assert.equal(
+        preservedNodes[i].nodeValue,
+        preservedInputs[i],
+        `Preserved/unscoped string must stay untranslated: ${preservedInputs[i]}`
+      );
+    }
+  } finally {
+    h.cleanup();
+  }
+});

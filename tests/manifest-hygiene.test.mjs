@@ -23,8 +23,60 @@ test('core/i18n.json is valid JSON with substantial localization coverage', () =
   const dict = JSON.parse(raw);
   const keys = Object.keys(dict);
   assert.ok(keys.length >= 800, `Expected >= 800 i18n entries, found ${keys.length}`);
-  for (const keepEn of ['Minimal', 'Low', 'Medium', 'High', 'Extra', 'Extra High', 'XHigh', 'Max', 'Orchestrator', 'Orchestrator (Carbon)', 'Orchestrator (Argon)']) {
+  for (const keepEn of ['Minimal', 'Low', 'Medium', 'High', 'Extra', 'Extra High', 'XHigh', 'Max', 'Orchestrator', 'Orchestrator (Carbon)', 'Orchestrator (Argon)', 'Orchestrator (Neon)']) {
     assert.equal(Object.prototype.hasOwnProperty.call(dict, keepEn), false, `Model/effort label "${keepEn}" should stay untranslated`);
+  }
+});
+
+test('Plugin version stays synchronized across package.json, daemon, runtime, launcher, manifest, and README', () => {
+  const readUtf8 = (rel) => fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+  const pkgVersion = JSON.parse(readUtf8('package.json')).version;
+  assert.match(pkgVersion, /^\d+\.\d+\.\d+/);
+
+  const pathsSrc = readUtf8('core/daemon/paths.mjs');
+  const baseVersion = pathsSrc.match(/export\s+const\s+BASE_VERSION\s*=\s*['"]([^'"]+)['"]/)?.[1];
+  assert.equal(baseVersion, pkgVersion, 'core/daemon/paths.mjs BASE_VERSION must match package.json');
+
+  const headSrc = readUtf8('core/runtime/00-head.js');
+  const patchVersion = headSrc.match(/const\s+PATCH_VERSION\s*=\s*boot\.version\s*\|\|\s*['"]([^'"]+)['"]/)?.[1];
+  assert.equal(patchVersion, pkgVersion, 'core/runtime/00-head.js PATCH_VERSION fallback must match package.json');
+
+  const launchSrc = readUtf8('core/installer/cdp-launch.mjs');
+  const plistVersion = launchSrc.match(
+    /<key>CFBundleShortVersionString<\/key>[^]*?<string>(\d+\.\d+\.\d+[^<]*)<\/string>/
+  )?.[1];
+  assert.equal(plistVersion, pkgVersion, 'core/installer/cdp-launch.mjs CFBundleShortVersionString must match package.json');
+
+  const manifestVersion = JSON.parse(readUtf8('core/manifest.json')).version;
+  assert.equal(manifestVersion, pkgVersion, 'core/manifest.json version must match package.json');
+
+  const readme = readUtf8('README.md');
+  const versionBadge = readme.match(/label=version&message=v([0-9]+\.[0-9]+\.[0-9]+[^&\s"]*)/)?.[1];
+  const versionAlt = readme.match(/alt="version v([0-9]+\.[0-9]+\.[0-9]+[^"]*)"/)?.[1];
+  const cliInstallBadge = readme.match(/label=CLI%20INSTALL&message=v([0-9]+\.[0-9]+\.[0-9]+[^&\s"]*)/)?.[1];
+  assert.equal(versionBadge, pkgVersion, 'README.md version badge must match package.json');
+  assert.equal(versionAlt, pkgVersion, 'README.md version badge alt must match package.json');
+  assert.equal(cliInstallBadge, pkgVersion, 'README.md CLI INSTALL badge must match package.json');
+});
+
+test('README.md test counts stay synchronized across all 5 references', () => {
+  const readme = fs.readFileSync(path.join(ROOT_DIR, 'README.md'), 'utf8');
+  const countSpecs = [
+    ['hero summary', /覆盖\s+\d+\s+个独立模块与\s+(\d+)\s+项单元测试/],
+    ['ops command table', /运行\s+(\d+)\s+项\s+`node:test`\s+单元测试/],
+    ['module structure summary', /core\/\s+\d+\s+模块与\s+(\d+)\s+项单元测试/],
+    ['tests directory tree', /tests\/\s+#\s+(\d+)\s+项\s+node:test\s+单元测试/],
+    ['English Overview', /Built as\s+\d+\s+modules with\s+(\d+)\s+`node:test`\s+unit tests/]
+  ];
+  const counts = countSpecs.map(([label, re]) => {
+    const m = readme.match(re);
+    assert.ok(m, `README.md must include ${label} test count`);
+    const value = Number(m[1]);
+    assert.ok(Number.isInteger(value) && value >= 200, `README.md ${label} test count (${m[1]}) must be >= 200`);
+    return { label, value };
+  });
+  for (const { label, value } of counts) {
+    assert.equal(value, counts[0].value, `README.md ${label} (${value}) must match ${counts[0].label} (${counts[0].value})`);
   }
 });
 

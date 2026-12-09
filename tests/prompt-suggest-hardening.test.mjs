@@ -4,10 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { EventEmitter } from 'node:events';
 import {
   PROMPT_SUGGEST_AGY_SETTINGS,
   cleanAgyConversation,
@@ -16,75 +14,17 @@ import {
   isTransientStartupNetworkError
 } from '../core/daemon/prompt-suggest.mjs';
 import { createCdpManager } from '../core/daemon/cdp-bridge.mjs';
-
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+import {
+  createMockChild,
+  createSingleTargetCdpHarness,
+  wait,
+  waitFor,
+  warmWorker
+} from './helpers/prompt-suggest-harness.mjs';
 
 const UUID_A = '12d18da9-1e97-4b6a-b2d0-ee99996f225d';
 const UUID_B = '7b026256-a585-4f15-96f9-ef0550431ed4';
 const UUID_C = 'b5771a1b-4c2e-4f88-9a01-112233445566';
-
-function createMockChild(bin, args, opts = {}, { pid } = {}) {
-  const child = new EventEmitter();
-  child.bin = bin;
-  child.args = args;
-  child.spawnOpts = opts;
-  if (pid !== undefined) child.pid = pid;
-  child.exitCode = null;
-  child.signalCode = null;
-  child.killed = false;
-  child.unrefCalled = false;
-  child.signals = [];
-  child.written = [];
-  child.stdin = {
-    ended: false,
-    destroyed: false,
-    write(chunk) {
-      child.written.push(String(chunk));
-      return true;
-    },
-    end() {
-      this.ended = true;
-    },
-    destroy() {
-      this.destroyed = true;
-    }
-  };
-  child.stdout = new EventEmitter();
-  child.stdout.destroyed = false;
-  child.stdout.destroy = function () {
-    this.destroyed = true;
-  };
-  child.stderr = new EventEmitter();
-  child.stderr.destroyed = false;
-  child.stderr.resume = function () {};
-  child.stderr.destroy = function () {
-    this.destroyed = true;
-  };
-  child.unref = () => {
-    child.unrefCalled = true;
-  };
-  child.kill = (sig = 'SIGTERM') => {
-    child.killed = true;
-    child.signals.push(sig);
-    return true;
-  };
-  child.emitStdout = (obj) => {
-    const line = typeof obj === 'string' ? obj : JSON.stringify(obj) + '\n';
-    child.stdout.emit('data', Buffer.from(line, 'utf8'));
-  };
-  child.finishExit = (code = 0, signal = null) => {
-    child.exitCode = code;
-    child.signalCode = signal;
-    child.emit('exit', code, signal);
-    child.emit('close', code, signal);
-  };
-  return child;
-}
-
-function warmWorker(child, conversationId = UUID_A) {
-  child.emitStdout({ event: 'init', conversation_id: conversationId, init: { permission_mode: 'strict' } });
-  child.emitStdout({ event: 'result', conversation_id: conversationId, result: { status: 'OK', response: 'OK' } });
-}
 
 test('spawns agy with locked-down inline --settings JSON and classifies older CLI rejections without dropping policy', () => {
   let fakeNow = 10000;
@@ -161,7 +101,7 @@ test('runtime step_update with tool or non-empty subagent_info aborts turn uncac
       return c;
     },
     cleanConversationImpl: (cid, meta) => cleaned.push({ cid, meta }),
-    restartGraceMs: 10
+    restartGraceMs: 3
   });
 
   // 1) step_type === 'tool' with empty queue -> aborts uncached, retires worker to standby (no eager respawn), cleans .db on exit
@@ -191,7 +131,7 @@ test('runtime step_update with tool or non-empty subagent_info aborts turn uncac
   w1.finishExit(0, 'SIGTERM');
   assert.equal(cleaned.length, 1);
   assert.equal(cleaned[0].cid, UUID_A);
-  await wait(25);
+  await wait(7);
   assert.equal(spawned.length, 1, 'empty queue tool abort retires to standby without eager respawn');
   assert.equal(engine.getStatus().standby, true);
 
@@ -251,8 +191,7 @@ test('runtime step_update with tool or non-empty subagent_info aborts turn uncac
     [UUID_A, UUID_B]
   );
 
-  await wait(30);
-  assert.equal(spawned.length, 3, 'replacement worker must spawn when another pane is queued');
+  assert.equal(await waitFor(() => spawned.length === 3), true, 'replacement worker must spawn when another pane is queued');
   const w3 = spawned[2];
   warmWorker(w3, UUID_C);
   w3.emitStdout({ event: 'result', conversation_id: UUID_C, result: { status: 'OK', response: 'Check pane 2 logs' } });
@@ -289,39 +228,39 @@ test('tool event during warmup stops with worker_error and halts retry loop', ()
 });
 
 test('POSIX spawns detached and signals process group (-pid) for SIGTERM & SIGKILL, falling back to child.kill on ESRCH/EPERM/missing pid, while Windows closes stdin gracefully before taskkill /T /F escalation', async () => {
-  // 1) POSIX happy path: detached: true, group kill -pid on SIGTERM and SIGKILL
-  const posixKills = [];
-  const posixSpawned = [];
-  const posixEngine = createPromptSuggestionEngine({
-    platform: 'darwin',
-    getConfig: () => ({ enabled: true, modules: { promptSuggestions: true } }),
-    resolveBin: () => '/opt/homebrew/bin/agy',
-    spawnImpl: (bin, args, opts) => {
-      const c = createMockChild(bin, args, opts, { pid: 4242 });
-      posixSpawned.push(c);
-      return c;
-    },
-    processKillImpl: (pid, sig) => posixKills.push({ pid, sig }),
-    stopKillTimeoutMs: 25
-  });
+  const runPosixHappy = async () => {
+    const posixKills = [];
+    const posixSpawned = [];
+    const posixEngine = createPromptSuggestionEngine({
+      platform: 'darwin',
+      getConfig: () => ({ enabled: true, modules: { promptSuggestions: true } }),
+      resolveBin: () => '/opt/homebrew/bin/agy',
+      spawnImpl: (bin, args, opts) => {
+        const c = createMockChild(bin, args, opts, { pid: 4242 });
+        posixSpawned.push(c);
+        return c;
+      },
+      processKillImpl: (pid, sig) => posixKills.push({ pid, sig }),
+      stopKillTimeoutMs: 12
+    });
 
-  posixEngine.syncState({ eagerStart: true });
-  assert.equal(posixSpawned[0].spawnOpts.detached, true);
-  assert.equal(posixSpawned[0].spawnOpts.windowsHide, true);
+    posixEngine.syncState({ eagerStart: true });
+    assert.equal(posixSpawned[0].spawnOpts.detached, true);
+    assert.equal(posixSpawned[0].spawnOpts.windowsHide, true);
 
-  posixEngine.stop();
-  assert.deepEqual(posixKills, [{ pid: -4242, sig: 'SIGTERM' }]);
-  assert.deepEqual(posixSpawned[0].signals, [], 'should not double-signal child.kill when group kill succeeds');
+    posixEngine.stop();
+    assert.deepEqual(posixKills, [{ pid: -4242, sig: 'SIGTERM' }]);
+    assert.deepEqual(posixSpawned[0].signals, [], 'should not double-signal child.kill when group kill succeeds');
 
-  await wait(45);
-  assert.deepEqual(posixKills, [
-    { pid: -4242, sig: 'SIGTERM' },
-    { pid: -4242, sig: 'SIGKILL' }
-  ]);
-  posixSpawned[0].finishExit(null, 'SIGKILL');
+    assert.equal(await waitFor(() => posixKills.length === 2), true);
+    assert.deepEqual(posixKills, [
+      { pid: -4242, sig: 'SIGTERM' },
+      { pid: -4242, sig: 'SIGKILL' }
+    ]);
+    posixSpawned[0].finishExit(null, 'SIGKILL');
+  };
 
-  // 2) POSIX fallback on ESRCH and EPERM
-  for (const errCode of ['ESRCH', 'EPERM']) {
+  const runPosixFallback = async (errCode) => {
     const fallbackSpawned = [];
     const fallbackEngine = createPromptSuggestionEngine({
       platform: 'linux',
@@ -335,49 +274,57 @@ test('POSIX spawns detached and signals process group (-pid) for SIGTERM & SIGKI
       processKillImpl: () => {
         throw Object.assign(new Error(errCode), { code: errCode });
       },
-      stopKillTimeoutMs: 20
+      stopKillTimeoutMs: 10
     });
     fallbackEngine.syncState({ eagerStart: true });
     fallbackEngine.stop();
     assert.deepEqual(fallbackSpawned[0].signals, ['SIGTERM'], `falls back to child.kill on ${errCode}`);
-    await wait(35);
+    assert.equal(await waitFor(() => fallbackSpawned[0].signals.length === 2), true);
     assert.deepEqual(fallbackSpawned[0].signals, ['SIGTERM', 'SIGKILL'], `SIGKILL falls back on ${errCode}`);
     fallbackSpawned[0].finishExit(null, 'SIGKILL');
-  }
+  };
 
-  // 3) Windows: omits detached, preserves windowsHide + shell for .cmd, ends stdin gracefully without immediate TerminateProcess, and escalates to tree kill on timeout
-  const winKills = [];
-  const winTreeKills = [];
-  const winSpawned = [];
-  const winEngine = createPromptSuggestionEngine({
-    platform: 'win32',
-    getConfig: () => ({ enabled: true, modules: { promptSuggestions: true } }),
-    resolveBin: () => 'C:\\Users\\demo\\AppData\\Local\\agy\\bin\\agy.cmd',
-    spawnImpl: (bin, args, opts) => {
-      const c = createMockChild(bin, args, opts, { pid: 6161 });
-      winSpawned.push(c);
-      return c;
-    },
-    processKillImpl: (pid, sig) => winKills.push({ pid, sig }),
-    winTreeKillImpl: (pid, opts) => {
-      winTreeKills.push({ pid, sync: Boolean(opts && opts.sync) });
-      return true;
-    },
-    stopKillTimeoutMs: 25
-  });
-  winEngine.syncState({ eagerStart: true });
-  assert.equal(winSpawned[0].spawnOpts.detached, undefined);
-  assert.equal(winSpawned[0].spawnOpts.shell, true);
-  assert.equal(winSpawned[0].spawnOpts.windowsHide, true);
-  winEngine.stop();
-  assert.deepEqual(winKills, [], 'Windows must never call POSIX negative-pid group kill');
-  assert.equal(winSpawned[0].stdin.ended, true, 'Windows graceful stop must end stdin so agy tears down MCP servers');
-  assert.deepEqual(winSpawned[0].signals, [], 'Windows must not call child.kill(SIGTERM) immediately (TerminateProcess orphans MCP children)');
-  assert.deepEqual(winTreeKills, [], 'Windows must wait for graceful exit before escalating to taskkill /T /F');
-  await wait(45);
-  assert.deepEqual(winTreeKills, [{ pid: 6161, sync: false }], 'Windows watchdog must escalate hung worker to tree kill');
-  assert.deepEqual(winSpawned[0].signals, [], 'should not double-signal child.kill when Windows tree kill succeeds');
-  winSpawned[0].finishExit(1, null);
+  const runWindowsGraceful = async () => {
+    const winKills = [];
+    const winTreeKills = [];
+    const winSpawned = [];
+    const winEngine = createPromptSuggestionEngine({
+      platform: 'win32',
+      getConfig: () => ({ enabled: true, modules: { promptSuggestions: true } }),
+      resolveBin: () => 'C:\\Users\\demo\\AppData\\Local\\agy\\bin\\agy.cmd',
+      spawnImpl: (bin, args, opts) => {
+        const c = createMockChild(bin, args, opts, { pid: 6161 });
+        winSpawned.push(c);
+        return c;
+      },
+      processKillImpl: (pid, sig) => winKills.push({ pid, sig }),
+      winTreeKillImpl: (pid, opts) => {
+        winTreeKills.push({ pid, sync: Boolean(opts && opts.sync) });
+        return true;
+      },
+      stopKillTimeoutMs: 12
+    });
+    winEngine.syncState({ eagerStart: true });
+    assert.equal(winSpawned[0].spawnOpts.detached, undefined);
+    assert.equal(winSpawned[0].spawnOpts.shell, true);
+    assert.equal(winSpawned[0].spawnOpts.windowsHide, true);
+    winEngine.stop();
+    assert.deepEqual(winKills, [], 'Windows must never call POSIX negative-pid group kill');
+    assert.equal(winSpawned[0].stdin.ended, true, 'Windows graceful stop must end stdin so agy tears down MCP servers');
+    assert.deepEqual(winSpawned[0].signals, [], 'Windows must not call child.kill(SIGTERM) immediately (TerminateProcess orphans MCP children)');
+    assert.deepEqual(winTreeKills, [], 'Windows must wait for graceful exit before escalating to taskkill /T /F');
+    assert.equal(await waitFor(() => winTreeKills.length === 1), true);
+    assert.deepEqual(winTreeKills, [{ pid: 6161, sync: false }], 'Windows watchdog must escalate hung worker to tree kill');
+    assert.deepEqual(winSpawned[0].signals, [], 'should not double-signal child.kill when Windows tree kill succeeds');
+    winSpawned[0].finishExit(1, null);
+  };
+
+  await Promise.all([
+    runPosixHappy(),
+    runPosixFallback('ESRCH'),
+    runPosixFallback('EPERM'),
+    runWindowsGraceful()
+  ]);
 });
 
 test('conversation .db cleanup validates UUID, deduplicates, runs only after exit (including crash), and default rotation occurs at 12 turns', async () => {
@@ -393,7 +340,7 @@ test('conversation .db cleanup validates UUID, deduplicates, runs only after exi
       return c;
     },
     cleanConversationImpl: (cid, meta) => cleaned.push({ cid, meta }),
-    restartGraceMs: 10
+    restartGraceMs: 3
   });
 
   // Verify default MAX_TURNS_PER_WORKER === 12
@@ -431,8 +378,7 @@ test('conversation .db cleanup validates UUID, deduplicates, runs only after exi
   assert.equal(cleaned[0].meta.bin, '/opt/homebrew/bin/agy');
 
   // Replacement worker captures conversation_id from result when omitted on init, and cleans on unexpected crash
-  await wait(25);
-  assert.equal(spawned.length, 2);
+  assert.equal(await waitFor(() => spawned.length === 2), true);
   spawned[1].emitStdout({ event: 'init' });
   spawned[1].emitStdout({ event: 'result', result: { conversation_id: UUID_B, status: 'OK', response: 'OK' } });
   spawned[1].finishExit(1, null);
@@ -459,7 +405,7 @@ test('cleanAgyConversation spawns detached unrefd process with exact args and en
 
   const ok = cleanAgyConversation('/opt/homebrew/bin/agy', UUID_A, {
     platform: 'darwin',
-    timeoutMs: 25,
+    timeoutMs: 12,
     spawnImpl: (bin, args, opts) => {
       const c = createMockChild(bin, args, opts, { pid: 8888 });
       cleanerCalls.push(c);
@@ -474,7 +420,7 @@ test('cleanAgyConversation spawns detached unrefd process with exact args and en
   assert.equal(cleanerCalls[0].spawnOpts.detached, true);
   assert.equal(cleanerCalls[0].unrefCalled, true);
 
-  await wait(45);
+  assert.equal(await waitFor(() => killCalls.length === 1), true);
   assert.deepEqual(killCalls, [{ pid: -8888, sig: 'SIGKILL' }]);
   cleanerCalls[0].finishExit(null, 'SIGKILL');
 });
@@ -497,8 +443,8 @@ test('lazy start skips routine syncState spawns, sleeps on idle with .db cleanup
       return c;
     },
     cleanConversationImpl: (cid) => cleaned.push(cid),
-    idleSleepMs: 40,
-    restartGraceMs: 10
+    idleSleepMs: 10,
+    restartGraceMs: 3
   });
 
   // 1) Routine syncState ticks do NOT eagerly spawn worker; status is standby
@@ -525,14 +471,14 @@ test('lazy start skips routine syncState spawns, sleeps on idle with .db cleanup
   warmWorker(w1, UUID_A);
 
   // Stay longer than idleSleepMs while turn is actively in-flight -> must NOT kill mid-turn!
-  await wait(60);
+  await wait(15);
   assert.equal(w1.signals.length, 0, 'idle timer must not stop worker while a turn is pending');
 
   w1.emitStdout({ event: 'result', conversation_id: UUID_A, result: { status: 'OK', response: 'Run tests next' } });
   assert.deepEqual(await p1, { completed: true, suggestion: 'Run tests next' });
 
   // After turn finishes and sits idle past idleSleepMs -> auto-sleeps & cleans .db
-  await wait(65);
+  assert.equal(await waitFor(() => w1.signals.includes('SIGTERM')), true, 'idle worker must auto-sleep');
   assert.deepEqual(w1.signals, ['SIGTERM'], 'idle worker must auto-sleep');
   w1.finishExit(0, 'SIGTERM');
   assert.deepEqual(cleaned, [UUID_A]);
@@ -558,7 +504,7 @@ test('lazy start skips routine syncState spawns, sleeps on idle with .db cleanup
   engine.syncState();
   assert.deepEqual(w2.signals, ['SIGTERM']);
   w2.finishExit(0, 'SIGTERM');
-  await wait(25);
+  await wait(7);
   assert.equal(spawned.length, 2, 'model change via routine syncState must not eagerly respawn');
   assert.deepEqual(cleaned, [UUID_A, UUID_B]);
   assert.equal(engine.getStatus().standby, true);
@@ -617,59 +563,11 @@ test('cleanPromptSuggestionText enforces 60-char cap for CJK and 90-char cap for
 });
 
 test('cdp-bridge keeps worker in lazy standby on routine Settings open and toggle ON, starting eagerly only on explicit refresh/retry', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-lazy-cdp-'));
-  const portFile = path.join(tmpDir, 'DevToolsActivePort');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/json/list') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(
-        JSON.stringify([
-          {
-            id: 'HOST_LAZY',
-            type: 'page',
-            title: 'Antigravity',
-            url: 'https://127.0.0.1:41234/index.html',
-            webSocketDebuggerUrl: 'ws://127.0.0.1:41234/devtools/page/HOST_LAZY'
-          }
-        ])
-      );
-      return;
-    }
-    res.writeHead(404);
-    res.end();
+  const cdp = await createSingleTargetCdpHarness({
+    tmpPrefix: 'ag-lazy-cdp-',
+    targetId: 'HOST_LAZY',
+    targetUrl: 'https://127.0.0.1:41234/index.html'
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  fs.writeFileSync(portFile, `${server.address().port}\n/devtools/browser/test\n`, 'utf8');
-
-  const OrigWebSocket = globalThis.WebSocket;
-  let activeWs = null;
-  const replies = [];
-  class MockWebSocket extends EventTarget {
-    static OPEN = 1;
-    constructor() {
-      super();
-      this.readyState = 1;
-      activeWs = this;
-      queueMicrotask(() => this.dispatchEvent(new Event('open')));
-    }
-    send(raw) {
-      const msg = JSON.parse(raw);
-      if (msg.method === 'Runtime.evaluate') {
-        const expr = String(msg.params?.expression || '');
-        const m = expr.match(/window\.__ag_on_settings_state\("([^"]+)",\s*(\{[\s\S]*\})\);/);
-        if (m) replies.push({ reqId: m[1], payload: JSON.parse(m[2]) });
-      }
-      queueMicrotask(() => {
-        this.dispatchEvent(
-          new MessageEvent('message', { data: JSON.stringify({ id: msg.id, result: { result: { value: true } } }) })
-        );
-      });
-    }
-    close() {
-      this.readyState = 3;
-    }
-  }
-  globalThis.WebSocket = MockWebSocket;
 
   let manager = null;
   try {
@@ -680,16 +578,7 @@ test('cdp-bridge keeps worker in lazy standby on routine Settings open and toggl
       allowedOrigins: ['https://127.0.0.1'],
       modules: { theme: true, i18n: true, metrics: false, promptSuggestions: false },
       promptSuggestionModel: 'gemini-4-hydrogen-low',
-      endpoints: [
-        {
-          channel: 'stable',
-          portFile,
-          lsLogFile: path.join(tmpDir, 'ls.log'),
-          fallbackPort: 0,
-          channelInstalled: true,
-          conversationsDir: path.join(tmpDir, 'conversations')
-        }
-      ]
+      endpoints: [cdp.makeEndpoint()]
     };
     const engine = createPromptSuggestionEngine({
       platform: 'darwin',
@@ -700,7 +589,8 @@ test('cdp-bridge keeps worker in lazy standby on routine Settings open and toggl
         spawned.push(c);
         return c;
       },
-      execFileImpl: async () => ({ stdout: 'gemini-4-hydrogen-low\tGemini 4 Hydrogen (Low)\n' })
+      execFileImpl: async () => ({ stdout: 'gemini-4-hydrogen-low\tGemini 4 Hydrogen (Low)\n' }),
+      restartGraceMs: 3
     });
     manager = createCdpManager({
       bundleCtrl: {
@@ -721,19 +611,7 @@ test('cdp-bridge keeps worker in lazy standby on routine Settings open and toggl
     await manager.sync();
     assert.equal(spawned.length, 0);
 
-    const callBinding = async (name, payload) => {
-      const before = replies.length;
-      activeWs.dispatchEvent(
-        new MessageEvent('message', {
-          data: JSON.stringify({
-            method: 'Runtime.bindingCalled',
-            params: { name, payload: JSON.stringify(payload) }
-          })
-        })
-      );
-      for (let i = 0; i < 40 && replies.length === before; i++) await wait(10);
-      return replies.at(-1)?.payload;
-    };
+    const callBinding = async (name, payload) => (await cdp.callSettingsBinding(name, payload)).payload;
 
     // Toggle promptSuggestions ON -> stays in lazy standby (no spawn)
     const toggleRes = await callBinding('__agUpdateSettings', {
@@ -770,13 +648,10 @@ test('cdp-bridge keeps worker in lazy standby on routine Settings open and toggl
     assert.equal(modelRes.ok, true);
     assert.deepEqual(spawned[0].signals, ['SIGTERM']);
     spawned[0].finishExit(0, 'SIGTERM');
-    await wait(20);
+    await wait(7);
     assert.equal(spawned.length, 1, 'changing model in Settings must stop worker without eager respawn');
   } finally {
-    if (manager) manager.closeAll();
-    globalThis.WebSocket = OrigWebSocket;
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    await cdp.close(manager);
   }
 });
 
@@ -877,53 +752,11 @@ test('Windows .cmd/.bat shell spawn passes private temp settings file path (quot
 });
 
 test('cdp-bridge preserves 1405-char head+tail lastAssistant verbatim and slices overlong lastAssistant/lastUser without splitting UTF-16 surrogate pairs', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-slice-cdp-'));
-  const portFile = path.join(tmpDir, 'DevToolsActivePort');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/json/list') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(
-        JSON.stringify([
-          {
-            id: 'HOST_SLICE',
-            type: 'page',
-            title: 'Antigravity',
-            url: 'https://127.0.0.1:41234/index.html',
-            webSocketDebuggerUrl: 'ws://127.0.0.1:41234/devtools/page/HOST_SLICE'
-          }
-        ])
-      );
-      return;
-    }
-    res.writeHead(404);
-    res.end();
+  const cdp = await createSingleTargetCdpHarness({
+    tmpPrefix: 'ag-slice-cdp-',
+    targetId: 'HOST_SLICE',
+    targetUrl: 'https://127.0.0.1:41234/index.html'
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  fs.writeFileSync(portFile, `${server.address().port}\n/devtools/browser/test\n`, 'utf8');
-
-  const OrigWebSocket = globalThis.WebSocket;
-  let activeWs = null;
-  class MockWebSocket extends EventTarget {
-    static OPEN = 1;
-    constructor() {
-      super();
-      this.readyState = 1;
-      activeWs = this;
-      queueMicrotask(() => this.dispatchEvent(new Event('open')));
-    }
-    send(raw) {
-      const msg = JSON.parse(raw);
-      queueMicrotask(() => {
-        this.dispatchEvent(
-          new MessageEvent('message', { data: JSON.stringify({ id: msg.id, result: { result: { value: true } } }) })
-        );
-      });
-    }
-    close() {
-      this.readyState = 3;
-    }
-  }
-  globalThis.WebSocket = MockWebSocket;
 
   let manager = null;
   try {
@@ -933,16 +766,7 @@ test('cdp-bridge preserves 1405-char head+tail lastAssistant verbatim and slices
       channel: 'stable',
       allowedOrigins: ['https://127.0.0.1'],
       modules: { theme: true, i18n: false, metrics: false, promptSuggestions: true },
-      endpoints: [
-        {
-          channel: 'stable',
-          portFile,
-          lsLogFile: path.join(tmpDir, 'ls.log'),
-          fallbackPort: 0,
-          channelInstalled: true,
-          conversationsDir: path.join(tmpDir, 'conversations')
-        }
-      ]
+      endpoints: [cdp.makeEndpoint()]
     };
     manager = createCdpManager({
       bundleCtrl: {
@@ -964,19 +788,7 @@ test('cdp-bridge preserves 1405-char head+tail lastAssistant verbatim and slices
     await manager.sync();
 
     const sendReq = async (reqId, lastUser, lastAssistant) => {
-      const before = received.length;
-      activeWs.dispatchEvent(
-        new MessageEvent('message', {
-          data: JSON.stringify({
-            method: 'Runtime.bindingCalled',
-            params: {
-              name: '__agRequestPromptSuggestion',
-              payload: JSON.stringify({ reqId, fingerprint: reqId, conversationId: UUID_A, lastUser, lastAssistant })
-            }
-          })
-        })
-      );
-      for (let i = 0; i < 40 && received.length === before; i++) await wait(10);
+      await cdp.callPromptBinding({ reqId, fingerprint: reqId, conversationId: UUID_A, lastUser, lastAssistant });
       return received.at(-1);
     };
 
@@ -1002,10 +814,7 @@ test('cdp-bridge preserves 1405-char head+tail lastAssistant verbatim and slices
     assert.equal(r2.lastUser.isWellFormed(), true, 'sliced lastUser must not emit unpaired low surrogate');
     assert.equal(r2.lastUser, 'y'.repeat(599));
   } finally {
-    if (manager) manager.closeAll();
-    globalThis.WebSocket = OrigWebSocket;
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    await cdp.close(manager);
   }
 });
 
@@ -1044,9 +853,9 @@ test('transient startup EOF silently retries once, preserves queued suggestion, 
       return child;
     },
     cleanConversationImpl: () => true,
-    transientStartupRetryDelayMs: 25,
+    transientStartupRetryDelayMs: 6,
     maxTransientStartupRetries: 1,
-    restartGraceMs: 10
+    restartGraceMs: 3
   });
 
   try {
@@ -1082,8 +891,7 @@ test('transient startup EOF silently retries once, preserves queued suggestion, 
     });
     assert.equal(spawned.length, 1);
 
-    for (let i = 0; i < 30 && spawned.length < 2; i++) await wait(10);
-    assert.equal(spawned.length, 2, 'retry worker should spawn after cooldown');
+    assert.equal(await waitFor(() => spawned.length >= 2), true, 'retry worker should spawn after cooldown');
     warmWorker(spawned[1], UUID_A);
     spawned[1].emitStdout({
       event: 'result',
@@ -1119,8 +927,7 @@ test('transient startup EOF silently retries once, preserves queued suggestion, 
     assert.equal(engine.getStatus().errorCode, '', 'warmup EOF first failure should silently retry');
     assert.equal(engine.getStatus().starting, true);
 
-    for (let i = 0; i < 30 && spawned.length < 4; i++) await wait(10);
-    assert.equal(spawned.length, 4);
+    assert.equal(await waitFor(() => spawned.length >= 4), true);
     spawned[3].stderr.emit('data', Buffer.from('Eligibility check failed: EOF\n', 'utf8'));
     spawned[3].finishExit(1);
 
@@ -1131,7 +938,7 @@ test('transient startup EOF silently retries once, preserves queued suggestion, 
     assert.equal(afterExhausted.starting, false);
 
     // Must not schedule another automatic retry after budget is exhausted
-    await wait(50);
+    await wait(12);
     assert.equal(spawned.length, 4);
   } finally {
     engine.stop({ terminateAll: true });
@@ -1168,8 +975,8 @@ test('Windows worker retirement avoids TerminateProcess orphan leaks and uses pr
       },
       cleanConversationImpl: () => true,
       maxTurnsPerWorker: 1,
-      stopKillTimeoutMs: 40,
-      restartGraceMs: 10,
+      stopKillTimeoutMs: 20,
+      restartGraceMs: 4,
       now: () => fakeNow
     });
 
@@ -1194,8 +1001,7 @@ test('Windows worker retirement avoids TerminateProcess orphan leaks and uses pr
     assert.deepEqual(spawned1[0].signals, [], 'routine rotation on Windows must not call child.kill(SIGTERM)');
     assert.deepEqual(treeKills1, [], 'graceful Windows exit must not need taskkill');
     spawned1[0].finishExit(0, null);
-    await wait(25);
-    assert.equal(spawned1.length, 2, 'replacement worker spawns after graceful Windows exit');
+    assert.equal(await waitFor(() => spawned1.length === 2), true, 'replacement worker spawns after graceful Windows exit');
 
     // 2) Disallowed tool call on Windows -> immediate async process-tree kill (do not wait for stopKillTimeoutMs)
     warmWorker(spawned1[1], UUID_B);
@@ -1267,46 +1073,51 @@ test('Windows worker retirement avoids TerminateProcess orphan leaks and uses pr
     spawned3[0].finishExit(1, null);
 
     // 5) cleanAgyConversation timeout on Windows -> calls winTreeKillImpl first, falls back to SIGKILL when false
-    const cleanerTreeKills = [];
-    const cleaners = [];
-    assert.equal(
-      cleanAgyConversation('C:\\Users\\demo\\agy.cmd', UUID_A, {
-        platform: 'win32',
-        timeoutMs: 20,
-        spawnImpl: (bin, args, opts) => {
-          const c = createMockChild(bin, args, opts, { pid: 8400 });
-          cleaners.push(c);
-          return c;
-        },
-        winTreeKillImpl: (pid, opts) => {
-          cleanerTreeKills.push({ pid, sync: Boolean(opts?.sync) });
-          return true;
-        }
-      }),
-      true
-    );
-    await wait(40);
-    assert.deepEqual(cleanerTreeKills, [{ pid: 8400, sync: false }]);
-    assert.deepEqual(cleaners[0].signals, []);
-    cleaners[0].finishExit(1, null);
-
-    const cleanersFallback = [];
-    assert.equal(
-      cleanAgyConversation('C:\\Users\\demo\\agy.cmd', UUID_B, {
-        platform: 'win32',
-        timeoutMs: 20,
-        spawnImpl: (bin, args, opts) => {
-          const c = createMockChild(bin, args, opts, { pid: 8401 });
-          cleanersFallback.push(c);
-          return c;
-        },
-        winTreeKillImpl: () => false
-      }),
-      true
-    );
-    await wait(40);
-    assert.deepEqual(cleanersFallback[0].signals, ['SIGKILL']);
-    cleanersFallback[0].finishExit(1, null);
+    await Promise.all([
+      (async () => {
+        const cleanerTreeKills = [];
+        const cleaners = [];
+        assert.equal(
+          cleanAgyConversation('C:\\Users\\demo\\agy.cmd', UUID_A, {
+            platform: 'win32',
+            timeoutMs: 10,
+            spawnImpl: (bin, args, opts) => {
+              const c = createMockChild(bin, args, opts, { pid: 8400 });
+              cleaners.push(c);
+              return c;
+            },
+            winTreeKillImpl: (pid, opts) => {
+              cleanerTreeKills.push({ pid, sync: Boolean(opts?.sync) });
+              return true;
+            }
+          }),
+          true
+        );
+        assert.equal(await waitFor(() => cleanerTreeKills.length === 1), true);
+        assert.deepEqual(cleanerTreeKills, [{ pid: 8400, sync: false }]);
+        assert.deepEqual(cleaners[0].signals, []);
+        cleaners[0].finishExit(1, null);
+      })(),
+      (async () => {
+        const cleanersFallback = [];
+        assert.equal(
+          cleanAgyConversation('C:\\Users\\demo\\agy.cmd', UUID_B, {
+            platform: 'win32',
+            timeoutMs: 10,
+            spawnImpl: (bin, args, opts) => {
+              const c = createMockChild(bin, args, opts, { pid: 8401 });
+              cleanersFallback.push(c);
+              return c;
+            },
+            winTreeKillImpl: () => false
+          }),
+          true
+        );
+        assert.equal(await waitFor(() => cleanersFallback[0].signals.includes('SIGKILL')), true);
+        assert.deepEqual(cleanersFallback[0].signals, ['SIGKILL']);
+        cleanersFallback[0].finishExit(1, null);
+      })()
+    ]);
   } finally {
     fs.rmSync(baseTmp, { recursive: true, force: true });
   }

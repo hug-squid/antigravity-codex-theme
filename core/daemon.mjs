@@ -47,13 +47,15 @@ const isCancelText = protoMod?.isCancelText || null;
 const readRecentLsRetryInfo = lsLogMod?.readRecentLsRetryInfo || null;
 
 let DatabaseSync = null;
-try {
-  const sqliteMod = await import('node:sqlite').catch(() => null);
-  if (sqliteMod && typeof sqliteMod.DatabaseSync === 'function') {
-    DatabaseSync = sqliteMod.DatabaseSync;
+if (sqliteMetricsMod || activityPreviewsMod || usageAnalyticsMod) {
+  try {
+    const sqliteMod = await import('node:sqlite').catch(() => null);
+    if (sqliteMod && typeof sqliteMod.DatabaseSync === 'function') {
+      DatabaseSync = sqliteMod.DatabaseSync;
+    }
+  } catch {
+    DatabaseSync = null;
   }
-} catch {
-  DatabaseSync = null;
 }
 
 const cliOpts = parseDaemonCliArgs(process.argv.slice(2));

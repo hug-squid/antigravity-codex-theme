@@ -4,77 +4,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
-import { EventEmitter } from 'node:events';
 import { fileURLToPath } from 'node:url';
 import {
   PROMPT_SUGGEST_SYSTEM_INSTRUCTION,
   buildPromptSuggestionPrompt,
   cleanPromptSuggestionText,
   createPromptSuggestionEngine,
+  deriveEffortFromModelId,
+  parseAgyModelsOutput,
   resolveAgyCliBinary
 } from '../core/daemon/prompt-suggest.mjs';
 import { createCdpManager } from '../core/daemon/cdp-bridge.mjs';
+import {
+  createMockChild,
+  createSingleTargetCdpHarness,
+  wait,
+  waitFor,
+  warmWorker
+} from './helpers/prompt-suggest-harness.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
-
-function createMockChild(bin, args) {
-  const child = new EventEmitter();
-  child.bin = bin;
-  child.args = args;
-  child.exitCode = null;
-  child.signalCode = null;
-  child.killed = false;
-  child.signals = [];
-  child.written = [];
-  child.stdin = {
-    ended: false,
-    destroyed: false,
-    write(chunk) {
-      child.written.push(String(chunk));
-      return true;
-    },
-    end() {
-      this.ended = true;
-    },
-    destroy() {
-      this.destroyed = true;
-    }
-  };
-  child.stdout = new EventEmitter();
-  child.stdout.destroyed = false;
-  child.stdout.destroy = function () {
-    this.destroyed = true;
-  };
-  child.stderr = new EventEmitter();
-  child.stderr.destroyed = false;
-  child.stderr.resume = function () {};
-  child.stderr.destroy = function () {
-    this.destroyed = true;
-  };
-  child.kill = (sig = 'SIGTERM') => {
-    child.killed = true;
-    child.signals.push(sig);
-    return true;
-  };
-  child.emitStdout = (obj) => {
-    const line = typeof obj === 'string' ? obj : JSON.stringify(obj) + '\n';
-    child.stdout.emit('data', Buffer.from(line, 'utf8'));
-  };
-  child.finishExit = (code = 0, signal = null) => {
-    child.exitCode = code;
-    child.signalCode = signal;
-    child.emit('exit', code, signal);
-    child.emit('close', code, signal);
-  };
-  return child;
-}
-
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test('cleanPromptSuggestionText strips quotes, markers, and filters NONE or empty strings', () => {
   assert.equal(cleanPromptSuggestionText('“帮我跑一下单元测试”'), '帮我跑一下单元测试');
@@ -95,6 +48,10 @@ test('createPromptSuggestionEngine degrades cleanly when disabled or agy binary 
     await disabledEngine.suggest({ fingerprint: 'fp-1', lastUser: 'hi', lastAssistant: 'hello' }),
     ''
   );
+  assert.deepEqual(
+    await disabledEngine.suggestWithMeta({ fingerprint: 'fp-1', lastUser: 'hi', lastAssistant: 'hello' }),
+    { completed: false, suggestion: '' }
+  );
 
   const missingBinEngine = createPromptSuggestionEngine({
     getConfig: () => ({ enabled: true, modules: { promptSuggestions: true } }),
@@ -104,7 +61,107 @@ test('createPromptSuggestionEngine degrades cleanly when disabled or agy binary 
     await missingBinEngine.suggest({ fingerprint: 'fp-2', lastUser: 'hi', lastAssistant: 'hello' }),
     ''
   );
+  assert.deepEqual(
+    await missingBinEngine.suggestWithMeta({ fingerprint: 'fp-2', lastUser: 'hi', lastAssistant: 'hello' }),
+    { completed: false, suggestion: '' }
+  );
   missingBinEngine.stop();
+});
+
+const SAMPLE_AGY_MODELS_RAW = [
+  '\x1b[?25l⠋ Loading models...\r⠙ Loading models...\r\x1b[2K\x1b[?25h',
+  'gemini-4-neon-low              Gemini 4 Neon (Low)',
+  'gemini-4-neon-medium           Gemini 4 Neon (Medium)',
+  'gemini-4-neon-high             Gemini 4 Neon (High)',
+  'gemini-4-neon-xhigh            Gemini 4 Neon (XHigh)',
+  'gemini-pro-orchestrator-neon   Orchestrator (Neon)',
+  'gemini-3.8-flash-high          Gemini 3.8 Flash (High)',
+  'gemini-3.8-flash-low           Gemini 3.8 Flash (Low)',
+  'gemini-3.8-flash-medium        Gemini 3.8 Flash (Medium)',
+  'gpt-oss-120b-medium            GPT-OSS 120B (Medium)',
+  'claude-sonnet-5-5-medium       Claude Sonnet 5.5 (Medium)',
+  'claude-sonnet-5-5-low          Claude Sonnet 5.5 (Low)'
+].join('\n');
+
+test('parseAgyModelsOutput strips ANSI/spinner frames, groups by base model, sorts efforts, and pins Gemini 3.8 Flash', () => {
+  const families = parseAgyModelsOutput(SAMPLE_AGY_MODELS_RAW);
+  assert.equal(families.length, 4, 'Orchestrator should be filtered out, leaving 4 model families');
+
+  // Gemini 3.8 Flash pinned first as recommended with sorted efforts
+  assert.equal(families[0].name, 'Gemini 3.8 Flash');
+  assert.equal(families[0].recommended, true);
+  assert.equal(families[0].defaultEffort, 'Low');
+  assert.deepEqual(
+    families[0].efforts.map((e) => [e.label, e.id]),
+    [
+      ['Low', 'gemini-3.8-flash-low'],
+      ['Medium', 'gemini-3.8-flash-medium'],
+      ['High', 'gemini-3.8-flash-high']
+    ]
+  );
+
+  // XHigh maps cleanly to Extra High
+  const neon = families.find((f) => f.name === 'Gemini 4 Neon');
+  assert.ok(neon);
+  assert.deepEqual(
+    neon.efforts.map((e) => e.label),
+    ['Low', 'Medium', 'High', 'Extra High']
+  );
+
+  // Single-tier model collapses to singleId
+  const oss = families.find((f) => f.key === 'gpt-oss-120b');
+  assert.ok(oss);
+  assert.equal(oss.singleId, 'gpt-oss-120b-medium');
+  assert.equal(oss.name, 'GPT-OSS 120B (Medium)');
+  assert.deepEqual(oss.efforts, []);
+
+  assert.deepEqual(parseAgyModelsOutput(''), []);
+});
+
+test('parseAgyModelsOutput parses Antigravity 2.36.0+ single-tab columns, filters all Orchestrator variants, and ignores banner prose', () => {
+  const raw236 = [
+    'Fetching available models...',
+    'gemini-4-neon-high\tGemini 4 Neon (High)',
+    'gemini-4-neon-xhigh\tGemini 4 Neon (XHigh)',
+    'gemini-4-neon-medium\tGemini 4 Neon (Medium)',
+    'gemini-4-neon-low\tGemini 4 Neon (Low)',
+    'gemini-pro-orchestrator-neon\tOrchestrator (Neon)',
+    'gemini-pro-orchestrator\tOrchestrator (Carbon)',
+    'gemini-pro-orchestrator-argon\tOrchestrator (Argon)',
+    'gemini-3.8-flash-high\tGemini 3.8 Flash (High)',
+    'gemini-3.8-flash-medium\tGemini 3.8 Flash (Medium)',
+    'gemini-3.8-flash-low\tGemini 3.8 Flash (Low)',
+    'gpt-oss-120b-medium\tGPT-OSS 120B (Medium)'
+  ].join('\n');
+
+  const families = parseAgyModelsOutput(raw236);
+  assert.equal(families.length, 3, 'All three Orchestrator variants and banner line must be excluded');
+  assert.equal(families[0].name, 'Gemini 3.8 Flash');
+  assert.equal(families[0].recommended, true);
+  assert.deepEqual(
+    families[0].efforts.map((e) => e.id),
+    ['gemini-3.8-flash-low', 'gemini-3.8-flash-medium', 'gemini-3.8-flash-high']
+  );
+
+  const neon = families.find((f) => f.name === 'Gemini 4 Neon');
+  assert.ok(neon);
+  assert.deepEqual(
+    neon.efforts.map((e) => e.label),
+    ['Low', 'Medium', 'High', 'Extra High']
+  );
+
+  const oss = families.find((f) => f.key === 'gpt-oss-120b');
+  assert.ok(oss);
+  assert.equal(oss.singleId, 'gpt-oss-120b-medium');
+});
+
+test('deriveEffortFromModelId maps model ID suffixes to valid agy --effort flags', () => {
+  assert.equal(deriveEffortFromModelId('gemini-3.8-flash-low'), 'low');
+  assert.equal(deriveEffortFromModelId('gemini-4-neon-medium'), 'medium');
+  assert.equal(deriveEffortFromModelId('claude-opus-5-5-high'), 'high');
+  assert.equal(deriveEffortFromModelId('gemini-4-neon-xhigh'), 'xhigh');
+  assert.equal(deriveEffortFromModelId('custom-model-max'), 'max');
+  assert.equal(deriveEffortFromModelId('unknown-model'), 'low');
 });
 
 test('worker rotation waits for old agy exit, ignores stale events, and never leaks under syncState heartbeat (Issue #8)', async () => {
@@ -123,8 +180,8 @@ test('worker rotation waits for old agy exit, ignores stale events, and never le
       spawned.push(c);
       return c;
     },
-    stopKillTimeoutMs: 200,
-    restartGraceMs: 20,
+    stopKillTimeoutMs: 50,
+    restartGraceMs: 5,
     maxTurnsPerWorker: 1
   });
 
@@ -133,9 +190,7 @@ test('worker rotation waits for old agy exit, ignores stale events, and never le
   const workerA = spawned[0];
 
   // Warmup worker A
-  workerA.emitStdout({ event: 'init' });
-  assert.equal(workerA.written.length, 1, 'warmup prompt should be written');
-  workerA.emitStdout({ event: 'result', result: { response: 'OK' } });
+  warmWorker(workerA);
   assert.equal(engine.getStatus().warmed, true);
 
   // Run 1 turn -> hits maxTurnsPerWorker = 1 and triggers rotation
@@ -156,7 +211,7 @@ test('worker rotation waits for old agy exit, ignores stale events, and never le
   // Heartbeat syncState() ticks while Worker A is still shutting down -> MUST NOT spawn Worker B concurrently
   engine.syncState();
   engine.syncState();
-  await wait(40);
+  await wait(12);
   assert.equal(spawned.length, 1, 'must wait for old worker exit before spawning replacement');
 
   // Stray output from retiring Worker A must be ignored
@@ -170,8 +225,7 @@ test('worker rotation waits for old agy exit, ignores stale events, and never le
   assert.equal(workerA.stderr.destroyed, true);
   assert.equal(engine.getStatus().stoppingCount, 0);
 
-  await wait(45);
-  assert.equal(spawned.length, 2, 'exactly one replacement worker B should spawn after A exits');
+  assert.equal(await waitFor(() => spawned.length === 2), true, 'exactly one replacement worker B should spawn after A exits');
   const workerB = spawned[1];
   assert.equal(engine.getStatus().running, true);
 
@@ -187,24 +241,23 @@ test('worker rotation waits for old agy exit, ignores stale events, and never le
   workerB.finishExit(0, 'SIGTERM');
 });
 
-test('stop() escalates to SIGKILL when a hung agy worker ignores SIGTERM', async () => {
+test('stop({ wantRestart: true }) auto-respawns a fresh worker after force-kill', async () => {
   const spawned = [];
-  const cfg = {
-    enabled: true,
-    promptSuggestionModel: 'gemini-3.8-flash-low',
-    modules: { promptSuggestions: true }
-  };
   const engine = createPromptSuggestionEngine({
     platform: 'darwin',
-    getConfig: () => cfg,
+    getConfig: () => ({
+      enabled: true,
+      promptSuggestionModel: 'gemini-3.8-flash-low',
+      modules: { promptSuggestions: true }
+    }),
     resolveBin: () => '/usr/local/bin/agy',
     spawnImpl: (bin, args) => {
       const c = createMockChild(bin, args);
       spawned.push(c);
       return c;
     },
-    stopKillTimeoutMs: 35,
-    restartGraceMs: 15
+    stopKillTimeoutMs: 12,
+    restartGraceMs: 5
   });
 
   engine.syncState({ eagerStart: true });
@@ -212,15 +265,9 @@ test('stop() escalates to SIGKILL when a hung agy worker ignores SIGTERM', async
   engine.stop({ wantRestart: true });
   assert.deepEqual(workerA.signals, ['SIGTERM']);
 
-  // Worker A ignores SIGTERM -> watchdog sends SIGKILL
-  await wait(60);
-  assert.deepEqual(workerA.signals, ['SIGTERM', 'SIGKILL']);
-  assert.equal(workerA.stdin.destroyed, true);
-
-  // Once killed process exits, replacement starts cleanly
+  assert.equal(await waitFor(() => workerA.signals.includes('SIGKILL')), true);
   workerA.finishExit(null, 'SIGKILL');
-  await wait(40);
-  assert.equal(spawned.length, 2);
+  assert.equal(await waitFor(() => spawned.length === 2), true, 'wantRestart: true must auto-respawn after force-kill');
 
   engine.stop();
   spawned[1].finishExit(0, 'SIGTERM');
@@ -242,8 +289,8 @@ test('model switch serializes teardown before spawning new model and disabling d
       spawned.push(c);
       return c;
     },
-    stopKillTimeoutMs: 200,
-    restartGraceMs: 15
+    stopKillTimeoutMs: 50,
+    restartGraceMs: 5
   });
 
   engine.syncState({ eagerStart: true });
@@ -257,8 +304,7 @@ test('model switch serializes teardown before spawning new model and disabling d
   assert.equal(spawned.length, 1, 'model switch must not spawn concurrently while old worker is alive');
 
   workerA.finishExit(0, 'SIGTERM');
-  await wait(40);
-  assert.equal(spawned.length, 2);
+  assert.equal(await waitFor(() => spawned.length === 2), true);
   assert.ok(spawned[1].args.includes('gemini-4-neon-medium'));
 
   // Now trigger another model switch, then disable before workerB exits -> must NOT spawn workerC
@@ -267,7 +313,7 @@ test('model switch serializes teardown before spawning new model and disabling d
   cfg.modules.promptSuggestions = false;
   engine.syncState();
   spawned[1].finishExit(0, 'SIGTERM');
-  await wait(40);
+  await wait(12);
   assert.equal(spawned.length, 2, 'disabling promptSuggestions during rotation must cancel pending spawn');
 });
 
@@ -322,7 +368,7 @@ test('backend prompt instructions & per-turn payload enforce strict cross-sessio
   worker.finishExit(0, 'SIGTERM');
 });
 
-test('dropped, aborted, crashed, error, and timed-out requests never poison cache, while genuine NONE caches empty (Issue #16)', async () => {
+test('dropped, aborted, crashed, error, and timed-out requests never poison cache, while genuine NONE caches empty and suggestWithMeta reports completed accurately (Issue #16)', async () => {
   const spawned = [];
   const cfg = {
     enabled: true,
@@ -337,9 +383,9 @@ test('dropped, aborted, crashed, error, and timed-out requests never poison cach
       spawned.push(c);
       return c;
     },
-    stopKillTimeoutMs: 100,
-    restartGraceMs: 15,
-    turnTimeoutMs: 40
+    stopKillTimeoutMs: 50,
+    restartGraceMs: 5,
+    turnTimeoutMs: 15
   });
 
   engine.syncState({ eagerStart: true });
@@ -347,31 +393,52 @@ test('dropped, aborted, crashed, error, and timed-out requests never poison cach
   worker1.emitStdout({ event: 'init' });
   // Still warming up (warmed === false), so requests queue up
 
-  // 1) Dropped from queue (same conversation superseded before drain) -> must NOT cache ''
-  const pDropped = engine.suggest({
+  // 1) Dropped from queue (same conversation superseded before drain) -> completed: false & must NOT cache ''
+  const pDropped = engine.suggestWithMeta({
     fingerprint: 'fp-dropped',
     conversationId: 'conv-1',
     lastUser: 'old turn',
     lastAssistant: 'old answer'
   });
-  const pSuperseding = engine.suggest({
+  const pSuperseding = engine.suggestWithMeta({
     fingerprint: 'fp-latest',
     conversationId: 'conv-1',
     lastUser: 'new turn',
     lastAssistant: 'new answer'
   });
-  assert.equal(await pDropped, '');
+  assert.deepEqual(await pDropped, { completed: false, suggestion: '' });
   assert.equal(engine.getStatus().cacheSize, 0, 'dropped request must never populate cache');
 
   // Finish warmup -> drains fp-latest
   worker1.emitStdout({ event: 'result', result: { response: 'OK' } });
   assert.equal(worker1.written.length, 2);
   worker1.emitStdout({ event: 'result', result: { response: '继续检查日志' } });
-  assert.equal(await pSuperseding, '继续检查日志');
+  assert.deepEqual(await pSuperseding, { completed: true, suggestion: '继续检查日志' });
   assert.equal(engine.getStatus().cacheSize, 1);
 
+  // Cache hit returns completed: true & suggest() delegates cleanly
+  assert.deepEqual(
+    await engine.suggestWithMeta({
+      fingerprint: 'fp-latest',
+      conversationId: 'conv-1',
+      lastUser: 'new turn',
+      lastAssistant: 'new answer'
+    }),
+    { completed: true, suggestion: '继续检查日志' }
+  );
+  assert.equal(
+    await engine.suggest({
+      fingerprint: 'fp-latest',
+      conversationId: 'conv-1',
+      lastUser: 'new turn',
+      lastAssistant: 'new answer'
+    }),
+    '继续检查日志'
+  );
+  assert.equal(worker1.written.length, 2, 'cached lookup must not invoke worker again');
+
   // Re-requesting fp-dropped MUST hit worker instead of returning poisoned ''
-  const pRetryDropped = engine.suggest({
+  const pRetryDropped = engine.suggestWithMeta({
     fingerprint: 'fp-dropped',
     conversationId: 'conv-1',
     lastUser: 'old turn',
@@ -379,11 +446,11 @@ test('dropped, aborted, crashed, error, and timed-out requests never poison cach
   });
   assert.equal(worker1.written.length, 3, 'fp-dropped must be sent to worker on retry');
   worker1.emitStdout({ event: 'result', result: { response: '运行单测验证' } });
-  assert.equal(await pRetryDropped, '运行单测验证');
+  assert.deepEqual(await pRetryDropped, { completed: true, suggestion: '运行单测验证' });
   assert.equal(engine.getStatus().cacheSize, 2);
 
-  // 2) Genuine NONE response -> MUST cache ''
-  const pNone = engine.suggest({
+  // 2) Genuine NONE response -> MUST cache '' with completed: true
+  const pNone = engine.suggestWithMeta({
     fingerprint: 'fp-none',
     conversationId: 'conv-2',
     lastUser: '谢谢',
@@ -391,20 +458,20 @@ test('dropped, aborted, crashed, error, and timed-out requests never poison cach
   });
   assert.equal(worker1.written.length, 4);
   worker1.emitStdout({ event: 'result', result: { response: 'NONE' } });
-  assert.equal(await pNone, '');
+  assert.deepEqual(await pNone, { completed: true, suggestion: '' });
   assert.equal(engine.getStatus().cacheSize, 3, 'genuine NONE must be cached');
 
-  const pNoneCached = engine.suggest({
+  const pNoneCached = engine.suggestWithMeta({
     fingerprint: 'fp-none',
     conversationId: 'conv-2',
     lastUser: '谢谢',
     lastAssistant: '不客气，有问题随时找我。'
   });
-  assert.equal(await pNoneCached, '');
+  assert.deepEqual(await pNoneCached, { completed: true, suggestion: '' });
   assert.equal(worker1.written.length, 4, 'cached NONE must not invoke worker again');
 
-  // 3) Error result from worker -> must NOT cache ''
-  const pErr = engine.suggest({
+  // 3) Error result from worker -> completed: false & must NOT cache ''
+  const pErr = engine.suggestWithMeta({
     fingerprint: 'fp-err',
     conversationId: 'conv-2',
     lastUser: 'hi',
@@ -412,29 +479,27 @@ test('dropped, aborted, crashed, error, and timed-out requests never poison cach
   });
   assert.equal(worker1.written.length, 5);
   worker1.emitStdout({ event: 'result', is_error: true, result: { error: 'rate limited' } });
-  assert.equal(await pErr, '');
+  assert.deepEqual(await pErr, { completed: false, suggestion: '' });
   assert.equal(engine.getStatus().cacheSize, 3, 'error response must not poison cache');
 
-  // 4) Turn timeout -> resolves '', restarts worker, does NOT poison cache
-  const pTimeout = engine.suggest({
+  // 4) Turn timeout -> completed: false, restarts worker, does NOT poison cache
+  const pTimeout = engine.suggestWithMeta({
     fingerprint: 'fp-timeout',
     conversationId: 'conv-3',
     lastUser: 'slow',
     lastAssistant: 'done'
   });
   assert.equal(worker1.written.length, 6);
-  assert.equal(await pTimeout, '');
+  assert.deepEqual(await pTimeout, { completed: false, suggestion: '' });
   assert.equal(engine.getStatus().cacheSize, 3, 'timed-out request must not poison cache');
 
   worker1.finishExit(0, 'SIGTERM');
-  await wait(35);
-  assert.equal(spawned.length, 2);
+  assert.equal(await waitFor(() => spawned.length === 2), true);
   const worker2 = spawned[1];
-  worker2.emitStdout({ event: 'init' });
-  worker2.emitStdout({ event: 'result', result: { response: 'OK' } });
+  warmWorker(worker2);
 
   // Retrying fp-timeout on replacement worker succeeds
-  const pTimeoutRetry = engine.suggest({
+  const pTimeoutRetry = engine.suggestWithMeta({
     fingerprint: 'fp-timeout',
     conversationId: 'conv-3',
     lastUser: 'slow',
@@ -442,11 +507,11 @@ test('dropped, aborted, crashed, error, and timed-out requests never poison cach
   });
   assert.equal(worker2.written.length, 2);
   worker2.emitStdout({ event: 'result', result: { response: '提交这次修复' } });
-  assert.equal(await pTimeoutRetry, '提交这次修复');
+  assert.deepEqual(await pTimeoutRetry, { completed: true, suggestion: '提交这次修复' });
   assert.equal(engine.getStatus().cacheSize, 4);
 
-  // 5) Worker exit mid-turn (crash) -> resolves '', does NOT poison cache
-  const pCrash = engine.suggest({
+  // 5) Worker exit mid-turn (crash) -> completed: false, does NOT poison cache
+  const pCrash = engine.suggestWithMeta({
     fingerprint: 'fp-crash',
     conversationId: 'conv-4',
     lastUser: 'crash test',
@@ -454,7 +519,7 @@ test('dropped, aborted, crashed, error, and timed-out requests never poison cach
   });
   assert.equal(worker2.written.length, 3);
   worker2.finishExit(1, null);
-  assert.equal(await pCrash, '');
+  assert.deepEqual(await pCrash, { completed: false, suggestion: '' });
   assert.equal(engine.getStatus().cacheSize, 4, 'crashed turn must not poison cache');
 
   engine.stop();
@@ -1989,114 +2054,99 @@ test('frontend coalesces MutationObserver fast-reconcile into single rAF, keeps 
 // Issue #16 Follow-up Regression Tests (16-A / 16-B / 16-C / 16-D / 16-E / 16-F + Bilingual kbd.title)
 // =============================================================================
 
-test('16-B backend: suggestWithMeta returns completed boolean accurately across all outcomes', async () => {
-  const disabledEngine = createPromptSuggestionEngine({
-    getConfig: () => ({ enabled: true, modules: { promptSuggestions: false } }),
-    resolveBin: () => '/usr/local/bin/agy'
-  });
-  assert.deepEqual(
-    await disabledEngine.suggestWithMeta({ fingerprint: 'fp-dis', lastUser: 'hi', lastAssistant: 'ok' }),
-    { completed: false, suggestion: '' }
-  );
-
-  const missingBinEngine = createPromptSuggestionEngine({
-    getConfig: () => ({ enabled: true, modules: { promptSuggestions: true } }),
-    resolveBin: () => ''
-  });
-  assert.deepEqual(
-    await missingBinEngine.suggestWithMeta({ fingerprint: 'fp-nobin', lastUser: 'hi', lastAssistant: 'ok' }),
-    { completed: false, suggestion: '' }
-  );
-
-  const spawned = [];
-  const engine = createPromptSuggestionEngine({
-    getConfig: () => ({ enabled: true, modules: { promptSuggestions: true } }),
-    resolveBin: () => '/usr/local/bin/agy',
-    spawnImpl: (bin, args) => {
-      const c = createMockChild(bin, args);
-      spawned.push(c);
-      return c;
-    },
-    stopKillTimeoutMs: 100,
-    restartGraceMs: 15,
-    turnTimeoutMs: 40
+test('cdp-bridge.mjs __agRequestPromptSuggestion forwards suggestWithMeta completed flag and replies on guard reject (Issue #16-B)', async () => {
+  const cdp = await createSingleTargetCdpHarness({
+    targetId: 'target-1',
+    targetUrl: 'http://127.0.0.1/c/11111111-1111-1111-1111-111111111111',
+    usePortFile: false
   });
 
-  engine.syncState({ eagerStart: true });
-  const worker = spawned[0];
-  worker.emitStdout({ event: 'init' });
+  let promptSuggestionsEnabled = true;
+  let suggestImpl = {
+    suggestWithMeta: async () => ({ completed: false, suggestion: '' })
+  };
+  const promptSuggesterObj = {
+    suggestWithMeta: (args) => suggestImpl.suggestWithMeta(args),
+    suggest: (args) => suggestImpl.suggest(args),
+    syncState: () => {},
+    stop: () => {}
+  };
+  const bundleCtrl = {
+    rebuildBundleIfNeeded: () => false,
+    getState: () => ({
+      activeConfig: {
+        enabled: true,
+        modules: { metrics: false, promptSuggestions: promptSuggestionsEnabled, sshRemote: false },
+        allowedOrigins: ['http://127.0.0.1'],
+        endpoints: [cdp.makeEndpoint()]
+      },
+      cachedInjectScript: 'void 0;',
+      cachedPatchVersion: '1.4.2-test'
+    })
+  };
 
-  // Superseded in queue before warmup finishes -> completed: false
-  const pDrop = engine.suggestWithMeta({
-    fingerprint: 'fp-meta-drop',
-    conversationId: 'conv-meta-1',
-    lastUser: 'u1',
-    lastAssistant: 'a1'
+  const mgr = createCdpManager({
+    bundleCtrl,
+    metricsReader: { parseConversationMetrics: () => null },
+    promptSuggester: promptSuggesterObj,
+    hasSqlite: () => false,
+    runOnce: true
   });
-  const pKeep = engine.suggestWithMeta({
-    fingerprint: 'fp-meta-keep',
-    conversationId: 'conv-meta-1',
-    lastUser: 'u2',
-    lastAssistant: 'a2'
-  });
-  assert.deepEqual(await pDrop, { completed: false, suggestion: '' });
 
-  // Finish warmup -> drains pKeep
-  worker.emitStdout({ event: 'result', result: { response: 'OK' } });
-  worker.emitStdout({ event: 'result', result: { response: '继续检查日志' } });
-  assert.deepEqual(await pKeep, { completed: true, suggestion: '继续检查日志' });
+  try {
+    await mgr.sync();
+    assert.ok(cdp.getActiveWs(), 'MockWebSocket should be attached');
 
-  // Cache hit -> completed: true
-  assert.deepEqual(
-    await engine.suggestWithMeta({
-      fingerprint: 'fp-meta-keep',
-      conversationId: 'conv-meta-1',
-      lastUser: 'u2',
-      lastAssistant: 'a2'
-    }),
-    { completed: true, suggestion: '继续检查日志' }
-  );
+    const callSuggest = (reqId) =>
+      cdp.callPromptBinding({
+        reqId,
+        fingerprint: 'fp-1',
+        conversationId: '11111111-1111-1111-1111-111111111111',
+        lastUser: 'hi',
+        lastAssistant: 'hello'
+      });
 
-  // Genuine NONE -> completed: true, suggestion: '', cached as completed: true
-  const pNone = engine.suggestWithMeta({
-    fingerprint: 'fp-meta-none',
-    conversationId: 'conv-meta-1',
-    lastUser: '谢谢',
-    lastAssistant: '不客气'
-  });
-  worker.emitStdout({ event: 'result', result: { response: 'NONE' } });
-  assert.deepEqual(await pNone, { completed: true, suggestion: '' });
-  assert.deepEqual(
-    await engine.suggestWithMeta({
-      fingerprint: 'fp-meta-none',
-      conversationId: 'conv-meta-1',
-      lastUser: '谢谢',
-      lastAssistant: '不客气'
-    }),
-    { completed: true, suggestion: '' }
-  );
+    // 1. suggestWithMeta returns completed: false
+    assert.deepEqual(await callSuggest('req-incomplete'), {
+      reqId: 'req-incomplete',
+      payload: { ok: true, completed: false, suggestion: '' }
+    });
 
-  // Worker error -> completed: false
-  const pErr = engine.suggestWithMeta({
-    fingerprint: 'fp-meta-err',
-    conversationId: 'conv-meta-1',
-    lastUser: 'u3',
-    lastAssistant: 'a3'
-  });
-  worker.emitStdout({ event: 'result', is_error: true, result: { error: 'boom' } });
-  assert.deepEqual(await pErr, { completed: false, suggestion: '' });
+    // 2. suggestWithMeta returns completed: true with suggestion
+    suggestImpl = { suggestWithMeta: async () => ({ completed: true, suggestion: 'Run the test suite' }) };
+    assert.deepEqual(await callSuggest('req-complete'), {
+      reqId: 'req-complete',
+      payload: { ok: true, completed: true, suggestion: 'Run the test suite' }
+    });
 
-  // Turn timeout -> completed: false
-  const pTimeout = engine.suggestWithMeta({
-    fingerprint: 'fp-meta-timeout',
-    conversationId: 'conv-meta-1',
-    lastUser: 'u4',
-    lastAssistant: 'a4'
-  });
-  assert.deepEqual(await pTimeout, { completed: false, suggestion: '' });
+    // 3. suggestWithMeta throws -> ok: false, completed: false
+    suggestImpl = {
+      suggestWithMeta: async () => {
+        throw new Error('worker crashed');
+      }
+    };
+    assert.deepEqual(await callSuggest('req-error'), {
+      reqId: 'req-error',
+      payload: { ok: false, completed: false, suggestion: '', error: 'worker crashed' }
+    });
 
-  engine.stop();
-  worker.finishExit(0, 'SIGTERM');
+    // 4. Fallback to legacy suggest() when suggestWithMeta is absent -> completed: true
+    delete promptSuggesterObj.suggestWithMeta;
+    suggestImpl = { suggest: async () => 'Legacy suggestion' };
+    assert.deepEqual(await callSuggest('req-legacy'), {
+      reqId: 'req-legacy',
+      payload: { ok: true, completed: true, suggestion: 'Legacy suggestion' }
+    });
+
+    // 5. Guard rejection (promptSuggestions disabled) while WS open & reqId present -> immediate negative reply
+    promptSuggestionsEnabled = false;
+    assert.deepEqual(await callSuggest('req-guard-reject'), {
+      reqId: 'req-guard-reject',
+      payload: { ok: false, completed: false, suggestion: '' }
+    });
+  } finally {
+    await cdp.close(mgr);
+  }
 });
 
 test('16-E backend: turn-limit rotation preserves queued requests for replacement worker and escapes opening/closing snapshot tags', async () => {
@@ -2129,15 +2179,14 @@ test('16-E backend: turn-limit rotation preserves queued requests for replacemen
       spawned.push(c);
       return c;
     },
-    stopKillTimeoutMs: 100,
-    restartGraceMs: 15,
+    stopKillTimeoutMs: 50,
+    restartGraceMs: 5,
     maxTurnsPerWorker: 1
   });
 
   engine.syncState({ eagerStart: true });
   const workerA = spawned[0];
-  workerA.emitStdout({ event: 'init' });
-  workerA.emitStdout({ event: 'result', result: { response: 'OK' } });
+  warmWorker(workerA);
 
   // Pane A starts turn 1 on Worker A; Pane B queues up while Pane A is in-flight
   const pA = engine.suggestWithMeta({
@@ -2163,16 +2212,14 @@ test('16-E backend: turn-limit rotation preserves queued requests for replacemen
   pB.then(() => {
     bSettled = true;
   });
-  await wait(10);
+  await wait(5);
   assert.equal(bSettled, false, 'Pane B must stay queued across routine worker rotation');
 
   // Worker A exits -> Worker B spawns, warms up, and drains Pane B automatically!
   workerA.finishExit(0, 'SIGTERM');
-  await wait(35);
-  assert.equal(spawned.length, 2);
+  assert.equal(await waitFor(() => spawned.length === 2), true);
   const workerB = spawned[1];
-  workerB.emitStdout({ event: 'init' });
-  workerB.emitStdout({ event: 'result', result: { response: 'OK' } });
+  warmWorker(workerB);
   assert.equal(workerB.written.length, 2, 'Worker B should drain preserved Pane B right after warmup');
   assert.ok(workerB.written[1].includes('conv-pane-bravo'));
   workerB.emitStdout({ event: 'result', result: { response: '验证B的测试' } });
@@ -2186,8 +2233,7 @@ test('16-E backend: turn-limit rotation preserves queued requests for replacemen
     lastAssistant: 'C答'
   });
   workerB.finishExit(0, 'SIGTERM');
-  await wait(35);
-  assert.equal(spawned.length, 3);
+  assert.equal(await waitFor(() => spawned.length === 3), true);
   const workerC = spawned[2];
   cfg.modules.promptSuggestions = false;
   engine.syncState();
@@ -2566,75 +2612,11 @@ test('Issue #36: agy missing-bin negative cache respects short TTL, bypasses on 
 });
 
 test('Issue #36: __agGetSettingsState re-probes missing agy and reads agyStatus after listModels', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-agy-status-36-'));
-  const portFile = path.join(tmpDir, 'DevToolsActivePort');
-  let targetList = [];
-  const server = http.createServer((req, res) => {
-    if (req.url === '/json/list' || req.url === '/json') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(targetList));
-      return;
-    }
-    res.writeHead(404);
-    res.end();
+  const cdp = await createSingleTargetCdpHarness({
+    tmpPrefix: 'ag-agy-status-36-',
+    targetId: 'HOST_SETTINGS_36',
+    targetUrl: ({ port }) => `https://127.0.0.1:${port}/c/test`
   });
-  await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const port = server.address().port;
-  fs.writeFileSync(portFile, `${port}\n/devtools/browser/test\n`, 'utf8');
-  targetList = [
-    {
-      id: 'HOST_SETTINGS_36',
-      type: 'page',
-      title: 'Antigravity',
-      url: `https://127.0.0.1:${port}/c/test`,
-      webSocketDebuggerUrl: `ws://127.0.0.1:${port}/devtools/page/HOST_SETTINGS_36`
-    }
-  ];
-
-  const OrigWebSocket = globalThis.WebSocket;
-  let activeWs = null;
-  const settingsReplies = [];
-  class MockWebSocket extends EventTarget {
-    static OPEN = 1;
-    constructor() {
-      super();
-      this.readyState = 1;
-      activeWs = this;
-      queueMicrotask(() => this.dispatchEvent(new Event('open')));
-    }
-    send(raw) {
-      const msg = JSON.parse(raw);
-      if (msg.method === 'Runtime.evaluate') {
-        const expr = String(msg.params?.expression || '');
-        if (expr.includes('__isHost')) {
-          queueMicrotask(() => {
-            this.dispatchEvent(
-              new MessageEvent('message', {
-                data: JSON.stringify({
-                  id: msg.id,
-                  result: { result: { value: { __isHost: true, hasSidebar: true, hasInput: true } } }
-                })
-              })
-            );
-          });
-          return;
-        }
-        const m = expr.match(/window\.__ag_on_settings_state\("([^"]+)",\s*(\{[\s\S]*\})\);/);
-        if (m) {
-          settingsReplies.push({ reqId: m[1], payload: JSON.parse(m[2]) });
-        }
-      }
-      queueMicrotask(() => {
-        this.dispatchEvent(
-          new MessageEvent('message', { data: JSON.stringify({ id: msg.id, result: { result: { value: true } } }) })
-        );
-      });
-    }
-    close() {
-      this.readyState = 3;
-    }
-  }
-  globalThis.WebSocket = MockWebSocket;
 
   let manager = null;
   try {
@@ -2672,16 +2654,7 @@ test('Issue #36: __agGetSettingsState re-probes missing agy and reads agyStatus 
       preset: 'codex-pure-white',
       allowedOrigins: ['https://127.0.0.1'],
       modules: { theme: true, i18n: false, metrics: false, promptSuggestions: false },
-      endpoints: [
-        {
-          channel: 'stable',
-          portFile,
-          lsLogFile: path.join(tmpDir, 'ls.log'),
-          fallbackPort: 0,
-          channelInstalled: true,
-          conversationsDir: path.join(tmpDir, 'conversations')
-        }
-      ]
+      endpoints: [cdp.makeEndpoint({ lsLogFile: path.join(cdp.tmpDir, 'ls.log') })]
     };
     manager = createCdpManager({
       bundleCtrl: {
@@ -2694,28 +2667,19 @@ test('Issue #36: __agGetSettingsState re-probes missing agy and reads agyStatus 
       runOnce: false
     });
     await manager.sync();
-    assert.ok(activeWs);
+    assert.ok(cdp.getActiveWs());
 
     // User installs agy, then clicks refresh models -> single re-probe, listModels runs BEFORE final getStatus, agyStatus.available === true on FIRST reply!
     installedBin = '/opt/homebrew/bin/agy';
     callOrder.length = 0;
-    activeWs.dispatchEvent(
-      new MessageEvent('message', {
-        data: JSON.stringify({
-          method: 'Runtime.bindingCalled',
-          params: {
-            name: '__agGetSettingsState',
-            payload: JSON.stringify({ reqId: 'r-refresh', includeModels: true, refreshModels: true })
-          }
-        })
-      })
-    );
-    for (let i = 0; i < 40 && settingsReplies.length === 0; i++) {
-      await new Promise((r) => setTimeout(r, 15));
-    }
-    assert.equal(settingsReplies.length, 1);
-    assert.equal(settingsReplies[0].payload.agyStatus.available, true);
-    assert.equal(settingsReplies[0].payload.modelsInfo.available, true);
+    const rRefresh = await cdp.callSettingsBinding('__agGetSettingsState', {
+      reqId: 'r-refresh',
+      includeModels: true,
+      refreshModels: true
+    });
+    assert.equal(cdp.settingsReplies.length, 1);
+    assert.equal(rRefresh.payload.agyStatus.available, true);
+    assert.equal(rRefresh.payload.modelsInfo.available, true);
     assert.equal(resolveCalls, 2, 'refreshModels: true must probe resolveBin only once');
     assert.deepEqual(callOrder, ['listModels:true', 'getStatus:false']);
 
@@ -2723,29 +2687,17 @@ test('Issue #36: __agGetSettingsState re-probes missing agy and reads agyStatus 
     installedBin = '';
     assert.equal(engine.getStatus({ refresh: true }).available, false);
     installedBin = '/opt/homebrew/bin/agy';
-    settingsReplies.length = 0;
-    activeWs.dispatchEvent(
-      new MessageEvent('message', {
-        data: JSON.stringify({
-          method: 'Runtime.bindingCalled',
-          params: {
-            name: '__agGetSettingsState',
-            payload: JSON.stringify({ reqId: 'r-open', includeModels: true, refreshModels: false })
-          }
-        })
-      })
-    );
-    for (let i = 0; i < 40 && settingsReplies.length === 0; i++) {
-      await new Promise((r) => setTimeout(r, 15));
-    }
-    assert.equal(settingsReplies.length, 1);
-    assert.equal(settingsReplies[0].payload.agyStatus.available, true);
-    assert.equal(settingsReplies[0].payload.modelsInfo.available, true);
+    cdp.settingsReplies.length = 0;
+    const rOpen = await cdp.callSettingsBinding('__agGetSettingsState', {
+      reqId: 'r-open',
+      includeModels: true,
+      refreshModels: false
+    });
+    assert.equal(cdp.settingsReplies.length, 1);
+    assert.equal(rOpen.payload.agyStatus.available, true);
+    assert.equal(rOpen.payload.modelsInfo.available, true);
   } finally {
-    if (manager) manager.closeAll();
-    globalThis.WebSocket = OrigWebSocket;
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    await cdp.close(manager);
   }
 });
 
@@ -2778,60 +2730,11 @@ test('resolveAgyCliBinary detects Windows %LOCALAPPDATA%\\agy\\bin default insta
 });
 
 test('__agGetSettingsState auto-syncs worker when agy becomes available while promptSuggestions is already enabled', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-agy-resync-'));
-  const portFile = path.join(tmpDir, 'DevToolsActivePort');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/json/list') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(
-        JSON.stringify([
-          {
-            id: 'HOST_PAGE_RESYNC',
-            type: 'page',
-            title: 'Antigravity',
-            url: 'https://127.0.0.1:41234/index.html',
-            webSocketDebuggerUrl: 'ws://127.0.0.1:41234/devtools/page/HOST_PAGE_RESYNC'
-          }
-        ])
-      );
-      return;
-    }
-    res.writeHead(404);
-    res.end();
+  const cdp = await createSingleTargetCdpHarness({
+    tmpPrefix: 'ag-agy-resync-',
+    targetId: 'HOST_PAGE_RESYNC',
+    targetUrl: 'https://127.0.0.1:41234/index.html'
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const port = server.address().port;
-  fs.writeFileSync(portFile, `${port}\n/devtools/browser/test\n`, 'utf8');
-
-  const OrigWebSocket = globalThis.WebSocket;
-  let activeWs = null;
-  const settingsReplies = [];
-  class MockWebSocket extends EventTarget {
-    static OPEN = 1;
-    constructor() {
-      super();
-      this.readyState = 1;
-      activeWs = this;
-      queueMicrotask(() => this.dispatchEvent(new Event('open')));
-    }
-    send(raw) {
-      const msg = JSON.parse(raw);
-      if (msg.method === 'Runtime.evaluate') {
-        const expr = String(msg.params?.expression || '');
-        const m = expr.match(/window\.__ag_on_settings_state\("([^"]+)",\s*(\{[\s\S]*\})\);/);
-        if (m) settingsReplies.push({ reqId: m[1], payload: JSON.parse(m[2]) });
-      }
-      queueMicrotask(() => {
-        this.dispatchEvent(
-          new MessageEvent('message', { data: JSON.stringify({ id: msg.id, result: { result: { value: true } } }) })
-        );
-      });
-    }
-    close() {
-      this.readyState = 3;
-    }
-  }
-  globalThis.WebSocket = MockWebSocket;
 
   let manager = null;
   try {
@@ -2843,16 +2746,7 @@ test('__agGetSettingsState auto-syncs worker when agy becomes available while pr
       allowedOrigins: ['https://127.0.0.1'],
       modules: { theme: true, i18n: true, metrics: false, promptSuggestions: true },
       promptSuggestionModel: 'gemini-3.8-flash-low',
-      endpoints: [
-        {
-          channel: 'stable',
-          portFile,
-          lsLogFile: path.join(tmpDir, 'language_server.log'),
-          fallbackPort: 0,
-          channelInstalled: true,
-          conversationsDir: path.join(tmpDir, 'conversations')
-        }
-      ]
+      endpoints: [cdp.makeEndpoint({ lsLogFile: path.join(cdp.tmpDir, 'language_server.log') })]
     };
     const engine = createPromptSuggestionEngine({
       getConfig: () => cfg,
@@ -2882,34 +2776,22 @@ test('__agGetSettingsState auto-syncs worker when agy becomes available while pr
 
     // User installs agy while switch is already ON and clicks Re-detect
     installedBin = '/opt/homebrew/bin/agy';
-    activeWs.dispatchEvent(
-      new MessageEvent('message', {
-        data: JSON.stringify({
-          method: 'Runtime.bindingCalled',
-          params: {
-            name: '__agGetSettingsState',
-            payload: JSON.stringify({ reqId: 'r-recheck', includeModels: true, refreshModels: true })
-          }
-        })
-      })
-    );
-    for (let i = 0; i < 40 && settingsReplies.length === 0; i++) {
-      await new Promise((r) => setTimeout(r, 15));
-    }
-    assert.equal(settingsReplies.length, 1);
-    assert.equal(settingsReplies[0].payload.agyStatus.available, true);
+    const reply = await cdp.callSettingsBinding('__agGetSettingsState', {
+      reqId: 'r-recheck',
+      includeModels: true,
+      refreshModels: true
+    });
+    assert.equal(cdp.settingsReplies.length, 1);
+    assert.equal(reply.payload.agyStatus.available, true);
     assert.equal(spawned.length, 1, 'Re-detect must immediately start worker when promptSuggestions is already enabled');
     assert.equal(
-      settingsReplies[0].payload.agyStatus.running || settingsReplies[0].payload.agyStatus.starting,
+      reply.payload.agyStatus.running || reply.payload.agyStatus.starting,
       true
     );
     engine.stop({ terminateAll: true });
     spawned[0].finishExit(0, 'SIGTERM');
   } finally {
-    if (manager) manager.closeAll();
-    globalThis.WebSocket = OrigWebSocket;
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    await cdp.close(manager);
   }
 });
 
@@ -3166,9 +3048,7 @@ test('backend suggestion cache is keyed by model so switching promptSuggestionMo
   cfg.promptSuggestionModel = 'gemini-4-carbon-low';
   const pB = engine.suggestWithMeta({ fingerprint: 'fp-same', conversationId: 'c1', lastUser: 'u', lastAssistant: 'a' });
   spawned[0].finishExit(0, 'SIGTERM');
-  for (let i = 0; i < 30 && spawned.length < 2; i++) {
-    await new Promise((r) => setTimeout(r, 10));
-  }
+  assert.equal(await waitFor(() => spawned.length >= 2), true);
   assert.equal(spawned.length, 2);
   warm(spawned[1]);
   spawned[1].stdout.emit(

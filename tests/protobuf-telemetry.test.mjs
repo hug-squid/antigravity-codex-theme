@@ -8,6 +8,15 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 
+import {
+  encodeVarint,
+  pbVarintField,
+  pbBytesField,
+  pbStringField,
+  pbMessageField,
+  pbPackedVarints
+} from './helpers/protobuf-builder.mjs';
+
 process.env.AG_DAEMON_LIBRARY = '1';
 
 const {
@@ -28,50 +37,29 @@ const {
   buildTurnSummaries
 } = await import('../core/daemon/telemetry-renderer.mjs');
 
-function encodeVarint(num) {
-  const bytes = [];
-  let n = BigInt(num);
-  while (n >= 0x80n) {
-    bytes.push(Number((n & 0x7fn) | 0x80n));
-    n >>= 7n;
-  }
-  bytes.push(Number(n));
-  return Buffer.from(bytes);
-}
-
-function fieldVarint(fn, val) {
-  return Buffer.concat([encodeVarint((fn << 3) | 0), encodeVarint(val)]);
-}
-
-function fieldBytes(fn, bufOrStr) {
-  const buf = Buffer.isBuffer(bufOrStr) ? bufOrStr : Buffer.from(String(bufOrStr), 'utf8');
-  return Buffer.concat([encodeVarint((fn << 3) | 2), encodeVarint(buf.length), buf]);
-}
-
 test('parseGenMetadataRow decodes token usage, TTFT, streaming duration, model name, and step indices', () => {
   const usage = Buffer.concat([
-    fieldVarint(2, 2400),
-    fieldVarint(3, 600),
-    fieldVarint(4, 150),
-    fieldVarint(5, 18000),
-    fieldVarint(9, 250),
-    fieldVarint(10, 350)
+    pbVarintField(2, 2400),
+    pbVarintField(3, 600),
+    pbVarintField(4, 150),
+    pbVarintField(5, 18000),
+    pbVarintField(9, 250),
+    pbVarintField(10, 350)
   ]);
-  const ctxMeta = fieldVarint(4, 512000);
-  const chatStart = fieldBytes(10, ctxMeta);
-  const ttft = Buffer.concat([fieldVarint(1, 1), fieldVarint(2, 250000000)]);
-  const stream = Buffer.concat([fieldVarint(1, 2), fieldVarint(2, 500000000)]);
-  const meta17 = Buffer.concat([fieldVarint(5, 1), fieldBytes(3, 'Model unavailable')]);
+  const ctxMeta = pbVarintField(4, 512000);
+  const chatStart = pbBytesField(10, ctxMeta);
+  const ttft = Buffer.concat([pbVarintField(1, 1), pbVarintField(2, 250000000)]);
+  const stream = Buffer.concat([pbVarintField(1, 2), pbVarintField(2, 500000000)]);
+  const meta17 = Buffer.concat([pbVarintField(5, 1), pbStringField(3, 'Model unavailable')]);
   const chat = Buffer.concat([
-    fieldBytes(4, usage),
-    fieldBytes(9, chatStart),
-    fieldBytes(11, ttft),
-    fieldBytes(12, stream),
-    fieldBytes(21, 'Gemini 4 Hydrogen (XHigh)'),
-    fieldBytes(17, meta17)
+    pbBytesField(4, usage),
+    pbBytesField(9, chatStart),
+    pbBytesField(11, ttft),
+    pbBytesField(12, stream),
+    pbStringField(21, 'Gemini 4 Hydrogen (XHigh)'),
+    pbBytesField(17, meta17)
   ]);
-  const packedSteps = Buffer.concat([encodeVarint(14), encodeVarint(16), encodeVarint(15)]);
-  const top = Buffer.concat([fieldBytes(1, chat), fieldBytes(2, packedSteps)]);
+  const top = Buffer.concat([pbBytesField(1, chat), pbPackedVarints(2, [14, 16, 15])]);
 
   const parsed = parseGenMetadataRow({ idx: 7, data: top });
   assert.equal(parsed.idx, 7);
@@ -100,11 +88,11 @@ test('extractMaxStepIdx handles both single varint and packed varint buffer', ()
 
 test('extractStep17Message extracts clean error leaf string and strips trailing UUID artifacts', () => {
   const uuid = 'a1a51091-fd1b-437d-a034-e4dbc428c4ca-17';
-  const innerErr = Buffer.concat([
-    fieldBytes(1, 'API error: TLS handshake timeout'),
-    fieldBytes(2, uuid)
-  ]);
-  const payload = fieldBytes(1, innerErr);
+  const payload = pbMessageField(
+    1,
+    pbStringField(1, 'API error: TLS handshake timeout'),
+    pbStringField(2, uuid)
+  );
   const leaves = extractProtoLeafStrings(payload);
   assert.ok(leaves.includes('API error: TLS handshake timeout'));
   assert.ok(!leaves.some((s) => s.includes(uuid)));
@@ -339,11 +327,31 @@ test('formatTurnModelName and buildTurnSummaries produce per-model byModel break
 
 test('50-telemetry-ui formatTurnBadgeData renders escaped per-model breakdown only for multi-model turns', () => {
   const src = fs.readFileSync(new URL('../core/runtime/50-telemetry-ui.js', import.meta.url), 'utf8');
-  const start = src.indexOf('function formatTurnBadgeData(t)');
-  const end = src.indexOf('let activeTurnBadgeEl = null;', start);
-  assert.ok(start > 0 && end > start, 'formatTurnBadgeData block must exist');
-  const fnSrc = src.slice(start, end);
   const ctx = {
+    window: {
+      addEventListener() {},
+      removeEventListener() {},
+      __ag_cleanup_fns: []
+    },
+    document: {
+      hidden: false,
+      getElementById() {
+        return null;
+      },
+      querySelectorAll() {
+        return [];
+      },
+      addEventListener() {},
+      removeEventListener() {}
+    },
+    MODULES: { metrics: true },
+    IS_SWARM_PLUGIN_FRAME: false,
+    ENABLED: true,
+    SELECTORS: { inputBoxId: 'antigravity.agentSidePanelInputBox' },
+    setInterval: () => 0,
+    clearInterval: () => {},
+    setTimeout: () => 0,
+    clearTimeout: () => {},
     escapeStatusHtml: (s) =>
       String(s ?? '')
         .replace(/&/g, '&amp;')
@@ -352,7 +360,9 @@ test('50-telemetry-ui formatTurnBadgeData renders escaped per-model breakdown on
         .replace(/"/g, '&quot;')
   };
   vm.createContext(ctx);
-  const formatTurnBadgeData = vm.runInContext(`(${fnSrc})`, ctx);
+  vm.runInContext(`${src}\nthis.__exports = { formatTurnBadgeData };`, ctx);
+  const { formatTurnBadgeData } = ctx.__exports;
+  assert.equal(typeof formatTurnBadgeData, 'function');
 
   const single = formatTurnBadgeData({
     model: 'Gemini 4 Carbon (Medium)',

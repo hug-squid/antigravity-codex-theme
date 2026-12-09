@@ -113,6 +113,93 @@ test('analytics-only installs keep their SQLite parser and quota UI while other 
   assert.ok(!metricsExcluded.includes('daemon/protobuf.mjs'));
 });
 
+function createBundleVmSandbox() {
+  const docAttrs = new Map();
+  const headChildren = [];
+  const headEl = {
+    appendChild(el) {
+      el.parentNode = headEl;
+      headChildren.push(el);
+    },
+    insertBefore(el, ref) {
+      const idx = headChildren.indexOf(ref);
+      if (idx !== -1) headChildren.splice(idx, 0, el);
+      else headChildren.push(el);
+      el.parentNode = headEl;
+    }
+  };
+  const bodyEl = {
+    classList: { contains: () => false },
+    style: { removeProperty() {} }
+  };
+  const fakeDocument = {
+    head: headEl,
+    body: bodyEl,
+    hidden: false,
+    documentElement: {
+      style: { colorScheme: 'light', removeProperty() {} },
+      setAttribute: (k, v) => docAttrs.set(k, v),
+      getAttribute: (k) => docAttrs.get(k) ?? null,
+      removeAttribute: (k) => docAttrs.delete(k)
+    },
+    getElementById(id) {
+      return headChildren.find((el) => el.id === id) || null;
+    },
+    createElement(tag) {
+      const el = {
+        tagName: tag.toUpperCase(),
+        id: '',
+        textContent: '',
+        style: {},
+        setAttribute() {},
+        getAttribute() { return null; },
+        removeAttribute() {},
+        hasAttribute() { return false; },
+        addEventListener() {},
+        querySelector: () => null,
+        remove() {
+          const idx = headChildren.indexOf(el);
+          if (idx !== -1) headChildren.splice(idx, 1);
+          el.parentNode = null;
+        }
+      };
+      return el;
+    },
+    getElementsByTagName: (t) => (t === 'head' ? [headEl] : []),
+    querySelector: () => null,
+    querySelectorAll: () => [],
+    createTreeWalker: () => ({ nextNode: () => false }),
+    addEventListener() {},
+    removeEventListener() {}
+  };
+
+  const fakeWindow = {
+    location: { pathname: '/', href: 'http://127.0.0.1/', search: '' },
+    navigator: { platform: 'MacIntel', onLine: true },
+    history: { pushState() {}, replaceState() {} },
+    addEventListener() {},
+    removeEventListener() {},
+    setInterval: () => 1,
+    clearInterval() {},
+    setTimeout: () => 1,
+    clearTimeout() {},
+    requestAnimationFrame: () => 1,
+    getComputedStyle: () => ({ getPropertyValue: () => '' })
+  };
+  fakeWindow.top = fakeWindow;
+  fakeWindow.window = fakeWindow;
+  fakeWindow.document = fakeDocument;
+  fakeWindow.localStorage = { getItem: () => null, setItem() {} };
+  fakeWindow.Storage = { prototype: fakeWindow.localStorage };
+  fakeWindow.NodeFilter = { SHOW_ELEMENT: 1, SHOW_TEXT: 4, FILTER_ACCEPT: 1, FILTER_REJECT: 2, FILTER_SKIP: 3 };
+  fakeWindow.MutationObserver = class {
+    observe() {}
+    disconnect() {}
+  };
+
+  return { fakeWindow, docAttrs, headChildren };
+}
+
 test('Assembled partial runtime bundles execute without ReferenceError when optional parts are omitted', () => {
   const runtimeDir = path.join(ROOT_DIR, 'core', 'runtime');
   const readPart = (name) => fs.readFileSync(path.join(runtimeDir, name), 'utf8');
@@ -156,83 +243,7 @@ test('Assembled partial runtime bundles execute without ReferenceError when opti
   ];
 
   for (const sc of scenarios) {
-    const styleEl = { id: 'ag-codex-theme', textContent: '', parentNode: null, remove() {} };
-    const docAttrs = new Map();
-    const headChildren = [];
-    const headEl = {
-      appendChild(el) {
-        el.parentNode = headEl;
-        headChildren.push(el);
-      }
-    };
-    const bodyEl = {
-      classList: { contains: () => false },
-      style: { removeProperty() {} }
-    };
-    const fakeDocument = {
-      head: headEl,
-      body: bodyEl,
-      hidden: false,
-      documentElement: {
-        style: { colorScheme: 'light', removeProperty() {} },
-        setAttribute: (k, v) => docAttrs.set(k, v),
-        getAttribute: (k) => docAttrs.get(k) ?? null,
-        removeAttribute: (k) => docAttrs.delete(k)
-      },
-      getElementById(id) {
-        return headChildren.find((el) => el.id === id) || null;
-      },
-      createElement(tag) {
-        const el = {
-          tagName: tag.toUpperCase(),
-          id: '',
-          textContent: '',
-          style: {},
-          setAttribute() {},
-          getAttribute() { return null; },
-          removeAttribute() {},
-          hasAttribute() { return false; },
-          addEventListener() {},
-          querySelector: () => null,
-          remove() {
-            const idx = headChildren.indexOf(el);
-            if (idx !== -1) headChildren.splice(idx, 1);
-            el.parentNode = null;
-          }
-        };
-        return el;
-      },
-      getElementsByTagName: (t) => (t === 'head' ? [headEl] : []),
-      querySelector: () => null,
-      querySelectorAll: () => [],
-      createTreeWalker: () => ({ nextNode: () => false }),
-      addEventListener() {},
-      removeEventListener() {}
-    };
-
-    const fakeWindow = {
-      location: { pathname: '/', href: 'http://127.0.0.1/', search: '' },
-      navigator: { platform: 'MacIntel', onLine: true },
-      history: { pushState() {}, replaceState() {} },
-      addEventListener() {},
-      removeEventListener() {},
-      setInterval: () => 1,
-      clearInterval() {},
-      setTimeout: () => 1,
-      clearTimeout() {},
-      requestAnimationFrame: () => 1
-    };
-    fakeWindow.top = fakeWindow;
-    fakeWindow.window = fakeWindow;
-    fakeWindow.document = fakeDocument;
-    fakeWindow.localStorage = { getItem: () => null, setItem() {} };
-    fakeWindow.Storage = { prototype: fakeWindow.localStorage };
-    fakeWindow.NodeFilter = { SHOW_ELEMENT: 1, SHOW_TEXT: 4, FILTER_ACCEPT: 1, FILTER_REJECT: 2, FILTER_SKIP: 3 };
-    fakeWindow.MutationObserver = class {
-      observe() {}
-      disconnect() {}
-    };
-
+    const { fakeWindow, docAttrs, headChildren } = createBundleVmSandbox();
     const code = sc.parts.map(readPart).join('\n');
     const boot = {
       version: '1.0.0-test',
@@ -267,41 +278,115 @@ test('Assembled partial runtime bundles execute without ReferenceError when opti
   }
 });
 
-test('core/daemon.mjs loads cleanly in a minimal sparse copy without metrics files', async () => {
+test('10-guards.js handlers are present in full bundle and absent in --without fixes bundle', () => {
+  const runtimeDir = path.join(ROOT_DIR, 'core', 'runtime');
+  const allParts = fs
+    .readdirSync(runtimeDir)
+    .filter((f) => f.endsWith('.js'))
+    .sort();
+
+  const buildBundleCode = (selection) => {
+    const excluded = new Set(getExcludedCoreRelPaths(selection.selected));
+    const includedParts = allParts.filter((f) => !excluded.has(`runtime/${f}`));
+    return {
+      includedParts,
+      code: includedParts.map((f) => fs.readFileSync(path.join(runtimeDir, f), 'utf8')).join('\n')
+    };
+  };
+
+  const fullSel = parseFeatureSelection();
+  const fullBundle = buildBundleCode(fullSel);
+  assert.ok(fullBundle.includedParts.includes('10-guards.js'));
+  assert.ok(fullBundle.code.includes('window.__ag_settings_click_fn = (e) =>'));
+  assert.ok(fullBundle.code.includes('window.__ag_zoom_keydown_fn = (e) =>'));
+
+  const fullVm = createBundleVmSandbox();
+  const fullSandbox = {
+    ...fullVm.fakeWindow,
+    URL,
+    __AG_BOOT_PAYLOAD__: {
+      version: '1.0.0-full',
+      platform: 'darwin',
+      enabled: true,
+      preset: 'codex-pure-white',
+      cssText: 'body {}',
+      modules: fullSel.modulesPatch,
+      userConfig: { modules: fullSel.modulesPatch }
+    }
+  };
+  fullSandbox.window = fullSandbox;
+  fullSandbox.top = fullSandbox;
+  vm.createContext(fullSandbox);
+  vm.runInContext(`const __AG_BOOT_PAYLOAD__ = globalThis.__AG_BOOT_PAYLOAD__;\n${fullBundle.code}`, fullSandbox);
+  assert.equal(typeof fullSandbox.__ag_settings_click_fn, 'function');
+  assert.equal(typeof fullSandbox.__ag_zoom_keydown_fn, 'function');
+  assert.equal(fullSandbox.__ag_settings_guard_installed, true);
+  assert.equal(fullSandbox.__ag_zoom_guard_installed, true);
+
+  const withoutFixesSel = parseFeatureSelection({ withoutArg: 'fixes' });
+  const withoutFixesBundle = buildBundleCode(withoutFixesSel);
+  assert.equal(withoutFixesBundle.includedParts.includes('10-guards.js'), false);
+  assert.equal(withoutFixesBundle.code.includes('window.__ag_settings_click_fn = (e) =>'), false);
+  assert.equal(withoutFixesBundle.code.includes('window.__ag_zoom_keydown_fn = (e) =>'), false);
+
+  const noFixesVm = createBundleVmSandbox();
+  const noFixesSandbox = {
+    ...noFixesVm.fakeWindow,
+    URL,
+    __AG_BOOT_PAYLOAD__: {
+      version: '1.0.0-nofixes',
+      platform: 'darwin',
+      enabled: true,
+      preset: 'codex-pure-white',
+      cssText: 'body {}',
+      modules: withoutFixesSel.modulesPatch,
+      userConfig: { modules: withoutFixesSel.modulesPatch }
+    }
+  };
+  noFixesSandbox.window = noFixesSandbox;
+  noFixesSandbox.top = noFixesSandbox;
+  vm.createContext(noFixesSandbox);
+  vm.runInContext(`const __AG_BOOT_PAYLOAD__ = globalThis.__AG_BOOT_PAYLOAD__;\n${withoutFixesBundle.code}`, noFixesSandbox);
+  assert.equal(noFixesSandbox.__ag_settings_click_fn, undefined);
+  assert.equal(noFixesSandbox.__ag_zoom_keydown_fn, undefined);
+  assert.equal(noFixesSandbox.__ag_settings_guard_installed, undefined);
+  assert.equal(noFixesSandbox.__ag_zoom_guard_installed, undefined);
+});
+
+test('core/daemon.mjs loads cleanly in --only theme,i18n sparse copy without loading node:sqlite or emitting ExperimentalWarning', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-sparse-test-'));
   try {
-    const coreDst = path.join(tmpDir, 'core');
-    fs.mkdirSync(path.join(coreDst, 'daemon'), { recursive: true });
-    fs.mkdirSync(path.join(coreDst, 'runtime'), { recursive: true });
-    fs.mkdirSync(path.join(tmpDir, 'user'), { recursive: true });
-    for (const rel of [
-      'core/daemon.mjs',
-      'core/shared.mjs',
-      'core/daemon/paths.mjs',
-      'core/daemon/cdp-bridge.mjs',
-      'core/daemon/cdp-relaunch.mjs',
-      'core/i18n.json',
-      'core/runtime/00-head.js',
-      'core/runtime/60-i18n-engine.js',
-      'core/runtime/90-tail.js',
-      'user/config.json'
-    ]) {
-      fs.copyFileSync(path.join(ROOT_DIR, rel), path.join(tmpDir, rel));
+    const sparseSel = parseFeatureSelection({ onlyArg: 'theme,i18n' });
+    const sparsePaths = getSparseCheckoutPaths(sparseSel.selected);
+    for (const rel of sparsePaths) {
+      const cleanRel = rel.replace(/^\/+/, '');
+      const src = path.join(ROOT_DIR, cleanRel);
+      const dst = path.join(tmpDir, cleanRel);
+      if (!fs.existsSync(src)) continue;
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.cpSync(src, dst, { recursive: true });
     }
-    const { execFileSync } = await import('node:child_process');
+    const { spawnSync } = await import('node:child_process');
     const { pathToFileURL } = await import('node:url');
-    const out = execFileSync(
+    const childEnv = { ...process.env, AG_DAEMON_LIBRARY: '1' };
+    if (childEnv.NODE_OPTIONS) {
+      childEnv.NODE_OPTIONS = childEnv.NODE_OPTIONS.replace(/--disable-warning=\S+/g, '').trim();
+    }
+    const res = spawnSync(
       process.execPath,
       [
         '--input-type=module',
         '-e',
-        `process.env.AG_DAEMON_LIBRARY = '1'; const m = await import(${JSON.stringify(
-          pathToFileURL(path.join(coreDst, 'daemon.mjs')).href
+        `const m = await import(${JSON.stringify(
+          pathToFileURL(path.join(tmpDir, 'core', 'daemon.mjs')).href
         )}); console.log(JSON.stringify({ ok: true, emptyParse: m.parseConversationMetrics('x', '.') }));`
       ],
-      { encoding: 'utf8' }
+      { encoding: 'utf8', env: childEnv }
     );
-    const parsed = JSON.parse(out.trim());
+    assert.equal(res.status, 0, `sparse daemon import failed: ${res.stderr}`);
+    assert.equal(res.stderr.includes('SQLite is an experimental feature'), false, `unexpected SQLite ExperimentalWarning on stderr: ${res.stderr}`);
+    assert.equal(res.stderr.includes('ExperimentalWarning'), false, `unexpected ExperimentalWarning on stderr: ${res.stderr}`);
+    const parsed = JSON.parse(res.stdout.trim());
     assert.equal(parsed.ok, true);
     assert.equal(parsed.emptyParse, null);
   } finally {

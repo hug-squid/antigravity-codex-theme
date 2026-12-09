@@ -485,7 +485,7 @@ test('percentage helper, Redux titles, workspace enrichment and fallback', () =>
   assert.equal(h.sandbox.usageAnalyticsChatInfo({ id: 'missing' }, h.state, 'Untitled chat').title, 'Untitled chat');
 });
 
-test('v7 single-page UI renders 5 KPIs, quota strip, trend/heatmap toggles, 4 donuts, and interactive request logs', async () => {
+test('single-page analytics UI renders summary cards, quota strip, trend/heatmap toggles, donut charts, and interactive request logs', async () => {
   const h = harness({ zh: true });
   h.sandbox.__ag_get_quota_snapshot = () => ({
     fetchedAtMs: Date.now(),
@@ -516,7 +516,7 @@ test('v7 single-page UI renders 5 KPIs, quota strip, trend/heatmap toggles, 4 do
   };
   await reply();
 
-  // 5 KPI cards, quota strip (active Claude first with paused 5h + 0% 7d), trend chart, heatmap, 4 donuts, request logs
+  // Summary cards, quota strip (active Claude first with paused 5h + 0% 7d), trend chart, heatmap, donut charts, request logs
   for (const token of ['总 Token', '输入 Token', '输出 Token', '缓存 Token', '缓存命中率', '5 小时 (暂停)', '每日趋势', '分时活跃', '模型分布', '项目分布', '推理强度分布', 'Token 构成', '详细记录', 'Moonshot', 'Plan the migration', '429']) {
     assert.ok(pane.innerHTML.includes(token), 'Pane includes ' + token);
   }

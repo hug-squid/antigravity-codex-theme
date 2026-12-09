@@ -13,8 +13,12 @@ import {
   terminateDaemonPids
 } from '../core/shared.mjs';
 import {
+  SERVICE_IDS,
   isRunningInsideManagedService,
-  stopRunningDaemonProcesses
+  stopRunningDaemonProcesses,
+  registerSystemService,
+  restartSystemService,
+  uninstallSystemService
 } from '../core/installer/service.mjs';
 import { acquireDaemonPidLock, createCdpManager } from '../core/daemon/cdp-bridge.mjs';
 
@@ -448,50 +452,403 @@ test('getDaemonPidCandidateDirs deduplicates candidate temp directories across p
   assert.deepEqual(macDirs, ['/var/folders/xx/T', '/tmp']);
 });
 
-test('service.mjs stops active services before process sweeping on install, restart, and uninstall', () => {
-  const src = fs.readFileSync(new URL('../core/installer/service.mjs', import.meta.url), 'utf8');
+function createServiceTestHarness(platform, overrides = {}) {
+  const targetPath = platform === 'win32' ? path.win32 : path.posix;
+  const homeDir = platform === 'win32' ? 'C:\\Users\\Alice' : '/home/alice';
+  const targetDir = targetPath.join(homeDir, '.gemini', 'antigravity', 'codex-theme');
+  const wrapperDaemon = targetPath.join(targetDir, SERVICE_IDS.wrapperFileName);
+  const realDaemon = targetPath.join(targetDir, 'core', 'daemon.mjs');
+  const tmpDir = platform === 'win32' ? 'C:\\Temp' : '/tmp/ag-test-pids';
+  const files = new Map(overrides.initialFiles || []);
+  const events = [];
 
-  const regBody = src.slice(src.indexOf('export function registerSystemService'), src.indexOf('export function restartSystemService'));
-  assert.ok(
-    regBody.indexOf('stopActiveSystemService()') !== -1 &&
-      regBody.indexOf('stopActiveSystemService()') < regBody.indexOf('stopRunningDaemonProcesses()'),
-    'registerSystemService must stop active system service before sweeping daemon processes'
-  );
-  assert.match(
-    regBody,
-    /systemctl --user enable --now \$\{SERVICE_IDS\.linuxUnit\} && systemctl --user restart \$\{SERVICE_IDS\.linuxUnit\}/,
-    'Linux registerSystemService must explicitly restart unit so updated daemon takes effect'
-  );
+  const fsImpl = {
+    existsSync: (p) => files.has(p) || [...files.keys()].some((k) => targetPath.dirname(k) === p),
+    mkdirSync: () => {},
+    writeFileSync: (p, data) => {
+      files.set(p, String(data));
+      events.push({ op: 'writeFile', path: p });
+    },
+    readFileSync: (p) => {
+      if (!files.has(p)) {
+        const err = new Error(`ENOENT: ${p}`);
+        err.code = 'ENOENT';
+        throw err;
+      }
+      return files.get(p);
+    },
+    readdirSync: (dir) => {
+      const entries = [];
+      for (const key of files.keys()) {
+        if (targetPath.dirname(key) === dir) entries.push(targetPath.basename(key));
+      }
+      return entries;
+    },
+    unlinkSync: (p) => {
+      const existed = files.delete(p);
+      events.push({ op: 'unlinkFile', path: p, existed });
+    }
+  };
 
-  const restartBody = src.slice(src.indexOf('export function restartSystemService'), src.indexOf('export function uninstallSystemService'));
-  assert.ok(
-    restartBody.indexOf('stopActiveSystemService()') !== -1 &&
-      restartBody.indexOf('stopActiveSystemService()') < restartBody.indexOf('stopRunningDaemonProcesses()'),
-    'restartSystemService must stop active system service before sweeping daemon processes'
-  );
+  const deps = {
+    platform,
+    path: targetPath,
+    homedir: () => homeDir,
+    tmpdir: () => tmpDir,
+    env: platform === 'win32' ? { APPDATA: targetPath.join(homeDir, 'AppData', 'Roaming') } : {},
+    argv: ['node', 'install.mjs', 'install'],
+    ppid: 1,
+    selfPid: 9999,
+    execPath: platform === 'win32' ? 'C:\\Program Files\\nodejs\\node.exe' : '/opt/homebrew/bin/node',
+    getuid: () => 501,
+    pidDirs: [tmpDir],
+    fs: fsImpl,
+    resolveStableNodeExecPath: () =>
+      platform === 'win32' ? 'C:\\Program Files\\nodejs\\node.exe' : '/opt/homebrew/bin/node',
+    sleepSync: () => {},
+    isPidAlive: (pid) => (overrides.isPidAlive ? overrides.isPidAlive(pid) : false),
+    inspectDaemonPidStatus: () => 'dead',
+    warn: () => {},
+    findRunningDaemonPids: (opts) => {
+      events.push({ op: 'findRunningDaemonPids', opts });
+      return overrides.findRunningDaemonPids ? overrides.findRunningDaemonPids(opts) : [];
+    },
+    terminateDaemonPids: (pids, opts) => {
+      events.push({ op: 'terminateDaemonPids', pids, opts });
+      return { attempted: pids, stopped: pids, stillAlive: [] };
+    },
+    execSync: (cmd) => {
+      events.push({ op: 'execSync', cmd });
+      if (overrides.onExecSync) return overrides.onExecSync(cmd);
+      if (cmd.includes('launchctl print')) {
+        throw new Error('not loaded');
+      }
+      return '';
+    },
+    spawnSync: (bin, args, opts) => {
+      events.push({ op: 'spawnSync', bin, args, opts });
+      if (overrides.onSpawnSync) return overrides.onSpawnSync(bin, args, opts);
+      return { status: 0, stdout: '' };
+    },
+    spawn: (bin, args, opts) => {
+      events.push({ op: 'spawn', bin, args, opts });
+      if (overrides.onSpawn) return overrides.onSpawn(bin, args, opts);
+      return { pid: 4242, unref() {} };
+    }
+  };
 
-  const uninstallBody = src.slice(src.indexOf('export function uninstallSystemService'));
-  assert.ok(
-    uninstallBody.lastIndexOf('stopRunningDaemonProcesses()') > uninstallBody.indexOf('bootoutMacLabel') &&
-      uninstallBody.lastIndexOf('stopRunningDaemonProcesses()') > uninstallBody.indexOf('systemctl --user disable --now') &&
-      uninstallBody.lastIndexOf('stopRunningDaemonProcesses()') > uninstallBody.indexOf("'/Delete'"),
-    'uninstallSystemService must disable/delete OS services before final process sweep'
-  );
+  return { homeDir, targetDir, wrapperDaemon, realDaemon, tmpDir, targetPath, files, events, deps };
+}
 
-  // Self-update safety invariants (Issues #14 & #15):
-  // LaunchAgent / systemd units must not tear down child installer processes during self-updates,
-  // and registerSystemService must restart in place instead of calling bootout/stop when invoked from the daemon.
-  assert.match(regBody, /<key>AbandonProcessGroup<\/key>\s*<true\/>/, 'macOS LaunchAgent plist must set AbandonProcessGroup=true');
-  assert.match(regBody, /<key>ThrottleInterval<\/key>\s*<integer>2<\/integer>/, 'macOS LaunchAgent plist must set short ThrottleInterval');
-  assert.match(regBody, /KillMode=process/, 'Linux systemd unit must set KillMode=process');
-  assert.match(
-    regBody,
-    /if \(!fromManagedService\)\s*\{\s*stopActiveSystemService\(\);/,
-    'registerSystemService must skip stopActiveSystemService() when invoked from the managed daemon'
-  );
-  assert.match(regBody, /kickRes = spawnSync\('launchctl', \['kickstart', '-k'/, 'macOS self-update must check kickstart -k exit status');
-  assert.match(regBody, /restartRes = spawnSync\('systemctl', \['--user', 'restart', '--no-block'/, 'Linux self-update must check systemctl restart exit status and fallback on failure');
-  assert.match(regBody, /if \(scheduledTaskStarted\)[\s\S]*findRunningDaemonPids/, 'Windows schtasks /Run must confirm a daemon PID appeared before skipping detached spawn fallback');
+test('registerSystemService, restartSystemService, and uninstallSystemService enforce stop-before-sweep ordering and platform config across darwin, linux, and win32', () => {
+  // 1. Fresh registerSystemService (fromManagedService: false) on darwin
+  {
+    const h = createServiceTestHarness('darwin', {
+      findRunningDaemonPids: () => [2001]
+    });
+    const res = registerSystemService(h.targetDir, h.wrapperDaemon, {
+      fromManagedService: false,
+      deps: h.deps
+    });
+    assert.equal(res.platform, 'darwin');
+    const plist = h.files.get(res.serviceFile);
+    assert.ok(plist, 'macOS LaunchAgent plist must be written');
+    assert.match(plist, /<key>AbandonProcessGroup<\/key>\s*<true\/>/);
+    assert.match(plist, /<key>ThrottleInterval<\/key>\s*<integer>2<\/integer>/);
+
+    const stopIdx = h.events.findIndex(
+      (e) => e.op === 'execSync' && e.cmd.includes(`launchctl bootout gui/501/${SERVICE_IDS.macLabel}`)
+    );
+    const sweepIdx = h.events.findIndex((e) => e.op === 'terminateDaemonPids');
+    assert.ok(stopIdx !== -1 && sweepIdx !== -1 && stopIdx < sweepIdx, 'darwin install must bootout active service before sweeping PIDs');
+  }
+
+  // 2. Fresh registerSystemService (fromManagedService: false) on linux
+  {
+    const h = createServiceTestHarness('linux', {
+      findRunningDaemonPids: () => [2002]
+    });
+    const res = registerSystemService(h.targetDir, h.wrapperDaemon, {
+      fromManagedService: false,
+      deps: h.deps
+    });
+    assert.equal(res.platform, 'linux');
+    const unit = h.files.get(res.serviceFile);
+    assert.ok(unit, 'Linux systemd unit must be written');
+    assert.match(unit, /KillMode=process/);
+
+    const stopIdx = h.events.findIndex(
+      (e) => e.op === 'execSync' && e.cmd.includes(`systemctl --user stop ${SERVICE_IDS.linuxUnit}`)
+    );
+    const sweepIdx = h.events.findIndex((e) => e.op === 'terminateDaemonPids');
+    assert.ok(stopIdx !== -1 && sweepIdx !== -1 && stopIdx < sweepIdx, 'linux install must stop unit before sweeping PIDs');
+    assert.ok(
+      h.events.some(
+        (e) =>
+          e.op === 'execSync' &&
+          e.cmd.includes(`systemctl --user enable --now ${SERVICE_IDS.linuxUnit} && systemctl --user restart ${SERVICE_IDS.linuxUnit}`)
+      ),
+      'linux install must enable --now and restart unit'
+    );
+  }
+
+  // 3. Fresh registerSystemService (fromManagedService: false) on win32
+  {
+    let findCount = 0;
+    const stalePidPath = 'C:\\Temp\\ag-codex-daemon-stale.pid';
+    const h = createServiceTestHarness('win32', {
+      initialFiles: [[stalePidPath, '1234']],
+      findRunningDaemonPids: () => {
+        findCount += 1;
+        // Call 1 = stopRunningDaemonProcesses sweep; Call 2 = post-schtasks /Run confirmation
+        return findCount === 1 ? [2003] : [3003];
+      }
+    });
+    const res = registerSystemService(h.targetDir, h.wrapperDaemon, {
+      fromManagedService: false,
+      deps: h.deps
+    });
+    assert.equal(res.platform, 'win32');
+    assert.equal(res.autostartMethod, 'schtasks');
+    assert.equal(res.scheduledTaskStarted, true);
+    assert.equal(res.spawnedPid, null);
+    assert.equal(
+      h.files.has(stalePidPath),
+      false,
+      'win32 stale .pid file must be detected via path.win32 and unlinked on POSIX hosts too'
+    );
+    assert.ok(
+      h.events.some((e) => e.op === 'unlinkFile' && e.path === stalePidPath && e.existed),
+      'win32 stale .pid file must actually be unlinked via fs.unlinkSync'
+    );
+
+    const endIdx = h.events.findIndex(
+      (e) => e.op === 'spawnSync' && e.bin === 'schtasks' && e.args[0] === '/End'
+    );
+    const sweepIdx = h.events.findIndex((e) => e.op === 'terminateDaemonPids');
+    const runIdx = h.events.findIndex(
+      (e) => e.op === 'spawnSync' && e.bin === 'schtasks' && e.args[0] === '/Run'
+    );
+    assert.ok(endIdx !== -1 && sweepIdx !== -1 && endIdx < sweepIdx && sweepIdx < runIdx);
+    assert.equal(h.events.some((e) => e.op === 'spawn'), false, 'confirmed schtasks /Run must not spawn detached fallback');
+  }
+
+  // 4. restartSystemService across darwin, linux, win32
+  for (const platform of ['darwin', 'linux', 'win32']) {
+    const h = createServiceTestHarness(platform, {
+      findRunningDaemonPids: () => [2100]
+    });
+    const plistPath = h.targetPath.join(h.homeDir, 'Library', 'LaunchAgents', `${SERVICE_IDS.macLabel}.plist`);
+    if (platform === 'darwin') h.files.set(plistPath, '<plist/>');
+
+    restartSystemService(h.targetDir, h.realDaemon, h.wrapperDaemon, { deps: h.deps });
+
+    const stopIdx = h.events.findIndex((e) =>
+      platform === 'darwin'
+        ? e.op === 'execSync' && e.cmd.includes(`launchctl bootout gui/501/${SERVICE_IDS.macLabel}`)
+        : platform === 'linux'
+          ? e.op === 'execSync' && e.cmd.includes(`systemctl --user stop ${SERVICE_IDS.linuxUnit}`)
+          : e.op === 'spawnSync' && e.bin === 'schtasks' && e.args[0] === '/End'
+    );
+    const sweepIdx = h.events.findIndex((e) => e.op === 'terminateDaemonPids');
+    assert.ok(stopIdx !== -1 && sweepIdx !== -1 && stopIdx < sweepIdx, `${platform} restart must stop active service before sweeping`);
+  }
+
+  // 5. uninstallSystemService across darwin, linux, win32 (sweeps after service disable/delete)
+  {
+    const h = createServiceTestHarness('darwin', { findRunningDaemonPids: () => [2201] });
+    const plistPath = h.targetPath.join(h.homeDir, 'Library', 'LaunchAgents', `${SERVICE_IDS.macLabel}.plist`);
+    h.files.set(plistPath, '<plist/>');
+    uninstallSystemService(h.targetDir, { deps: h.deps });
+    assert.equal(h.files.has(plistPath), false);
+    const bootoutIdx = h.events.findIndex(
+      (e) => e.op === 'execSync' && e.cmd.includes(`launchctl bootout gui/501/${SERVICE_IDS.macLabel}`)
+    );
+    const unlinkIdx = h.events.findIndex((e) => e.op === 'unlinkFile' && e.path === plistPath);
+    const sweepIdx = h.events.findIndex((e) => e.op === 'terminateDaemonPids');
+    assert.ok(bootoutIdx !== -1 && unlinkIdx !== -1 && bootoutIdx < unlinkIdx && unlinkIdx < sweepIdx);
+  }
+  {
+    const h = createServiceTestHarness('linux', { findRunningDaemonPids: () => [2202] });
+    const unitPath = h.targetPath.join(h.homeDir, '.config', 'systemd', 'user', SERVICE_IDS.linuxUnit);
+    h.files.set(unitPath, '[Unit]');
+    uninstallSystemService(h.targetDir, { deps: h.deps });
+    assert.equal(h.files.has(unitPath), false);
+    const disableIdx = h.events.findIndex(
+      (e) => e.op === 'execSync' && e.cmd.includes(`systemctl --user disable --now ${SERVICE_IDS.linuxUnit}`)
+    );
+    const unlinkIdx = h.events.findIndex((e) => e.op === 'unlinkFile' && e.path === unitPath);
+    const sweepIdx = h.events.findIndex((e) => e.op === 'terminateDaemonPids');
+    assert.ok(disableIdx !== -1 && unlinkIdx !== -1 && disableIdx < unlinkIdx && unlinkIdx < sweepIdx);
+  }
+  {
+    const h = createServiceTestHarness('win32', { findRunningDaemonPids: () => [2203] });
+    const localVbs = h.targetPath.join(h.targetDir, SERVICE_IDS.winVbsName);
+    h.files.set(localVbs, 'vbs');
+    uninstallSystemService(h.targetDir, { deps: h.deps });
+    assert.equal(h.files.has(localVbs), false);
+    const endIdx = h.events.findIndex(
+      (e) => e.op === 'spawnSync' && e.bin === 'schtasks' && e.args[0] === '/End'
+    );
+    const delIdx = h.events.findIndex(
+      (e) => e.op === 'spawnSync' && e.bin === 'schtasks' && e.args[0] === '/Delete' && e.args.includes(SERVICE_IDS.winTaskName)
+    );
+    const sweepIdx = h.events.findIndex((e) => e.op === 'terminateDaemonPids');
+    assert.ok(endIdx !== -1 && delIdx !== -1 && endIdx < delIdx && delIdx < sweepIdx);
+  }
+});
+
+test('registerSystemService with fromManagedService: true restarts in place and falls back cleanly on darwin, linux, and win32', () => {
+  // 1. macOS self-update: skips bootout, uses launchctl kickstart -k when already loaded
+  {
+    const h = createServiceTestHarness('darwin', {
+      onExecSync: (cmd) => {
+        if (cmd.includes(`launchctl print gui/501/${SERVICE_IDS.macLabel}`)) return 'loaded';
+        return '';
+      }
+    });
+    const res = registerSystemService(h.targetDir, h.wrapperDaemon, {
+      fromManagedService: true,
+      deps: h.deps
+    });
+    assert.equal(res.restartedInPlace, true);
+    assert.equal(res.runningNow, true);
+    assert.equal(
+      h.events.some((e) => e.op === 'execSync' && e.cmd.includes(`launchctl bootout gui/501/${SERVICE_IDS.macLabel}`)),
+      false,
+      'fromManagedService: true must skip stopActiveSystemService/bootout on macOS'
+    );
+    assert.equal(h.events.some((e) => e.op === 'findRunningDaemonPids'), false);
+    assert.ok(
+      h.events.some(
+        (e) =>
+          e.op === 'spawnSync' &&
+          e.bin === 'launchctl' &&
+          e.args[0] === 'kickstart' &&
+          e.args[1] === '-k' &&
+          e.args[2] === `gui/501/${SERVICE_IDS.macLabel}`
+      )
+    );
+  }
+
+  // 2. macOS self-update fallback: if kickstart -k fails, sweeps daemons and falls back to bootstrap
+  {
+    const h = createServiceTestHarness('darwin', {
+      findRunningDaemonPids: () => [5001],
+      onExecSync: (cmd) => {
+        if (cmd.includes(`launchctl print gui/501/${SERVICE_IDS.macLabel}`)) {
+          // Loaded on initial check, unloaded after bootout
+          const bootedOut = h.events.some(
+            (e) => e.op === 'execSync' && e.cmd.includes(`launchctl bootout gui/501/${SERVICE_IDS.macLabel}`)
+          );
+          if (bootedOut) throw new Error('unloaded');
+          return 'loaded';
+        }
+        return '';
+      },
+      onSpawnSync: (bin, args) => {
+        if (bin === 'launchctl' && args[0] === 'kickstart') return { status: 1 };
+        return { status: 0 };
+      }
+    });
+    const res = registerSystemService(h.targetDir, h.wrapperDaemon, {
+      fromManagedService: true,
+      deps: h.deps
+    });
+    assert.equal(res.restartedInPlace, undefined);
+    assert.equal(res.runningNow, true);
+    const sweepIdx = h.events.findIndex((e) => e.op === 'terminateDaemonPids');
+    const bootstrapIdx = h.events.findIndex(
+      (e) => e.op === 'execSync' && e.cmd.includes(`launchctl bootstrap gui/501`)
+    );
+    assert.ok(sweepIdx !== -1 && bootstrapIdx !== -1 && sweepIdx < bootstrapIdx);
+  }
+
+  // 3. Linux self-update: skips systemctl --user stop, runs restart --no-block
+  {
+    const h = createServiceTestHarness('linux');
+    const res = registerSystemService(h.targetDir, h.wrapperDaemon, {
+      fromManagedService: true,
+      deps: h.deps
+    });
+    assert.equal(res.restartedInPlace, true);
+    assert.equal(res.runningNow, true);
+    assert.equal(
+      h.events.some((e) => e.op === 'execSync' && e.cmd.includes(`systemctl --user stop ${SERVICE_IDS.linuxUnit}`)),
+      false,
+      'fromManagedService: true must skip stopActiveSystemService on linux'
+    );
+    assert.ok(
+      h.events.some(
+        (e) =>
+          e.op === 'spawnSync' &&
+          e.bin === 'systemctl' &&
+          e.args.join(' ') === `--user restart --no-block ${SERVICE_IDS.linuxUnit}`
+      )
+    );
+    assert.equal(h.events.some((e) => e.op === 'spawn'), false);
+  }
+
+  // 4. Linux self-update fallback: non-zero restart --no-block sweeps daemons and spawns detached
+  {
+    const h = createServiceTestHarness('linux', {
+      findRunningDaemonPids: () => [5002],
+      onSpawnSync: (bin, args) => {
+        if (bin === 'systemctl' && args.includes('--no-block')) return { status: 1 };
+        return { status: 0 };
+      }
+    });
+    const res = registerSystemService(h.targetDir, h.wrapperDaemon, {
+      fromManagedService: true,
+      deps: h.deps
+    });
+    assert.equal(res.restartedInPlace, false);
+    assert.equal(res.spawnedPid, 4242);
+    assert.equal(res.runningNow, true);
+    const sweepIdx = h.events.findIndex((e) => e.op === 'terminateDaemonPids');
+    const spawnIdx = h.events.findIndex((e) => e.op === 'spawn');
+    assert.ok(sweepIdx !== -1 && spawnIdx !== -1 && sweepIdx < spawnIdx);
+  }
+
+  // 5. Windows self-update: skips schtasks /End, checks findRunningDaemonPids after schtasks /Run, falls back to detached spawn if no PID appears
+  {
+    const hConfirmed = createServiceTestHarness('win32', {
+      findRunningDaemonPids: () => [6001]
+    });
+    const resOk = registerSystemService(hConfirmed.targetDir, hConfirmed.wrapperDaemon, {
+      fromManagedService: true,
+      deps: hConfirmed.deps
+    });
+    assert.equal(resOk.scheduledTaskStarted, true);
+    assert.equal(resOk.spawnedPid, null);
+    assert.equal(resOk.runningNow, true);
+    assert.equal(
+      hConfirmed.events.some((e) => e.op === 'spawnSync' && e.bin === 'schtasks' && e.args[0] === '/End'),
+      false,
+      'fromManagedService: true must skip schtasks /End on win32'
+    );
+    assert.equal(hConfirmed.events.some((e) => e.op === 'spawn'), false);
+
+    // When schtasks /Run returns 0 but Task Scheduler drops the instance (findRunningDaemonPids returns [])
+    const hDropped = createServiceTestHarness('win32', {
+      findRunningDaemonPids: () => []
+    });
+    const resFallback = registerSystemService(hDropped.targetDir, hDropped.wrapperDaemon, {
+      fromManagedService: true,
+      deps: hDropped.deps
+    });
+    assert.equal(resFallback.scheduledTaskStarted, false);
+    assert.equal(resFallback.spawnedPid, 4242);
+    assert.equal(resFallback.runningNow, true);
+    const runIdx = hDropped.events.findIndex(
+      (e) => e.op === 'spawnSync' && e.bin === 'schtasks' && e.args[0] === '/Run'
+    );
+    const checkPidIdx = hDropped.events.findIndex(
+      (e, idx) => idx > runIdx && e.op === 'findRunningDaemonPids'
+    );
+    const spawnIdx = hDropped.events.findIndex((e) => e.op === 'spawn');
+    assert.ok(runIdx !== -1 && checkPidIdx > runIdx && spawnIdx > checkPidIdx);
+  }
 });
 
 test('inspectDaemonPidStatus with requireCommandLineMatch refuses to guess generic Windows node.exe as daemon', () => {

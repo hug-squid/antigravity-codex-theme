@@ -713,7 +713,7 @@ test('avgTps ignores buffered burst spikes (<0.5s or >1000 tok/s), preserves fas
   assert.ok(Math.abs(chat2.avgTps - 325 / 11.05) < 0.1, `Chat 2 should fall back to E2E (~29.4), got ${chat2.avgTps}`);
 });
 
-test('v7 range, global filters, dual heatmaps, 4 distributions, and paginated per-request logs', async t => {
+test('analytics range, model filters, hourly and calendar heatmaps, distributions, and paginated request logs', async t => {
   const dir = tempDir(t);
   const customRow = (step, name, { ttft = 2, stream = 4, errCode = 0, errMsg = '' } = {}) => {
     const usage = proto([[2, 100], [3, 30], [4, 10], [5, 60], [9, 12], [10, 18]]);

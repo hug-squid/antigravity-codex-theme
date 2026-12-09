@@ -1613,6 +1613,7 @@
   "1 MCP server failed to start": "1 个 MCP 服务器启动失败",
   "Setup required": "需要配置",
   "Starting": "正在启动",
+  "Started": "已启动",
   "Only GitHub repos are included in Remote": "远程模式仅包含 GitHub 仓库",
   "Checking for a local clone": "正在检查本地克隆",
   "Not cloned locally": "尚未克隆到本地",

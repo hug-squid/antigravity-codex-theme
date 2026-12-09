@@ -4,7 +4,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import {
@@ -15,6 +14,12 @@ import {
   isColdStartTriggerFile,
   createCdpManager
 } from '../core/daemon/cdp-bridge.mjs';
+import {
+  createMockCdpServer,
+  createMockWebSocketHarness,
+  createMockWatchDir,
+  waitUntil
+} from './helpers/cdp-mock.mjs';
 
 test('getNextSkippedTargetEntry backs off 4s -> 10s -> 25s and exhausts genuine non-host targets', () => {
   const origin = 'http://127.0.0.1:49152';
@@ -436,102 +441,17 @@ test('shouldTriggerImmediateTargetDiscovery matches Swarm iframes, new host page
 test('createCdpManager enables Target.setDiscoverTargets on host pages and attaches Swarm iframes immediately on CDP events', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-cdp-event-test-'));
   const portFile = path.join(tmpDir, 'DevToolsActivePort');
-  let targetList = [];
-  let listFetchCount = 0;
-  let holdNextListResponse = null;
-
-  const server = http.createServer((req, res) => {
-    if (req.url === '/json/list') {
-      listFetchCount += 1;
-      const bodySnapshot = JSON.stringify(targetList);
-      const sendList = () => {
-        res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(bodySnapshot);
-      };
-      if (holdNextListResponse) {
-        const releaseHook = holdNextListResponse;
-        holdNextListResponse = null;
-        releaseHook(sendList);
-      } else {
-        sendList();
-      }
-      return;
-    }
-    res.writeHead(404);
-    res.end();
-  });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
+  const cdpServer = createMockCdpServer();
+  const { port } = await cdpServer.start();
   fs.writeFileSync(portFile, `${port}\n/devtools/browser/test\n`, 'utf8');
 
-  const socketsByUrl = new Map();
-  const OrigWebSocket = globalThis.WebSocket;
-
-  class FakeWebSocket {
-    static OPEN = 1;
-    static CLOSED = 3;
-    constructor(url) {
-      this.url = url;
-      this.readyState = FakeWebSocket.OPEN;
-      this.listeners = new Map();
-      this.sentMethods = [];
-      socketsByUrl.set(url, this);
-      queueMicrotask(() => this._emit('open', {}));
-    }
-    addEventListener(type, fn) {
-      if (!this.listeners.has(type)) this.listeners.set(type, new Set());
-      this.listeners.get(type).add(fn);
-    }
-    _emit(type, evt) {
-      const fns = this.listeners.get(type);
-      if (!fns) return;
-      for (const fn of [...fns]) fn(evt);
-    }
-    emitCdpEvent(payload) {
-      this._emit('message', { data: JSON.stringify(payload) });
-    }
-    send(raw) {
-      const req = JSON.parse(raw);
-      this.sentMethods.push(req.method);
-      queueMicrotask(() => {
-        if (this.readyState !== FakeWebSocket.OPEN) return;
-        let result = {};
-        if (req.method === 'Runtime.evaluate') {
-          const expr = String(req.params?.expression || '');
-          if (expr.includes('window.__APP_CONFIG__')) {
-            result = { result: { value: true } };
-          } else if (expr.includes('data-ag-theme-mode')) {
-            result = { result: { value: 'light' } };
-          } else {
-            result = { result: { value: true } };
-          }
-        } else if (req.method === 'Page.addScriptToEvaluateOnNewDocument') {
-          result = { identifier: `doc-${req.id}` };
-        }
-        this._emit('message', { data: JSON.stringify({ id: req.id, result }) });
-      });
-    }
-    close() {
-      if (this.readyState === FakeWebSocket.CLOSED) return;
-      this.readyState = FakeWebSocket.CLOSED;
-      this._emit('close', {});
-    }
-  }
-
-  const waitUntil = async (pred, timeoutMs = 1500) => {
-    const start = Date.now();
-    while (Date.now() - start < timeoutMs) {
-      if (pred()) return;
-      await new Promise((r) => setTimeout(r, 15));
-    }
-    assert.fail(`Timed out waiting for condition after ${timeoutMs}ms`);
-  };
+  const wsHarness = createMockWebSocketHarness();
+  const mockWatch = createMockWatchDir();
 
   let manager = null;
   try {
-    globalThis.WebSocket = FakeWebSocket;
-    targetList = [
+    wsHarness.install();
+    const initialTargets = [
       {
         id: 'HOST_PAGE_1',
         type: 'page',
@@ -540,6 +460,7 @@ test('createCdpManager enables Target.setDiscoverTargets on host pages and attac
         webSocketDebuggerUrl: `ws://127.0.0.1:${port}/devtools/page/HOST_PAGE_1`
       }
     ];
+    cdpServer.setTargets(initialTargets);
 
     const bundleCtrl = {
       rebuildBundleIfNeeded: () => false,
@@ -569,23 +490,28 @@ test('createCdpManager enables Target.setDiscoverTargets on host pages and attac
       metricsReader: { parseConversationMetrics: () => null },
       hasSqlite: () => false,
       runOnce: false,
-      safeMode: true
+      safeMode: true,
+      immediateDiscoveryDelayMs: 8,
+      coldStartDiscoveryDelayMs: 5,
+      launchWatchCooldownMs: 25,
+      navDebounceMs: 15,
+      watchDirImpl: mockWatch.watchDirImpl
     });
 
     await manager.sync();
-    assert.equal(listFetchCount, 1);
-    const hostWs = socketsByUrl.get(`ws://127.0.0.1:${port}/devtools/page/HOST_PAGE_1`);
+    assert.equal(cdpServer.getListFetchCount(), 1);
+    const hostWs = wsHarness.socketsByUrl.get(`ws://127.0.0.1:${port}/devtools/page/HOST_PAGE_1`);
     assert.ok(hostWs, 'Host page WebSocket should be attached');
     assert.ok(
       hostWs.sentMethods.includes('Target.setDiscoverTargets'),
       'Host page should enable Target.setDiscoverTargets'
     );
 
-    // 1. Open a Swarm OOPIF iframe after initial attach: Target.targetCreated must attach immediately (<500ms)
+    // 1. Open a Swarm OOPIF iframe after initial attach: Target.targetCreated must attach immediately
     const swarmUrl = 'plugin://swarm--swarm_board-56665/?token=tok1&conversationId=conv-1';
     const swarmWsUrl = `ws://127.0.0.1:${port}/devtools/page/SWARM_1`;
-    targetList = [
-      ...targetList,
+    cdpServer.setTargets([
+      ...initialTargets,
       {
         id: 'SWARM_1',
         type: 'iframe',
@@ -594,53 +520,54 @@ test('createCdpManager enables Target.setDiscoverTargets on host pages and attac
         url: swarmUrl,
         webSocketDebuggerUrl: swarmWsUrl
       }
-    ];
+    ]);
     hostWs.emitCdpEvent({
       method: 'Target.targetCreated',
       params: { targetInfo: { targetId: 'SWARM_1', type: 'iframe', url: swarmUrl } }
     });
 
-    await waitUntil(() => socketsByUrl.has(swarmWsUrl), 800);
-    const swarmWs = socketsByUrl.get(swarmWsUrl);
+    await waitUntil(() => wsHarness.socketsByUrl.has(swarmWsUrl), 500);
+    const swarmWs = wsHarness.socketsByUrl.get(swarmWsUrl);
     assert.ok(swarmWs, 'Swarm iframe should attach immediately without waiting 12.5s');
     assert.equal(
       swarmWs.sentMethods.includes('Target.setDiscoverTargets'),
       false,
       'Swarm iframe itself must not call Target.setDiscoverTargets'
     );
-    assert.equal(listFetchCount, 2);
+    assert.equal(cdpServer.getListFetchCount(), 2);
 
     // 2. Burst of Page.frameAttached events must coalesce to a single discovery pass (500ms cooldown)
-    const countBeforeBurst = listFetchCount;
+    const countBeforeBurst = cdpServer.getListFetchCount();
     for (let i = 0; i < 6; i++) {
       hostWs.emitCdpEvent({
         method: 'Page.frameAttached',
         params: { frameId: `BURST_F_${i}`, parentFrameId: 'HOST_PAGE_1' }
       });
     }
-    await waitUntil(() => listFetchCount === countBeforeBurst + 1, 800);
-    await new Promise((r) => setTimeout(r, 140));
-    assert.equal(listFetchCount, countBeforeBurst + 1, 'Page.frameAttached burst must coalesce to 1 discovery fetch');
+    await waitUntil(() => cdpServer.getListFetchCount() === countBeforeBurst + 1, 500);
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(
+      cdpServer.getListFetchCount(),
+      countBeforeBurst + 1,
+      'Page.frameAttached burst must coalesce to 1 discovery fetch'
+    );
 
     // 3. Target event arriving WHILE sync() is in-flight must queue pendingImmediateDiscovery and run a follow-up sync
     const swarm2Url = 'plugin://swarm--swarm_board-56665/?token=tok2&conversationId=conv-2';
     const swarm2WsUrl = `ws://127.0.0.1:${port}/devtools/page/SWARM_2`;
-    let releaseBlockedFetch = null;
-    holdNextListResponse = (sendList) => {
-      releaseBlockedFetch = sendList;
-    };
+    const heldFetch = cdpServer.holdNextList();
 
     // Trigger an in-flight discovery via a Target.targetCreated for an upcoming target
     hostWs.emitCdpEvent({
       method: 'Target.targetCreated',
       params: { targetInfo: { targetId: 'SWARM_2', type: 'iframe', url: swarm2Url } }
     });
-    await waitUntil(() => typeof releaseBlockedFetch === 'function', 800);
+    const releaseBlockedFetch = await heldFetch;
 
     // While the in-flight /json/list request is blocked (targetList does not contain SWARM_2 yet),
     // add SWARM_2 to targetList and emit Target.targetInfoChanged so pendingImmediateDiscovery is set!
-    targetList = [
-      ...targetList,
+    cdpServer.setTargets([
+      ...cdpServer.getTargets(),
       {
         id: 'SWARM_2',
         type: 'iframe',
@@ -649,19 +576,22 @@ test('createCdpManager enables Target.setDiscoverTargets on host pages and attac
         url: swarm2Url,
         webSocketDebuggerUrl: swarm2WsUrl
       }
-    ];
+    ]);
     hostWs.emitCdpEvent({
       method: 'Target.targetInfoChanged',
       params: { targetInfo: { targetId: 'SWARM_2', type: 'iframe', url: swarm2Url } }
     });
     // Release the stale in-flight response (snapshotted BEFORE SWARM_2 was added) — SWARM_2 can ONLY attach via follow-up sync
-    const fetchesAtBlock = listFetchCount;
+    const fetchesAtBlock = cdpServer.getListFetchCount();
     releaseBlockedFetch();
-    await waitUntil(() => listFetchCount >= fetchesAtBlock + 1 && socketsByUrl.has(swarm2WsUrl), 800);
-    assert.ok(socketsByUrl.has(swarm2WsUrl), 'Follow-up sync after in-flight sync should attach SWARM_2');
+    await waitUntil(
+      () => cdpServer.getListFetchCount() >= fetchesAtBlock + 1 && wsHarness.socketsByUrl.has(swarm2WsUrl),
+      500
+    );
+    assert.ok(wsHarness.socketsByUrl.has(swarm2WsUrl), 'Follow-up sync after in-flight sync should attach SWARM_2');
 
     // 4. closeAll() cancels pending immediate discovery timers without firing extra fetches
-    const fetchesBeforeClose = listFetchCount;
+    const fetchesBeforeClose = cdpServer.getListFetchCount();
     hostWs.emitCdpEvent({
       method: 'Target.targetCreated',
       params: {
@@ -673,12 +603,16 @@ test('createCdpManager enables Target.setDiscoverTargets on host pages and attac
       }
     });
     manager.closeAll();
-    await new Promise((r) => setTimeout(r, 140));
-    assert.equal(listFetchCount, fetchesBeforeClose, 'closeAll() must cancel pending immediate discovery timer');
+    await new Promise((r) => setTimeout(r, 10));
+    assert.equal(
+      cdpServer.getListFetchCount(),
+      fetchesBeforeClose,
+      'closeAll() must cancel pending immediate discovery timer'
+    );
   } finally {
     if (manager) manager.closeAll();
-    globalThis.WebSocket = OrigWebSocket;
-    server.close();
+    wsHarness.restore();
+    cdpServer.close();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
@@ -686,61 +620,21 @@ test('createCdpManager enables Target.setDiscoverTargets on host pages and attac
 test('createCdpManager ignores foreign apps on fallbackPort (9222) and still triggers M2 auto-relaunch (Issue #21)', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-cdp-fallback-21-'));
   const missingPortFile = path.join(tmpDir, 'DevToolsActivePort');
-  let targetList = [];
-  let listFetchCount = 0;
-
-  const server = http.createServer((req, res) => {
-    if (req.url === '/json/list' || req.url === '/json') {
-      listFetchCount += 1;
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify(targetList));
-      return;
-    }
-    res.writeHead(404);
-    res.end();
-  });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const fallbackPort = server.address().port;
+  const cdpServer = createMockCdpServer();
+  const { port: fallbackPort } = await cdpServer.start();
 
   let mockIsAntigravityHost = false;
   let hostProbeCount = 0;
-  const OrigWebSocket = globalThis.WebSocket;
-  class MockWebSocket extends EventTarget {
-    static OPEN = 1;
-    static CLOSED = 3;
-    constructor(url) {
-      super();
-      this.url = url;
-      this.readyState = MockWebSocket.OPEN;
-      queueMicrotask(() => this.dispatchEvent(new Event('open')));
-    }
-    send(raw) {
-      const msg = JSON.parse(String(raw));
-      const reply = (payload) => {
-        queueMicrotask(() => {
-          if (this.readyState !== MockWebSocket.OPEN) return;
-          this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify(payload) }));
-        });
-      };
-      if (msg.method === 'Runtime.evaluate') {
-        const expr = String(msg.params?.expression || '');
-        if (expr.includes('__APP_CONFIG__')) {
-          hostProbeCount += 1;
-          reply({ id: msg.id, result: { result: { value: mockIsAntigravityHost } } });
-          return;
-        }
-        reply({ id: msg.id, result: { result: { value: 'light' } } });
-        return;
+  const wsHarness = createMockWebSocketHarness({
+    onRuntimeEvaluate(expr) {
+      if (expr.includes('__APP_CONFIG__')) {
+        hostProbeCount += 1;
+        return { result: { value: mockIsAntigravityHost } };
       }
-      reply({ id: msg.id, result: {} });
+      return { result: { value: 'light' } };
     }
-    close() {
-      if (this.readyState === MockWebSocket.CLOSED) return;
-      this.readyState = MockWebSocket.CLOSED;
-      this.dispatchEvent(new Event('close'));
-    }
-  }
-  globalThis.WebSocket = MockWebSocket;
+  });
+  wsHarness.install();
 
   const relaunchCalls = [];
   const mockRelaunchCtrl = {
@@ -752,6 +646,7 @@ test('createCdpManager ignores foreign apps on fallbackPort (9222) and still tri
     },
     markCdpAttached() {}
   };
+  const mockWatch = createMockWatchDir();
 
   let manager = null;
   try {
@@ -787,16 +682,24 @@ test('createCdpManager ignores foreign apps on fallbackPort (9222) and still tri
       })
     };
 
-    manager = createCdpManager({
-      bundleCtrl,
-      metricsReader: null,
-      cdpRelaunchCtrl: mockRelaunchCtrl,
-      hasSqlite: () => false,
-      runOnce: false
-    });
+    const createFastManager = () =>
+      createCdpManager({
+        bundleCtrl,
+        metricsReader: null,
+        cdpRelaunchCtrl: mockRelaunchCtrl,
+        hasSqlite: () => false,
+        runOnce: false,
+        immediateDiscoveryDelayMs: 8,
+        coldStartDiscoveryDelayMs: 5,
+        launchWatchCooldownMs: 25,
+        navDebounceMs: 15,
+        watchDirImpl: mockWatch.watchDirImpl
+      });
+
+    manager = createFastManager();
 
     // Case 1: Chrome/Chromium occupies fallbackPort with external https:// page (0 allowed-origin pages)
-    targetList = [
+    cdpServer.setTargets([
       {
         id: 'CHROME_TAB_1',
         type: 'page',
@@ -804,23 +707,23 @@ test('createCdpManager ignores foreign apps on fallbackPort (9222) and still tri
         url: 'https://example.com/',
         webSocketDebuggerUrl: `ws://127.0.0.1:${fallbackPort}/devtools/page/CHROME_TAB_1`
       }
-    ];
+    ]);
     await manager.sync();
     assert.equal(hostProbeCount, 0, 'External https:// page should be filtered out before WS probe');
     assert.equal(relaunchCalls.length, 1, 'Must invoke auto-relaunch when fallbackPort is occupied by Chrome');
     assert.deepEqual(relaunchCalls[0].reachableChannels, [], 'Unconfirmed fallbackPort must NOT populate reachableChannels');
 
     // Immediate second sync must respect fallbackPort backoff instead of hammering foreign 9222
-    const fetchesAfterChrome = listFetchCount;
+    const fetchesAfterChrome = cdpServer.getListFetchCount();
     await manager.sync();
-    assert.equal(listFetchCount, fetchesAfterChrome, 'Foreign fallbackPort must be backed off for 10s');
+    assert.equal(cdpServer.getListFetchCount(), fetchesAfterChrome, 'Foreign fallbackPort must be backed off for 10s');
     manager.closeAll();
 
     // Case 2: Another Electron app occupies fallbackPort with http://127.0.0.1 page (rejected as non-host by attachTarget)
     relaunchCalls.length = 0;
     hostProbeCount = 0;
     mockIsAntigravityHost = false;
-    targetList = [
+    cdpServer.setTargets([
       {
         id: 'FOREIGN_ELECTRON_1',
         type: 'page',
@@ -828,14 +731,8 @@ test('createCdpManager ignores foreign apps on fallbackPort (9222) and still tri
         url: 'http://127.0.0.1:4173/',
         webSocketDebuggerUrl: `ws://127.0.0.1:${fallbackPort}/devtools/page/FOREIGN_ELECTRON_1`
       }
-    ];
-    manager = createCdpManager({
-      bundleCtrl,
-      metricsReader: null,
-      cdpRelaunchCtrl: mockRelaunchCtrl,
-      hasSqlite: () => false,
-      runOnce: false
-    });
+    ]);
+    manager = createFastManager();
     await manager.sync();
     assert.equal(hostProbeCount, 1, 'Foreign localhost Electron target must actually be WS-probed and rejected');
     assert.equal(
@@ -850,7 +747,7 @@ test('createCdpManager ignores foreign apps on fallbackPort (9222) and still tri
     relaunchCalls.length = 0;
     hostProbeCount = 0;
     mockIsAntigravityHost = true;
-    targetList = [
+    cdpServer.setTargets([
       {
         id: 'REAL_AG_1',
         type: 'page',
@@ -858,21 +755,15 @@ test('createCdpManager ignores foreign apps on fallbackPort (9222) and still tri
         url: `https://127.0.0.1:${fallbackPort}/c/test`,
         webSocketDebuggerUrl: `ws://127.0.0.1:${fallbackPort}/devtools/page/REAL_AG_1`
       }
-    ];
-    manager = createCdpManager({
-      bundleCtrl,
-      metricsReader: null,
-      cdpRelaunchCtrl: mockRelaunchCtrl,
-      hasSqlite: () => false,
-      runOnce: false
-    });
+    ]);
+    manager = createFastManager();
     await manager.sync();
     assert.equal(hostProbeCount, 1, 'Genuine Antigravity target on fallbackPort must be probed and confirmed');
     assert.equal(relaunchCalls.length, 0, 'Confirmed Antigravity host on fallbackPort must NOT trigger auto-relaunch');
   } finally {
     if (manager) manager.closeAll();
-    globalThis.WebSocket = OrigWebSocket;
-    server.close();
+    wsHarness.restore();
+    cdpServer.close();
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
@@ -893,8 +784,9 @@ test('isColdStartTriggerFile matches SingletonLock, SingletonSocket, lockfile, a
   assert.equal(isColdStartTriggerFile('TransportSecurity'), false);
 });
 
-test('Idle fs.watch triggers immediate cold-start probe on SingletonLock while ignoring noise and closing cleanly (Issue #33)', async () => {
+test('Idle watchDir triggers immediate cold-start probe on SingletonLock/DevToolsActivePort with cooldown and clean close (Issue #33)', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-idle-watch-'));
+  const mockWatch = createMockWatchDir();
   let manager = null;
   try {
     let relaunchProbes = 0;
@@ -935,32 +827,50 @@ test('Idle fs.watch triggers immediate cold-start probe on SingletonLock while i
       metricsReader: null,
       cdpRelaunchCtrl: mockRelaunchCtrl,
       hasSqlite: () => false,
-      runOnce: false
+      runOnce: false,
+      immediateDiscoveryDelayMs: 8,
+      coldStartDiscoveryDelayMs: 5,
+      launchWatchCooldownMs: 25,
+      navDebounceMs: 15,
+      watchDirImpl: mockWatch.watchDirImpl
     });
 
     await manager.sync();
     assert.equal(relaunchProbes, 1, 'Initial idle sync runs once and arms the directory watcher');
+    assert.equal(mockWatch.getActiveCount(), 1, 'Idle launch watcher must be armed for existing endpoint dir');
 
     // Non-launch runtime noise in the same dir must NOT wake up target discovery
-    fs.writeFileSync(path.join(tmpDir, 'DIPS-wal'), 'noise', 'utf8');
-    await new Promise((r) => setTimeout(r, 180));
+    mockWatch.emit('change', 'DIPS-wal', tmpDir);
+    await new Promise((r) => setTimeout(r, 7));
     assert.equal(relaunchProbes, 1, 'DIPS-wal noise must be ignored by idle launch watcher');
 
-    // Cold-start SingletonLock creation must trigger an immediate discovery probe well under 2500ms
-    const startedAt = Date.now();
-    fs.writeFileSync(path.join(tmpDir, 'SingletonLock'), 'host-12345', 'utf8');
-    while (relaunchProbes < 2 && Date.now() - startedAt < 1500) {
-      await new Promise((r) => setTimeout(r, 25));
-    }
+    // Cold-start SingletonLock creation must trigger an immediate discovery probe
+    const lockEmittedAt = Date.now();
+    mockWatch.emit('rename', 'SingletonLock', tmpDir);
+    await waitUntil(() => relaunchProbes === 2, 300);
     assert.equal(relaunchProbes, 2, 'SingletonLock creation must trigger immediate cold-start relaunch probe');
 
-    // After closeAll(), watcher must be released so subsequent lock/port writes do nothing
+    // Cooldown assertion: immediate DevToolsActivePort event within launchWatchCooldownMs (25ms) is suppressed
+    mockWatch.emit('rename', 'DevToolsActivePort', tmpDir);
+    await new Promise((r) => setTimeout(r, 7));
+    assert.equal(relaunchProbes, 2, 'Events inside launchWatchCooldownMs must be throttled');
+
+    // Once cooldown elapses, DevToolsActivePort event triggers a fresh discovery probe
+    const remainingCooldownMs = Math.max(0, 26 - (Date.now() - lockEmittedAt));
+    if (remainingCooldownMs > 0) {
+      await new Promise((r) => setTimeout(r, remainingCooldownMs));
+    }
+    mockWatch.emit('rename', 'DevToolsActivePort', tmpDir);
+    await waitUntil(() => relaunchProbes === 3, 300);
+    assert.equal(relaunchProbes, 3, 'DevToolsActivePort event after cooldown must trigger cold-start probe');
+
+    // After closeAll(), watcher must be released so subsequent lock/port events do nothing
     manager.closeAll();
-    const probesAfterClose = relaunchProbes;
-    await new Promise((r) => setTimeout(r, 300));
-    fs.writeFileSync(path.join(tmpDir, 'DevToolsActivePort'), '9222\n/devtools/browser/test\n', 'utf8');
-    await new Promise((r) => setTimeout(r, 180));
-    assert.equal(relaunchProbes, probesAfterClose, 'Closed manager must not react to subsequent file events');
+    assert.equal(mockWatch.getActiveCount(), 0, 'closeAll() must close all idle launch watchers');
+    assert.equal(mockWatch.getCloseCount(), 1);
+    mockWatch.emit('rename', 'DevToolsActivePort', tmpDir);
+    await new Promise((r) => setTimeout(r, 7));
+    assert.equal(relaunchProbes, 3, 'Closed manager must not react to subsequent file events');
   } finally {
     if (manager) manager.closeAll();
     fs.rmSync(tmpDir, { recursive: true, force: true });

@@ -399,7 +399,13 @@ export function createCdpManager({
   pidLock = null,
   getPidLock = null,
   onSuperseded = null,
-  onFastWatch = null
+  onFastWatch = null,
+  immediateDiscoveryDelayMs = 60,
+  coldStartDiscoveryDelayMs = 20,
+  frameAttachedCooldownMs = 500,
+  launchWatchCooldownMs = 250,
+  navDebounceMs = 120,
+  watchDirImpl = fs.watch
 }) {
   const attachedTargets = new Map();
   const fallbackBackoffUntil = new Map();
@@ -424,8 +430,16 @@ export function createCdpManager({
   const TARGET_DISCOVERY_INTERVAL_MS = 12500;
   const FAST_WATCH_INTERVAL_MS = 650;
   const NORMAL_SYNC_INTERVAL_MS = 2500;
-  const FRAME_ATTACHED_COOLDOWN_MS = 500;
-  const LAUNCH_WATCH_COOLDOWN_MS = 250;
+  const IMMEDIATE_DISCOVERY_DELAY_MS =
+    Number.isFinite(immediateDiscoveryDelayMs) && immediateDiscoveryDelayMs >= 0 ? immediateDiscoveryDelayMs : 60;
+  const COLD_START_DISCOVERY_DELAY_MS =
+    Number.isFinite(coldStartDiscoveryDelayMs) && coldStartDiscoveryDelayMs >= 0 ? coldStartDiscoveryDelayMs : 20;
+  const FRAME_ATTACHED_COOLDOWN_MS =
+    Number.isFinite(frameAttachedCooldownMs) && frameAttachedCooldownMs >= 0 ? frameAttachedCooldownMs : 500;
+  const LAUNCH_WATCH_COOLDOWN_MS =
+    Number.isFinite(launchWatchCooldownMs) && launchWatchCooldownMs >= 0 ? launchWatchCooldownMs : 250;
+  const NAV_DEBOUNCE_MS = Number.isFinite(navDebounceMs) && navDebounceMs >= 0 ? navDebounceMs : 120;
+  const watchDir = typeof watchDirImpl === 'function' ? watchDirImpl : fs.watch;
 
   function clearImmediateDiscoveryTimer() {
     if (immediateDiscoveryTimer) {
@@ -479,7 +493,7 @@ export function createCdpManager({
       try {
         if (!fs.existsSync(dir)) continue;
         const entry = { watcher: null, portNames };
-        const watcher = fs.watch(dir, { persistent: false }, (_eventType, filename) => {
+        const watcher = watchDir(dir, { persistent: false }, (_eventType, filename) => {
           if (runOnce || superseded || closed || attachedTargets.size > 0) return;
           let matched = false;
           for (const portName of entry.portNames) {
@@ -493,7 +507,7 @@ export function createCdpManager({
           const minGapMs = filename ? LAUNCH_WATCH_COOLDOWN_MS : 1500;
           if (nowMs - lastLaunchWatchTriggerMs < minGapMs) return;
           lastLaunchWatchTriggerMs = nowMs;
-          scheduleImmediateTargetDiscovery(20);
+          scheduleImmediateTargetDiscovery(COLD_START_DISCOVERY_DELAY_MS);
         });
         watcher.on('error', () => {
           if (idleLaunchWatchers.get(dir) === entry) {
@@ -509,7 +523,7 @@ export function createCdpManager({
     }
   }
 
-  function scheduleImmediateTargetDiscovery(delayMs = 60) {
+  function scheduleImmediateTargetDiscovery(delayMs = IMMEDIATE_DISCOVERY_DELAY_MS) {
     if (runOnce || superseded || closed) return;
     lastTargetDiscoveryMs = 0;
     if (isSyncing) {
@@ -517,7 +531,7 @@ export function createCdpManager({
       return;
     }
     if (immediateDiscoveryTimer) return;
-    const waitMs = Number.isFinite(delayMs) && delayMs >= 0 ? delayMs : 60;
+    const waitMs = Number.isFinite(delayMs) && delayMs >= 0 ? delayMs : IMMEDIATE_DISCOVERY_DELAY_MS;
     immediateDiscoveryTimer = setTimeout(() => {
       immediateDiscoveryTimer = null;
       if (runOnce || superseded || closed) return;
@@ -1423,10 +1437,10 @@ export function createCdpManager({
                   const nowMs = Date.now();
                   if (nowMs - lastFrameAttachedDiscoveryMs >= FRAME_ATTACHED_COOLDOWN_MS) {
                     lastFrameAttachedDiscoveryMs = nowMs;
-                    scheduleImmediateTargetDiscovery(60);
+                    scheduleImmediateTargetDiscovery(IMMEDIATE_DISCOVERY_DELAY_MS);
                   }
                 } else {
-                  scheduleImmediateTargetDiscovery(60);
+                  scheduleImmediateTargetDiscovery(IMMEDIATE_DISCOVERY_DELAY_MS);
                 }
                 return;
               }
@@ -1441,7 +1455,7 @@ export function createCdpManager({
                 navDebounceTimer = setTimeout(() => {
                   navDebounceTimer = null;
                   checkAndInject();
-                }, 120);
+                }, NAV_DEBOUNCE_MS);
               }
             }
           } catch {}
@@ -1696,7 +1710,7 @@ export function createCdpManager({
       if (pendingImmediateDiscovery && !runOnce && !superseded && !closed) {
         pendingImmediateDiscovery = false;
         lastTargetDiscoveryMs = 0;
-        scheduleImmediateTargetDiscovery(30);
+        scheduleImmediateTargetDiscovery(Math.min(30, IMMEDIATE_DISCOVERY_DELAY_MS));
       }
     }
   }

@@ -31,31 +31,78 @@ const LEGACY_PID_PREFIXES = ['ag-theme-daemon-', 'ag-codex-daemon-'];
 const LEGACY_MAC_LABELS = ['com.antigravity.customfont', 'com.antigravity.theme'];
 const LEGACY_EXTRA_PATTERNS = ['theme-patch', 'antigravity-font-daemon.mjs', 'antigravity-codex-daemon.mjs'];
 
-function bootoutMacLabel(uid, label) {
+function resolveServiceContext(options = {}) {
+  const opts = options && typeof options === 'object' ? options : {};
+  const d = opts.deps && typeof opts.deps === 'object' ? opts.deps : {};
+  const src = { ...d, ...opts };
+  const proc = src.processImpl || src.process || process;
+  const osMod = src.osImpl || src.os || os;
+  const fsMod = src.fsImpl || src.fs || fs;
+  const pathMod = src.pathImpl || src.path || path;
+  const platform = src.platform ?? proc.platform ?? process.platform;
+  const selfPid = src.selfPid ?? proc.pid ?? process.pid;
+
+  return {
+    d,
+    fsMod,
+    pathMod,
+    platform,
+    env: src.env ?? proc.env ?? process.env,
+    argv: src.argv ?? proc.argv ?? process.argv,
+    ppid: src.ppid ?? proc.ppid ?? process.ppid,
+    selfPid,
+    execPath: src.execPath ?? proc.execPath ?? process.execPath,
+    getuidImpl: src.getuidImpl || src.getuid || (typeof proc.getuid === 'function' ? () => proc.getuid() : null),
+    homedirImpl: src.homedirImpl || src.homedir || (() => osMod.homedir()),
+    tmpdirImpl: src.tmpdirImpl || src.tmpdir || (() => osMod.tmpdir()),
+    execSyncImpl: src.execSyncImpl || src.execSync || execSync,
+    spawnImpl: src.spawnImpl || src.spawn || spawn,
+    spawnSyncImpl: src.spawnSyncImpl || src.spawnSync || spawnSync,
+    resolveStableNodeExecPathImpl:
+      src.resolveStableNodeExecPathImpl || src.resolveStableNodeExecPath || resolveStableNodeExecPath,
+    findRunningDaemonPidsImpl:
+      src.findRunningDaemonPidsImpl || src.findRunningDaemonPids || findRunningDaemonPids,
+    inspectDaemonPidStatusImpl:
+      src.inspectDaemonPidStatusImpl || src.inspectDaemonPidStatus || inspectDaemonPidStatus,
+    terminateDaemonPidsImpl:
+      src.terminateDaemonPidsImpl || src.terminateDaemonPids || terminateDaemonPids,
+    sleepSyncImpl: src.sleepSyncImpl || src.sleepSync || sleepSync,
+    isPidAliveImpl: src.isPidAliveImpl || src.isPidAlive || isPidAlive,
+    warnImpl: src.warnImpl || src.warn || console.warn,
+    excludePids: src.excludePids ?? [selfPid],
+    pidDirs: src.pidDirs
+  };
+}
+
+function bootoutMacLabel(uid, label, { execSyncImpl = execSync, sleepSyncImpl = sleepSync } = {}) {
   try {
-    execSync(`launchctl bootout gui/${uid}/${label} 2>/dev/null || true`);
+    execSyncImpl(`launchctl bootout gui/${uid}/${label} 2>/dev/null || true`);
   } catch {}
   for (let i = 0; i < 12; i += 1) {
     try {
-      execSync(`launchctl print gui/${uid}/${label} >/dev/null 2>&1`);
-      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 150);
+      execSyncImpl(`launchctl print gui/${uid}/${label} >/dev/null 2>&1`);
+      sleepSyncImpl(150);
     } catch {
       break;
     }
   }
 }
 
-export function stopActiveSystemService({ platform = process.platform } = {}) {
-  if (platform === 'darwin') {
-    const uid = process.getuid ? process.getuid() : 501;
-    bootoutMacLabel(uid, SERVICE_IDS.macLabel);
-  } else if (platform === 'linux') {
+export function stopActiveSystemService(options = {}) {
+  const ctx = resolveServiceContext(options);
+  if (ctx.platform === 'darwin') {
+    const uid = typeof ctx.getuidImpl === 'function' ? ctx.getuidImpl() : 501;
+    bootoutMacLabel(uid, SERVICE_IDS.macLabel, {
+      execSyncImpl: ctx.execSyncImpl,
+      sleepSyncImpl: ctx.sleepSyncImpl
+    });
+  } else if (ctx.platform === 'linux') {
     try {
-      execSync(`systemctl --user stop ${SERVICE_IDS.linuxUnit} 2>/dev/null || true`);
+      ctx.execSyncImpl(`systemctl --user stop ${SERVICE_IDS.linuxUnit} 2>/dev/null || true`);
     } catch {}
-  } else if (platform === 'win32') {
+  } else if (ctx.platform === 'win32') {
     try {
-      spawnSync('schtasks', ['/End', '/TN', SERVICE_IDS.winTaskName], {
+      ctx.spawnSyncImpl('schtasks', ['/End', '/TN', SERVICE_IDS.winTaskName], {
         stdio: 'ignore',
         windowsHide: true,
         timeout: 4000
@@ -64,28 +111,31 @@ export function stopActiveSystemService({ platform = process.platform } = {}) {
   }
 }
 
-export function stopRunningDaemonProcesses({
-  platform = process.platform,
-  pidDirs = getDaemonPidCandidateDirs({ platform }),
-  excludePids = [process.pid],
-  findRunningDaemonPidsImpl = findRunningDaemonPids,
-  inspectDaemonPidStatusImpl = inspectDaemonPidStatus,
-  terminateDaemonPidsImpl = terminateDaemonPids,
-  isPidAliveImpl = isPidAlive
-} = {}) {
+export function stopRunningDaemonProcesses(options = {}) {
+  const ctx = resolveServiceContext(options);
+  const pidDirs = Array.isArray(ctx.pidDirs)
+    ? ctx.pidDirs
+    : getDaemonPidCandidateDirs({
+        platform: ctx.platform,
+        tmpDir: ctx.tmpdirImpl(),
+        homeDir: ctx.homedirImpl(),
+        env: ctx.env
+      });
   const excludeSet = new Set(
-    (Array.isArray(excludePids) ? excludePids : []).map((p) => Number(p)).filter((p) => Number.isInteger(p) && p > 0)
+    (Array.isArray(ctx.excludePids) ? ctx.excludePids : [])
+      .map((p) => Number(p))
+      .filter((p) => Number.isInteger(p) && p > 0)
   );
   const pidEntries = [];
-  for (const dir of Array.isArray(pidDirs) ? pidDirs : []) {
+  for (const dir of pidDirs) {
     try {
-      if (!dir || !fs.existsSync(dir)) continue;
-      for (const f of fs.readdirSync(dir)) {
+      if (!dir || !ctx.fsMod.existsSync(dir)) continue;
+      for (const f of ctx.fsMod.readdirSync(dir)) {
         if (LEGACY_PID_PREFIXES.some((prefix) => f.startsWith(prefix)) && f.endsWith('.pid')) {
-          const pidPath = path.join(dir, f);
+          const pidPath = ctx.pathMod.join(dir, f);
           let pid = NaN;
           try {
-            pid = parseInt(fs.readFileSync(pidPath, 'utf8').trim(), 10);
+            pid = parseInt(ctx.fsMod.readFileSync(pidPath, 'utf8').trim(), 10);
           } catch {}
           pidEntries.push({ pidPath, pid });
         }
@@ -95,8 +145,8 @@ export function stopRunningDaemonProcesses({
 
   const targetPids = new Set();
   try {
-    for (const pid of findRunningDaemonPidsImpl({
-      platform,
+    for (const pid of ctx.findRunningDaemonPidsImpl({
+      platform: ctx.platform,
       excludePids: [...excludeSet],
       extraPatterns: LEGACY_EXTRA_PATTERNS
     })) {
@@ -117,10 +167,10 @@ export function stopRunningDaemonProcesses({
     if (pidStatusByPid.has(pid)) continue;
     let status = 'unknown';
     try {
-      status = inspectDaemonPidStatusImpl(pid, LEGACY_EXTRA_PATTERNS, {
-        platform,
+      status = ctx.inspectDaemonPidStatusImpl(pid, LEGACY_EXTRA_PATTERNS, {
+        platform: ctx.platform,
         excludePids: [...excludeSet],
-        isAliveImpl: isPidAliveImpl
+        isAliveImpl: ctx.isPidAliveImpl
       });
     } catch {
       status = 'unknown';
@@ -131,10 +181,10 @@ export function stopRunningDaemonProcesses({
     }
   }
 
-  const termRes = terminateDaemonPidsImpl([...targetPids], {
-    platform,
+  const termRes = ctx.terminateDaemonPidsImpl([...targetPids], {
+    platform: ctx.platform,
     excludePids: [...excludeSet],
-    isAliveImpl: isPidAliveImpl
+    isAliveImpl: ctx.isPidAliveImpl
   });
   const stillAliveSet = new Set(termRes?.stillAlive || []);
 
@@ -146,10 +196,10 @@ export function stopRunningDaemonProcesses({
       isCorrupt ||
       status === 'dead' ||
       status === 'other' ||
-      (!stillAliveSet.has(pid) && !isPidAliveImpl(pid));
+      (!stillAliveSet.has(pid) && !ctx.isPidAliveImpl(pid));
     if (confirmedGoneOrNonDaemon) {
       try {
-        fs.unlinkSync(pidPath);
+        ctx.fsMod.unlinkSync(pidPath);
       } catch {}
     }
   }
@@ -161,42 +211,61 @@ export function stopRunningDaemonProcesses({
  * Ensures older Antigravity theme daemon registrations are cleanly disabled
  * before com.antigravity.codex-theme takes over CDP management.
  */
-export function cleanupLegacyServices() {
-  const home = os.homedir();
-  if (process.platform === 'darwin') {
-    const uid = process.getuid ? process.getuid() : 501;
-    const launchAgentsDir = path.join(home, 'Library', 'LaunchAgents');
+export function cleanupLegacyServices(options = {}) {
+  const ctx = resolveServiceContext(options);
+  const home = ctx.homedirImpl();
+  if (ctx.platform === 'darwin') {
+    const uid = typeof ctx.getuidImpl === 'function' ? ctx.getuidImpl() : 501;
+    const launchAgentsDir = ctx.pathMod.join(home, 'Library', 'LaunchAgents');
     for (const label of LEGACY_MAC_LABELS) {
-      bootoutMacLabel(uid, label);
-      const plistFile = path.join(launchAgentsDir, `${label}.plist`);
+      bootoutMacLabel(uid, label, {
+        execSyncImpl: ctx.execSyncImpl,
+        sleepSyncImpl: ctx.sleepSyncImpl
+      });
+      const plistFile = ctx.pathMod.join(launchAgentsDir, `${label}.plist`);
       try {
-        if (fs.existsSync(plistFile)) fs.unlinkSync(plistFile);
+        if (ctx.fsMod.existsSync(plistFile)) ctx.fsMod.unlinkSync(plistFile);
       } catch {}
     }
-    const legacyWrapper = path.join(home, '.gemini', 'antigravity', 'scripts', 'antigravity-font-daemon.mjs');
+    const legacyWrapper = ctx.pathMod.join(home, '.gemini', 'antigravity', 'scripts', 'antigravity-font-daemon.mjs');
     try {
-      if (fs.existsSync(legacyWrapper)) fs.unlinkSync(legacyWrapper);
+      if (ctx.fsMod.existsSync(legacyWrapper)) ctx.fsMod.unlinkSync(legacyWrapper);
     } catch {}
-  } else if (process.platform === 'linux') {
+  } else if (ctx.platform === 'linux') {
     try {
-      execSync('systemctl --user disable --now antigravity-theme.service 2>/dev/null || true');
-      const legacyUnit = path.join(home, '.config', 'systemd', 'user', 'antigravity-theme.service');
-      if (fs.existsSync(legacyUnit)) fs.unlinkSync(legacyUnit);
+      ctx.execSyncImpl('systemctl --user disable --now antigravity-theme.service 2>/dev/null || true');
+      const legacyUnit = ctx.pathMod.join(home, '.config', 'systemd', 'user', 'antigravity-theme.service');
+      if (ctx.fsMod.existsSync(legacyUnit)) ctx.fsMod.unlinkSync(legacyUnit);
     } catch {}
-  } else if (process.platform === 'win32') {
-    const appData = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
-    const legacyVbs = path.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', 'AntigravityThemeDaemon.vbs');
+  } else if (ctx.platform === 'win32') {
+    const appData = ctx.env?.APPDATA || ctx.pathMod.join(home, 'AppData', 'Roaming');
+    const legacyVbs = ctx.pathMod.join(
+      appData,
+      'Microsoft',
+      'Windows',
+      'Start Menu',
+      'Programs',
+      'Startup',
+      'AntigravityThemeDaemon.vbs'
+    );
     try {
-      spawnSync('schtasks', ['/Delete', '/TN', 'AntigravityThemeDaemon', '/F'], { stdio: 'ignore', windowsHide: true });
-    } catch {}
-    try {
-      spawnSync('reg', ['delete', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', '/v', 'AntigravityThemeDaemon', '/f'], {
+      ctx.spawnSyncImpl('schtasks', ['/Delete', '/TN', 'AntigravityThemeDaemon', '/F'], {
         stdio: 'ignore',
         windowsHide: true
       });
     } catch {}
     try {
-      if (fs.existsSync(legacyVbs)) fs.unlinkSync(legacyVbs);
+      ctx.spawnSyncImpl(
+        'reg',
+        ['delete', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', '/v', 'AntigravityThemeDaemon', '/f'],
+        {
+          stdio: 'ignore',
+          windowsHide: true
+        }
+      );
+    } catch {}
+    try {
+      if (ctx.fsMod.existsSync(legacyVbs)) ctx.fsMod.unlinkSync(legacyVbs);
     } catch {}
   }
 }
@@ -238,24 +307,49 @@ export function isRunningInsideManagedService({
   return false;
 }
 
-export function registerSystemService(
-  targetDir,
-  wrapperDaemon,
-  { fromManagedService = isRunningInsideManagedService() } = {}
-) {
-  const home = os.homedir();
-  const nodeExecPath = resolveStableNodeExecPath();
-  cleanupLegacyServices();
+export function registerSystemService(targetDir, wrapperDaemon, options = {}) {
+  const ctx = resolveServiceContext(options);
+  const isManagedFn =
+    options?.isRunningInsideManagedServiceImpl ||
+    ctx.d.isRunningInsideManagedService ||
+    isRunningInsideManagedService;
+  const fromManagedService =
+    options?.fromManagedService !== undefined
+      ? Boolean(options.fromManagedService)
+      : isManagedFn({
+          platform: ctx.platform,
+          env: ctx.env,
+          argv: ctx.argv,
+          ppid: ctx.ppid,
+          readFileSyncImpl: ctx.fsMod.readFileSync,
+          inspectDaemonPidStatusImpl: ctx.inspectDaemonPidStatusImpl
+        });
+  const cleanupLegacyServicesFn =
+    options?.cleanupLegacyServicesImpl ||
+    ctx.d.cleanupLegacyServices ||
+    ((extra = {}) => cleanupLegacyServices({ ...options, ...extra }));
+  const stopActiveSystemServiceFn =
+    options?.stopActiveSystemServiceImpl ||
+    ctx.d.stopActiveSystemService ||
+    ((extra = {}) => stopActiveSystemService({ ...options, ...extra }));
+  const stopRunningDaemonProcessesFn =
+    options?.stopRunningDaemonProcessesImpl ||
+    ctx.d.stopRunningDaemonProcesses ||
+    ((extra = {}) => stopRunningDaemonProcesses({ ...options, ...extra }));
+
+  const home = ctx.homedirImpl();
+  const nodeExecPath = ctx.resolveStableNodeExecPathImpl();
+  cleanupLegacyServicesFn();
   if (!fromManagedService) {
-    stopActiveSystemService();
-    stopRunningDaemonProcesses();
+    stopActiveSystemServiceFn();
+    stopRunningDaemonProcessesFn();
   }
 
-  if (process.platform === 'darwin') {
-    const launchAgentsDir = path.join(home, 'Library', 'LaunchAgents');
-    fs.mkdirSync(launchAgentsDir, { recursive: true });
+  if (ctx.platform === 'darwin') {
+    const launchAgentsDir = ctx.pathMod.join(home, 'Library', 'LaunchAgents');
+    ctx.fsMod.mkdirSync(launchAgentsDir, { recursive: true });
     const label = SERVICE_IDS.macLabel;
-    const activePlist = path.join(launchAgentsDir, `${label}.plist`);
+    const activePlist = ctx.pathMod.join(launchAgentsDir, `${label}.plist`);
 
     const plistContent = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -289,13 +383,13 @@ export function registerSystemService(
 </dict>
 </plist>
 `;
-    fs.writeFileSync(activePlist, plistContent, 'utf8');
+    ctx.fsMod.writeFileSync(activePlist, plistContent, 'utf8');
     try {
-      const uid = process.getuid ? process.getuid() : 501;
+      const uid = typeof ctx.getuidImpl === 'function' ? ctx.getuidImpl() : 501;
       let alreadyLoaded = false;
       if (fromManagedService) {
         try {
-          execSync(`launchctl print gui/${uid}/${label} >/dev/null 2>&1`);
+          ctx.execSyncImpl(`launchctl print gui/${uid}/${label} >/dev/null 2>&1`);
           alreadyLoaded = true;
         } catch {
           alreadyLoaded = false;
@@ -305,11 +399,11 @@ export function registerSystemService(
         // Running inside the active LaunchAgent job (e.g., self-update from settings panel).
         // Never call `bootout` here because launchd would terminate this installer before `bootstrap`.
         // `kickstart -k` tells launchd (PID 1) to atomically restart the job with the updated code.
-        const kickRes = spawnSync('launchctl', ['kickstart', '-k', `gui/${uid}/${label}`], {
+        const kickRes = ctx.spawnSyncImpl('launchctl', ['kickstart', '-k', `gui/${uid}/${label}`], {
           stdio: 'ignore',
           timeout: 5000
         });
-        if (!kickRes.error && kickRes.status === 0) {
+        if (!kickRes?.error && kickRes?.status === 0) {
           return {
             platform: 'darwin',
             serviceFile: activePlist,
@@ -321,32 +415,37 @@ export function registerSystemService(
         }
       }
       if (fromManagedService) {
-        stopRunningDaemonProcesses();
+        stopRunningDaemonProcessesFn();
       }
-      bootoutMacLabel(uid, label);
+      bootoutMacLabel(uid, label, {
+        execSyncImpl: ctx.execSyncImpl,
+        sleepSyncImpl: ctx.sleepSyncImpl
+      });
       let bootstrapped = false;
       for (let attempt = 0; attempt < 6; attempt += 1) {
         try {
-          execSync(`launchctl bootstrap gui/${uid} "${activePlist}" 2>/dev/null || launchctl load -w "${activePlist}" 2>/dev/null`);
+          ctx.execSyncImpl(
+            `launchctl bootstrap gui/${uid} "${activePlist}" 2>/dev/null || launchctl load -w "${activePlist}" 2>/dev/null`
+          );
           bootstrapped = true;
           break;
         } catch {
-          Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
+          ctx.sleepSyncImpl(250);
         }
       }
       if (!bootstrapped) {
-        console.warn(`[WARN] LaunchAgent bootstrap failed for ${label}; trying load -w fallback`);
-        execSync(`launchctl load -w "${activePlist}" || true`);
+        ctx.warnImpl(`[WARN] LaunchAgent bootstrap failed for ${label}; trying load -w fallback`);
+        ctx.execSyncImpl(`launchctl load -w "${activePlist}" || true`);
       }
-      execSync(`launchctl kickstart -k gui/${uid}/${label} 2>/dev/null || true`);
+      ctx.execSyncImpl(`launchctl kickstart -k gui/${uid}/${label} 2>/dev/null || true`);
     } catch {}
     return { platform: 'darwin', serviceFile: activePlist, label, nodeExecPath, runningNow: true };
   }
 
-  if (process.platform === 'linux') {
-    const systemdDir = path.join(home, '.config', 'systemd', 'user');
-    fs.mkdirSync(systemdDir, { recursive: true });
-    const serviceFile = path.join(systemdDir, SERVICE_IDS.linuxUnit);
+  if (ctx.platform === 'linux') {
+    const systemdDir = ctx.pathMod.join(home, '.config', 'systemd', 'user');
+    ctx.fsMod.mkdirSync(systemdDir, { recursive: true });
+    const serviceFile = ctx.pathMod.join(systemdDir, SERVICE_IDS.linuxUnit);
     const unitContent = `[Unit]
 Description=Antigravity Codex Theme, Localization & Telemetry Daemon
 After=default.target
@@ -360,28 +459,30 @@ KillMode=process
 [Install]
 WantedBy=default.target
 `;
-    fs.writeFileSync(serviceFile, unitContent, 'utf8');
+    ctx.fsMod.writeFileSync(serviceFile, unitContent, 'utf8');
     try {
       if (fromManagedService) {
         // Running inside the active systemd cgroup; avoid `stop` (which kills this installer).
         // `daemon-reload` + `enable` + `restart --no-block` lets systemd atomically swap the daemon.
-        execSync(`systemctl --user daemon-reload && systemctl --user enable ${SERVICE_IDS.linuxUnit} 2>/dev/null || true`);
-        const restartRes = spawnSync('systemctl', ['--user', 'restart', '--no-block', SERVICE_IDS.linuxUnit], {
+        ctx.execSyncImpl(
+          `systemctl --user daemon-reload && systemctl --user enable ${SERVICE_IDS.linuxUnit} 2>/dev/null || true`
+        );
+        const restartRes = ctx.spawnSyncImpl('systemctl', ['--user', 'restart', '--no-block', SERVICE_IDS.linuxUnit], {
           stdio: 'ignore',
           timeout: 5000
         });
-        if (!restartRes.error && restartRes.status === 0) {
+        if (!restartRes?.error && restartRes?.status === 0) {
           return { platform: 'linux', serviceFile, nodeExecPath, restartedInPlace: true, runningNow: true };
         }
         // Fallback for non-systemd Linux / WSL or inactive user bus: stop old daemon & spawn detached directly.
-        stopRunningDaemonProcesses();
+        stopRunningDaemonProcessesFn();
         let spawnedPid = null;
         try {
-          const child = spawn(nodeExecPath, ['--disable-warning=ExperimentalWarning', wrapperDaemon], {
+          const child = ctx.spawnImpl(nodeExecPath, ['--disable-warning=ExperimentalWarning', wrapperDaemon], {
             detached: true,
             stdio: 'ignore'
           });
-          child.unref();
+          child.unref?.();
           spawnedPid = child.pid || null;
         } catch {}
         return {
@@ -393,60 +494,60 @@ WantedBy=default.target
           runningNow: Boolean(spawnedPid)
         };
       }
-      execSync(
+      ctx.execSyncImpl(
         `systemctl --user daemon-reload && systemctl --user enable --now ${SERVICE_IDS.linuxUnit} && systemctl --user restart ${SERVICE_IDS.linuxUnit} 2>/dev/null || true`
       );
     } catch {}
     return { platform: 'linux', serviceFile, nodeExecPath, runningNow: true };
   }
 
-  if (process.platform === 'win32') {
+  if (ctx.platform === 'win32') {
     if (fromManagedService) {
       // Avoid `schtasks /End` (which may tear down the task job object hosting this installer);
       // sweep only confirmed daemon node.exe PIDs (install.mjs is excluded and taskkill omits /T).
-      stopRunningDaemonProcesses();
+      stopRunningDaemonProcessesFn();
     }
-    const appData = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
-    const startupDir = path.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
-    const vbsFile = path.join(startupDir, SERVICE_IDS.winVbsName);
-    const localVbsFile = path.join(targetDir, SERVICE_IDS.winVbsName);
+    const appData = ctx.env?.APPDATA || ctx.pathMod.join(home, 'AppData', 'Roaming');
+    const startupDir = ctx.pathMod.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
+    const vbsFile = ctx.pathMod.join(startupDir, SERVICE_IDS.winVbsName);
+    const localVbsFile = ctx.pathMod.join(targetDir, SERVICE_IDS.winVbsName);
     const cmd = `""${nodeExecPath}"" --disable-warning=ExperimentalWarning ""${wrapperDaemon}""`;
     const vbsContent = `\uFEFFSet WshShell = CreateObject("WScript.Shell")\r\nWshShell.Run "${cmd}", 0, False\r\n`;
     try {
-      fs.writeFileSync(localVbsFile, vbsContent, 'utf16le');
+      ctx.fsMod.writeFileSync(localVbsFile, vbsContent, 'utf16le');
     } catch {}
 
     let autostartMethod = 'none';
     let scheduledTaskStarted = false;
     try {
-      const createRes = spawnSync(
+      const createRes = ctx.spawnSyncImpl(
         'schtasks',
         ['/Create', '/TN', SERVICE_IDS.winTaskName, '/SC', 'ONLOGON', '/TR', `wscript.exe //B //NoLogo "${localVbsFile}"`, '/F'],
         { stdio: 'ignore', windowsHide: true }
       );
-      if (createRes.status === 0) {
+      if (createRes?.status === 0) {
         autostartMethod = 'schtasks';
         try {
-          if (fs.existsSync(vbsFile)) fs.unlinkSync(vbsFile);
+          if (ctx.fsMod.existsSync(vbsFile)) ctx.fsMod.unlinkSync(vbsFile);
         } catch {}
         try {
-          spawnSync(
+          ctx.spawnSyncImpl(
             'reg',
             ['delete', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', '/v', SERVICE_IDS.winTaskName, '/f'],
             { stdio: 'ignore', windowsHide: true }
           );
         } catch {}
-        const runRes = spawnSync('schtasks', ['/Run', '/TN', SERVICE_IDS.winTaskName], {
+        const runRes = ctx.spawnSyncImpl('schtasks', ['/Run', '/TN', SERVICE_IDS.winTaskName], {
           stdio: 'ignore',
           windowsHide: true
         });
-        scheduledTaskStarted = runRes.status === 0;
+        scheduledTaskStarted = runRes?.status === 0;
       }
     } catch {}
 
     if (autostartMethod === 'none') {
       try {
-        const regRes = spawnSync(
+        const regRes = ctx.spawnSyncImpl(
           'reg',
           [
             'add',
@@ -461,10 +562,10 @@ WantedBy=default.target
           ],
           { stdio: 'ignore', windowsHide: true }
         );
-        if (regRes.status === 0) {
+        if (regRes?.status === 0) {
           autostartMethod = 'registry-run';
           try {
-            if (fs.existsSync(vbsFile)) fs.unlinkSync(vbsFile);
+            if (ctx.fsMod.existsSync(vbsFile)) ctx.fsMod.unlinkSync(vbsFile);
           } catch {}
         }
       } catch {}
@@ -472,8 +573,8 @@ WantedBy=default.target
 
     if (autostartMethod === 'none') {
       try {
-        fs.mkdirSync(startupDir, { recursive: true });
-        fs.writeFileSync(vbsFile, vbsContent, 'utf16le');
+        ctx.fsMod.mkdirSync(startupDir, { recursive: true });
+        ctx.fsMod.writeFileSync(vbsFile, vbsContent, 'utf16le');
         autostartMethod = 'startup-vbs';
       } catch {}
     }
@@ -485,10 +586,10 @@ WantedBy=default.target
       // Verify a real daemon PID actually appeared; otherwise fall back to spawning directly.
       let confirmedAlive = false;
       for (let i = 0; i < 4; i += 1) {
-        sleepSync(300);
-        const livePids = findRunningDaemonPids({
+        ctx.sleepSyncImpl(300);
+        const livePids = ctx.findRunningDaemonPidsImpl({
           platform: 'win32',
-          excludePids: [process.pid],
+          excludePids: [ctx.selfPid],
           extraPatterns: LEGACY_EXTRA_PATTERNS
         });
         if (livePids.length > 0) {
@@ -502,12 +603,12 @@ WantedBy=default.target
     }
     if (!scheduledTaskStarted) {
       try {
-        const child = spawn(nodeExecPath, ['--disable-warning=ExperimentalWarning', wrapperDaemon], {
+        const child = ctx.spawnImpl(nodeExecPath, ['--disable-warning=ExperimentalWarning', wrapperDaemon], {
           detached: true,
           stdio: 'ignore',
           windowsHide: true
         });
-        child.unref();
+        child.unref?.();
         spawnedPid = child.pid || null;
       } catch {}
     }
@@ -524,98 +625,133 @@ WantedBy=default.target
     };
   }
 
-  return { platform: process.platform, serviceFile: null };
+  return { platform: ctx.platform, serviceFile: null };
 }
 
-export function restartSystemService(targetDir, realDaemon, wrapperDaemon) {
-  stopActiveSystemService();
-  stopRunningDaemonProcesses();
-  if (process.platform === 'darwin') {
-    const uid = process.getuid ? process.getuid() : 501;
-    const activePlist = path.join(os.homedir(), 'Library', 'LaunchAgents', `${SERVICE_IDS.macLabel}.plist`);
+export function restartSystemService(targetDir, realDaemon, wrapperDaemon, options = {}) {
+  const ctx = resolveServiceContext(options);
+  const stopActiveSystemServiceFn =
+    options?.stopActiveSystemServiceImpl ||
+    ctx.d.stopActiveSystemService ||
+    ((extra = {}) => stopActiveSystemService({ ...options, ...extra }));
+  const stopRunningDaemonProcessesFn =
+    options?.stopRunningDaemonProcessesImpl ||
+    ctx.d.stopRunningDaemonProcesses ||
+    ((extra = {}) => stopRunningDaemonProcesses({ ...options, ...extra }));
+
+  stopActiveSystemServiceFn();
+  stopRunningDaemonProcessesFn();
+  if (ctx.platform === 'darwin') {
+    const uid = typeof ctx.getuidImpl === 'function' ? ctx.getuidImpl() : 501;
+    const activePlist = ctx.pathMod.join(ctx.homedirImpl(), 'Library', 'LaunchAgents', `${SERVICE_IDS.macLabel}.plist`);
     try {
-      if (fs.existsSync(activePlist)) {
+      if (ctx.fsMod.existsSync(activePlist)) {
         for (let attempt = 0; attempt < 6; attempt += 1) {
           try {
-            execSync(
+            ctx.execSyncImpl(
               `launchctl bootstrap gui/${uid} "${activePlist}" 2>/dev/null || launchctl load -w "${activePlist}" 2>/dev/null`
             );
             break;
           } catch {
-            Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 250);
+            ctx.sleepSyncImpl(250);
           }
         }
       }
-      execSync(`launchctl kickstart -k gui/${uid}/${SERVICE_IDS.macLabel} 2>/dev/null || true`);
+      ctx.execSyncImpl(`launchctl kickstart -k gui/${uid}/${SERVICE_IDS.macLabel} 2>/dev/null || true`);
     } catch {}
-  } else if (process.platform === 'linux') {
+  } else if (ctx.platform === 'linux') {
     try {
-      execSync(`systemctl --user restart ${SERVICE_IDS.linuxUnit} 2>/dev/null || true`);
+      ctx.execSyncImpl(`systemctl --user restart ${SERVICE_IDS.linuxUnit} 2>/dev/null || true`);
     } catch {}
-  } else if (process.platform === 'win32') {
+  } else if (ctx.platform === 'win32') {
     let restartedViaTask = false;
     try {
-      const r = spawnSync('schtasks', ['/Run', '/TN', SERVICE_IDS.winTaskName], {
+      const r = ctx.spawnSyncImpl('schtasks', ['/Run', '/TN', SERVICE_IDS.winTaskName], {
         stdio: 'ignore',
         windowsHide: true
       });
-      restartedViaTask = r.status === 0;
+      restartedViaTask = r?.status === 0;
     } catch {}
     if (!restartedViaTask) {
       try {
-        const child = spawn(
-          process.execPath,
-          ['--disable-warning=ExperimentalWarning', fs.existsSync(wrapperDaemon) ? wrapperDaemon : realDaemon],
+        const child = ctx.spawnImpl(
+          ctx.execPath,
+          ['--disable-warning=ExperimentalWarning', ctx.fsMod.existsSync(wrapperDaemon) ? wrapperDaemon : realDaemon],
           { detached: true, stdio: 'ignore', windowsHide: true }
         );
-        child.unref();
+        child.unref?.();
       } catch {}
     }
   }
 }
 
-export function uninstallSystemService(targetDir) {
-  const home = os.homedir();
-  cleanupLegacyServices();
+export function uninstallSystemService(targetDir, options = {}) {
+  const ctx = resolveServiceContext(options);
+  const cleanupLegacyServicesFn =
+    options?.cleanupLegacyServicesImpl ||
+    ctx.d.cleanupLegacyServices ||
+    ((extra = {}) => cleanupLegacyServices({ ...options, ...extra }));
+  const stopActiveSystemServiceFn =
+    options?.stopActiveSystemServiceImpl ||
+    ctx.d.stopActiveSystemService ||
+    ((extra = {}) => stopActiveSystemService({ ...options, ...extra }));
+  const stopRunningDaemonProcessesFn =
+    options?.stopRunningDaemonProcessesImpl ||
+    ctx.d.stopRunningDaemonProcesses ||
+    ((extra = {}) => stopRunningDaemonProcesses({ ...options, ...extra }));
 
-  if (process.platform === 'darwin') {
-    const uid = process.getuid ? process.getuid() : 501;
-    const launchAgentsDir = path.join(home, 'Library', 'LaunchAgents');
-    bootoutMacLabel(uid, SERVICE_IDS.macLabel);
-    const plistFile = path.join(launchAgentsDir, `${SERVICE_IDS.macLabel}.plist`);
+  const home = ctx.homedirImpl();
+  cleanupLegacyServicesFn();
+
+  if (ctx.platform === 'darwin') {
+    const uid = typeof ctx.getuidImpl === 'function' ? ctx.getuidImpl() : 501;
+    const launchAgentsDir = ctx.pathMod.join(home, 'Library', 'LaunchAgents');
+    bootoutMacLabel(uid, SERVICE_IDS.macLabel, {
+      execSyncImpl: ctx.execSyncImpl,
+      sleepSyncImpl: ctx.sleepSyncImpl
+    });
+    const plistFile = ctx.pathMod.join(launchAgentsDir, `${SERVICE_IDS.macLabel}.plist`);
     try {
-      if (fs.existsSync(plistFile)) fs.unlinkSync(plistFile);
+      if (ctx.fsMod.existsSync(plistFile)) ctx.fsMod.unlinkSync(plistFile);
     } catch {}
-  } else if (process.platform === 'linux') {
+  } else if (ctx.platform === 'linux') {
     try {
-      execSync(`systemctl --user disable --now ${SERVICE_IDS.linuxUnit} 2>/dev/null || true`);
-      const serviceFile = path.join(home, '.config', 'systemd', 'user', SERVICE_IDS.linuxUnit);
-      if (fs.existsSync(serviceFile)) fs.unlinkSync(serviceFile);
-      execSync('systemctl --user daemon-reload 2>/dev/null || true');
+      ctx.execSyncImpl(`systemctl --user disable --now ${SERVICE_IDS.linuxUnit} 2>/dev/null || true`);
+      const serviceFile = ctx.pathMod.join(home, '.config', 'systemd', 'user', SERVICE_IDS.linuxUnit);
+      if (ctx.fsMod.existsSync(serviceFile)) ctx.fsMod.unlinkSync(serviceFile);
+      ctx.execSyncImpl('systemctl --user daemon-reload 2>/dev/null || true');
     } catch {}
-  } else if (process.platform === 'win32') {
-    const appData = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
-    const vbsFile = path.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup', SERVICE_IDS.winVbsName);
-    const localVbs = path.join(targetDir, SERVICE_IDS.winVbsName);
-    stopActiveSystemService({ platform: 'win32' });
+  } else if (ctx.platform === 'win32') {
+    const appData = ctx.env?.APPDATA || ctx.pathMod.join(home, 'AppData', 'Roaming');
+    const vbsFile = ctx.pathMod.join(
+      appData,
+      'Microsoft',
+      'Windows',
+      'Start Menu',
+      'Programs',
+      'Startup',
+      SERVICE_IDS.winVbsName
+    );
+    const localVbs = ctx.pathMod.join(targetDir, SERVICE_IDS.winVbsName);
+    stopActiveSystemServiceFn({ platform: 'win32' });
     try {
-      spawnSync('schtasks', ['/Delete', '/TN', SERVICE_IDS.winTaskName, '/F'], {
+      ctx.spawnSyncImpl('schtasks', ['/Delete', '/TN', SERVICE_IDS.winTaskName, '/F'], {
         stdio: 'ignore',
         windowsHide: true
       });
     } catch {}
     try {
-      spawnSync(
+      ctx.spawnSyncImpl(
         'reg',
         ['delete', 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run', '/v', SERVICE_IDS.winTaskName, '/f'],
         { stdio: 'ignore', windowsHide: true }
       );
     } catch {}
     try {
-      if (fs.existsSync(vbsFile)) fs.unlinkSync(vbsFile);
-      if (fs.existsSync(localVbs)) fs.unlinkSync(localVbs);
+      if (ctx.fsMod.existsSync(vbsFile)) ctx.fsMod.unlinkSync(vbsFile);
+      if (ctx.fsMod.existsSync(localVbs)) ctx.fsMod.unlinkSync(localVbs);
     } catch {}
   }
 
-  stopRunningDaemonProcesses();
+  stopRunningDaemonProcessesFn();
 }

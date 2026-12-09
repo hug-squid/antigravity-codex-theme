@@ -210,6 +210,8 @@
     const RE_SEE_ALL = /^See all\s*\((\d+)\)$/i;
     const RE_SHOW_BREAKDOWNS = /^Show\s+(\d+)\s+breakdowns?$/i;
     const RE_SHOW_MORE_SUBAGENTS = /^Show\s+(\d+)\s+more\s+subagents?$/i;
+    const RE_START_SUBAGENTS = /^(Starting|Started)\s+(\d+)\s+subagents?$/i;
+    const RE_OPEN_SUBAGENT = /^Open Subagent:\s*([^\r\n]+)$/;
     const RE_ZIPPING_FOLDER = /^Zipping\s+(.+?)(?:…|\.\.\.)$/i;
     const RE_PERM_DELETE = /^Permanently delete\s+(.*)\s+including\s+(\d+)\s+active\s+conversations\.?$/i;
     const RE_WORKED_FOR_UPDATES = /^Worked for\s+([<0-9smhd\s]+?)\s*·\s*(\d+)\s+updates?$/i;
@@ -692,9 +694,19 @@
         baseVal === undefined &&
         trimmed === 'Repo' &&
         (contextEl.closest('[data-testid="customize-group-by"]') ||
-          contextEl.closest('[data-testid="customize-group-by-option-repo"]'))
+          contextEl.closest('[data-testid="customize-group-by-option-repo"]') ||
+          contextEl.closest('[data-testid="group-by-option-repo"]'))
       ) {
         return '仓库';
+      }
+      if (
+        baseVal === undefined &&
+        trimmed === 'Status' &&
+        (contextEl.closest('[data-testid="customize-group-by"]') ||
+          contextEl.closest('[data-testid="customize-group-by-option-status"]') ||
+          contextEl.closest('[data-testid="group-by-option-status"]'))
+      ) {
+        return '状态';
       }
       if (baseVal === undefined && contextEl.closest('[data-testid="add-user-mcp-server-form"]')) {
         if (trimmed === 'Name') return '名称';
@@ -865,6 +877,11 @@
         if (mBreakdowns) return replaceTrimmed(raw, trimmed, '展开明细 (' + mBreakdowns[1] + ' 项)');
         const mMoreSub = trimmed.match(RE_SHOW_MORE_SUBAGENTS);
         if (mMoreSub) return replaceTrimmed(raw, trimmed, '显示另外 ' + mMoreSub[1] + ' 个子智能体');
+        const mStartSub = trimmed.match(RE_START_SUBAGENTS);
+        if (mStartSub) {
+          const verb = mStartSub[1].toLowerCase() === 'starting' ? '正在启动 ' : '已启动 ';
+          return replaceTrimmed(raw, trimmed, verb + mStartSub[2] + ' 个子智能体');
+        }
         const mShowMore = trimmed.match(RE_SHOW_N_MORE);
         if (mShowMore) {
           return replaceTrimmed(
@@ -974,6 +991,8 @@
           return replaceTrimmed(raw, trimmed, '永不允许 ' + mNeverAllow[1].trim());
         }
       } else if (firstUpper === 'O') {
+        const mOpenSub = trimmed.match(RE_OPEN_SUBAGENT);
+        if (mOpenSub) return replaceTrimmed(raw, trimmed, '打开子智能体：' + mOpenSub[1].trim());
         const mOpenHandle = trimmed.match(RE_SWARM_OPEN_HANDLE);
         if (mOpenHandle) return replaceTrimmed(raw, trimmed, '打开 ' + mOpenHandle[1]);
       } else if (firstUpper === 'G') {

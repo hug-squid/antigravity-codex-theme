@@ -181,7 +181,7 @@ test('sync-user-layer builds valid user/ artifacts inside an isolated AG_CODEX_T
     const summary = JSON.parse(out);
     assert.equal(summary.ok, true);
     assert.ok(summary.overrideCount >= 700, `Expected >= 700 override keys, got ${summary.overrideCount}`);
-    assert.equal(summary.excludeI18nCount, 11);
+    assert.equal(summary.excludeI18nCount, 14);
 
     const customJsPath = path.join(tmpDir, 'user', 'custom.js');
     const customCssPath = path.join(tmpDir, 'user', 'custom.css');
@@ -200,6 +200,7 @@ test('sync-user-layer builds valid user/ artifacts inside an isolated AG_CODEX_T
     assert.equal(cfg.modules.customCss, true);
     assert.equal(cfg.modules.customJs, true);
     assert.ok(cfg.selectors.excludeI18n.includes('[data-agy-native-tip-zh="1"]'));
+    assert.ok(cfg.selectors.excludeI18n.includes('#__agy_composer_backdrop__'));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
     fs.rmSync(tmpHome, { recursive: true, force: true });

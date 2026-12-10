@@ -35,6 +35,7 @@ const FILE_CTX_ENHANCER_PATH = path.join(UI_DIR, 'file-link-context-menu.js');
 const SIDEBAR_PROJ_VIEW_PATH = path.join(UI_DIR, 'sidebar-project-view.js');
 const SCOPED_I18N_ENHANCER_PATH = path.join(UI_DIR, 'scoped-ui-i18n.js');
 const OVERVIEW_ENHANCER_PATH = path.join(UI_DIR, 'overview-panel-enhancer.js');
+const COMPOSER_EXPAND_PATH = path.join(UI_DIR, 'composer-expand-modal.js');
 
 const EXCLUDE_I18N_TOKENS = [
   '[data-mention-menu]',
@@ -48,6 +49,9 @@ const EXCLUDE_I18N_TOKENS = [
   '#__agy_pv_drop_dock__',
   '#__agy_pv_drag_badge__',
   '#__agy_pv_toast__',
+  '#__agy_composer_backdrop__',
+  '[data-agy-ce-header="1"]',
+  '[data-agy-ce-toggle="1"]',
 ];
 
 const SINGLE_WORD_UI_ALLOWLIST = new Set([
@@ -377,7 +381,7 @@ function compactCmdDictForRuntime(cmdDict) {
   return compacted;
 }
 
-function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projViewSrc, scopedI18nSrc, overviewEnhancerSrc) {
+function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projViewSrc, scopedI18nSrc, overviewEnhancerSrc, composerExpandSrc) {
   // Replace JSON payload safely inside script (compacted for faster runtime load)
   const cmdJson = JSON.stringify(compactCmdDictForRuntime(cmdDict));
   return [
@@ -388,6 +392,7 @@ function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projView
     ' * scoped ask-question & thinking-effort localization,',
     ' * unified local file-link / external URL right-click menu,',
     ' * overview panel 2x2 quick grid & artifact enhancements,',
+    ' * frosted-glass expandable composer modal,',
     ' * and Codex-native Sidebar Project Drag View + Activity View badge/drop sync.',
     ' */',
     '(function () {',
@@ -417,6 +422,11 @@ function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projView
     '      window.__AGY_OVERVIEW_ENHANCER__.destroy();',
     '    }',
     '  } catch (e) {}',
+    '  try {',
+    '    if (window.__AGY_COMPOSER_EXPAND__ && typeof window.__AGY_COMPOSER_EXPAND__.destroy === "function") {',
+    '      window.__AGY_COMPOSER_EXPAND__.destroy();',
+    '    }',
+    '  } catch (e) {}',
     '',
     '  window.__AGY_ZH_API__ = {',
     '    isEnabled: function () {',
@@ -439,6 +449,8 @@ function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projView
     (scopedI18nSrc || '').trim(),
     '',
     (overviewEnhancerSrc || '').trim(),
+    '',
+    (composerExpandSrc || '').trim(),
     '',
     '  if (typeof ctx !== "undefined" && ctx && typeof ctx.onCleanup === "function") {',
     '    ctx.onCleanup(function () {',
@@ -465,6 +477,11 @@ function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projView
     '      try {',
     '        if (window.__AGY_OVERVIEW_ENHANCER__ && typeof window.__AGY_OVERVIEW_ENHANCER__.destroy === "function") {',
     '          window.__AGY_OVERVIEW_ENHANCER__.destroy();',
+    '        }',
+    '      } catch (e) {}',
+    '      try {',
+    '        if (window.__AGY_COMPOSER_EXPAND__ && typeof window.__AGY_COMPOSER_EXPAND__.destroy === "function") {',
+    '          window.__AGY_COMPOSER_EXPAND__.destroy();',
     '        }',
     '      } catch (e) {}',
     '    });',
@@ -670,6 +687,7 @@ function main() {
   const projViewSrc = fs.readFileSync(SIDEBAR_PROJ_VIEW_PATH, 'utf8');
   const scopedI18nSrc = fs.readFileSync(SCOPED_I18N_ENHANCER_PATH, 'utf8');
   const overviewEnhancerSrc = fs.readFileSync(OVERVIEW_ENHANCER_PATH, 'utf8');
+  const composerExpandSrc = fs.readFileSync(COMPOSER_EXPAND_PATH, 'utf8');
 
   const i18nResult = buildI18nOverride(coreDict, cmdDict, mpDict, zhDict, liveCache, userOverrideSrc);
   const overridePath = path.join(CODEX_USER_DIR, 'i18n.override.json');
@@ -681,7 +699,8 @@ function main() {
     fileCtxEnhancerSrc,
     projViewSrc,
     scopedI18nSrc,
-    overviewEnhancerSrc
+    overviewEnhancerSrc,
+    composerExpandSrc
   );
   // Compile check before writing
   new Function('ctx', 'themeCtx', customJsText);

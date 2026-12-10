@@ -5,6 +5,9 @@ All notable enhancements added in this maintained fork of [`nkjDSLcvanv/antigrav
 ## [1.5.9-enh.3] - 2026-12-10
 
 ### Added & Improved
+- **Frosted-Glass Expandable Composer Modal (`enhancements/ui/composer-expand-modal.js`)**:
+  - Adds an expand/collapse button next to `[data-testid="context-usage-indicator"]` plus `Ctrl/Cmd+Shift+E` & `Esc` shortcuts to promote the live Lexical composer in place into a centered frosted-glass modal (`68% × 64%` default) preserving all `@`/`/` menus, attachments, and model/permission controls.
+  - Supports free header drag, double-click 68%↔90% toggle, 8-direction edge/corner resizing, `localStorage` geometry persistence with one-click reset, and a modal-scoped Enter key mode pill (defaults to `Enter` newline + `Ctrl/Cmd+Enter` send via Lexical `INSERT_LINE_BREAK_COMMAND`, toggleable to `Enter` send).
 - **Overview Panel Enhancer (`enhancements/ui/overview-panel-enhancer.js`)**:
   - Widens the floating Overview panel overlay (`min(372px, calc(100% - 16px))`) and compacts the top quick actions (`Code Review` / `Files` / `Terminal` / `Extensions`) into a clean 2×2 grid adaptive to light and dark themes.
   - Translates built-in artifact titles (`Implementation Plan` → `实施方案`, `Walkthrough` → `验收走查`, `Learning Proposal` → `学习提案`, `Task` / `Task List` → `任务清单`, etc.) inside `[data-testid="overview-panel"]` with WeakMap rollback on toggle/cleanup.

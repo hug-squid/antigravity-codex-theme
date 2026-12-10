@@ -258,6 +258,37 @@
     return null;
   }
 
+  function extractFromReactFiberKey(el) {
+    if (!el || typeof el !== 'object') return null;
+    let keys;
+    try {
+      keys = Object.keys(el);
+    } catch {
+      return null;
+    }
+    let startFiber = null;
+    for (let i = 0; i < keys.length; i++) {
+      if (keys[i] && keys[i].indexOf('__reactFiber$') === 0) {
+        try {
+          startFiber = el[keys[i]];
+        } catch {
+          startFiber = null;
+        }
+        break;
+      }
+    }
+    if (!startFiber) return null;
+
+    let f = startFiber;
+    for (let hop = 0; f && hop < 7; hop++, f = f.return) {
+      if (typeof f.key === 'string') {
+        const p = normalizeClientWinPath(f.key);
+        if (p) return p;
+      }
+    }
+    return null;
+  }
+
   function extractContextTarget(startNode, selectionTextOverride) {
     if (!startNode) return null;
     if (isInsideEditor(startNode)) return null;
@@ -293,6 +324,10 @@
       if (depth < 4) {
         const fromProps = extractFromReactProps(cur);
         if (fromProps) return { kind: 'file', path: fromProps };
+        if ((cur.getAttribute && cur.getAttribute('data-testid') === 'artifact-row') || depth <= 2) {
+          const fromFiberKey = extractFromReactFiberKey(cur);
+          if (fromFiberKey) return { kind: 'file', path: fromFiberKey };
+        }
       }
 
       const allowTextCheck = (depth === 0 || (depth <= 1 && INLINE_TEXT_TAGS[tag])) && !(depth > 0 && BLOCK_CONTAINER_TAGS[tag]);

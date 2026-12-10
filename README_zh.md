@@ -22,6 +22,8 @@
 
 ## 分支增强特性
 
+![](assets/enhancements-showcase.png)
+
 ### 1. 默认原生左侧栏原地项目拖拽 + 动态视图双向同步
 源码位于 [`enhancements/ui/sidebar-project-view.js`](./enhancements/ui/sidebar-project-view.js)：
 
@@ -52,7 +54,14 @@
 源码位于 [`enhancements/sync-user-layer.js`](./enhancements/sync-user-layer.js) 与 [`enhancements/data/`](./enhancements/data/)：
 
 - 在上游 `core/i18n.json`（`2,470` 条）基础上补充合并 `marketplace-zh-dict.json`、`command-zh-dict.json`、`zh-dict.json` 及本机已安装技能摘要（开箱即可合并 `730+` 条增补词条，总词典 `3,200+` 条），输出至 `user/i18n.override.json`。
-- 自动生成带防重复清理与 `new Function` 预编译校验的 `user/custom.js`、`user/custom.css` 并维护 `user/config.json` 中的 `excludeI18n` 列表。
+- 运行时自动精简命令词典载荷（`compactCmdDictForRuntime`），生成 `user/custom.js`、`user/custom.css` 并维护 `user/config.json` 中的 `excludeI18n` 列表。
+
+### 5. 提问卡片与思考强度局部精准汉化
+源码位于 [`enhancements/ui/scoped-ui-i18n.js`](./enhancements/ui/scoped-ui-i18n.js)：
+
+- 仅在交互提问卡片（`[data-testid="ask-question-*"]`）内将 `(Recommended)` 替换为 `（推荐）`、`Skip` 替换为 `跳过`、输入框占位符替换为 `其他（填写你的回答）`。
+- 仅在模型选择器触发器、模型下拉菜单与 `[data-effort]` 思考强度子菜单内将 `Minimal` / `Low` / `Medium` / `High` / `Extra High` / `Max` 译为 `极低` / `低` / `中` / `高` / `超高` / `最高`，同时保持 `data-model-label` 与 `aria-label` 属性不变以兼容配额匹配，绝不误翻正文英文。
+- 补充 `More options for <插件名>`、`Application Menu`、`Maximize Pane`、`Table options` 等 `aria-label` 汉化，关闭汉化时支持基于 `WeakMap` 一键无损还原。
 
 ---
 
@@ -67,7 +76,7 @@ core/ (上游原版，零修改)
           │ 热读取 user/ 层（互不侵染，升级保留）
 enhancements/ (本分支增强源码)
   ├── data/ (zh-dict / command-zh-dict / marketplace-zh-dict)
-  ├── ui/ (sidebar-project-view / mention-menu-enhancer / file-link-context-menu)
+  ├── ui/ (sidebar-project-view / mention-menu-enhancer / file-link-context-menu / scoped-ui-i18n)
   └── sync-user-layer.js  ──▶  ~/.gemini/antigravity/codex-theme/user/
 ```
 

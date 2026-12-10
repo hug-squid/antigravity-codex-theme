@@ -2,6 +2,18 @@
 
 All notable enhancements added in this maintained fork of [`nkjDSLcvanv/antigravity-codex-theme`](https://github.com/nkjDSLcvanv/antigravity-codex-theme) are documented here. Upstream `core/` remains unmodified (`v1.5.9`).
 
+## [1.5.9-enh.2] - 2026-12-10
+
+### Added
+- **Scoped Ask-Question & Thinking-Effort Localization (`enhancements/ui/scoped-ui-i18n.js`)**:
+  - Translates `(Recommended)` (`→ （推荐）`), `Skip` (`→ 跳过`), and `Other (write your answer)` strictly inside Antigravity question cards (`[data-testid="ask-question-*"]`).
+  - Translates model thinking-effort labels (`Minimal` / `Low` / `Medium` / `High` / `Extra High` / `Max`) inside `[data-effort]`, `[data-model-base]`, model menus, and `[data-testid="model-selector-trigger"]` while preserving `data-model-label` and `aria-label` untouched for telemetry/quota compatibility.
+  - Translates remaining toolbar/menu `aria-label` strings (`More options for <Name>`, `Application Menu`, `Maximize Pane`, `Table options`, `Connection is secure. View site information`) with WeakMap rollback on disable.
+- **Runtime Payload Compaction & Model Effort Badge Spacing (`enhancements/sync-user-layer.js`)**:
+  - Added `compactCmdDictForRuntime()` to strip metadata/empty fields before embedding command dictionary JSON into `user/custom.js`, plus clean spacing for effort tags in `[data-model-base]` rows.
+- **Showcase Visual & Expanded Unit Tests (`assets/enhancements-showcase.png`, `tests/enhancements-scoped-i18n.test.mjs`)**:
+  - Added 4 `node:test` suites verifying scoped localization guards and WeakMap restoration, bringing combined unit tests to 262 (`247` upstream + `15` fork enhancements).
+
 ## [1.5.9-enh.1] - 2026-12-09
 
 ### Added

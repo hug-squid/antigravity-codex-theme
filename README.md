@@ -25,12 +25,12 @@
 </p>
 
 <p>
-  零修改安装包，通过本地 CDP 注入，覆盖 42 个独立模块与 258 项单元测试。
+  零修改安装包，通过本地 CDP 注入，覆盖 42 个独立模块与 262 项单元测试。
 </p>
 
 </div>
 
-Built as 42 modules with 258 `node:test` unit tests (247 upstream + 11 fork enhancement tests).
+Built as 42 modules with 262 `node:test` unit tests (247 upstream + 15 fork enhancement tests).
 
 > **Upstream Attribution & Fork Policy**: This repository is an actively maintained fork of [`nkjDSLcvanv/antigravity-codex-theme`](https://github.com/nkjDSLcvanv/antigravity-codex-theme) under the **MIT License**. All upstream files under `core/` remain **100% unmodified** (`verifyCoreIntegrity` passes with zero drift), allowing conflict-free rebasing against upstream releases. All fork innovations live cleanly inside [`enhancements/`](./enhancements/) and compile into the upgrade-safe `user/` runtime layer.
 
@@ -50,6 +50,8 @@ This fork solves all four systematically via isolated, unit-tested client module
 ---
 
 ## Fork Enhancements
+
+![](assets/enhancements-showcase.png)
 
 ### 1. In-Place Native Sidebar Project Drag-and-Drop & Activity View Sync
 Implemented in [`enhancements/ui/sidebar-project-view.js`](./enhancements/ui/sidebar-project-view.js):
@@ -81,7 +83,14 @@ Implemented in [`enhancements/ui/file-link-context-menu.js`](./enhancements/ui/f
 Implemented in [`enhancements/sync-user-layer.js`](./enhancements/sync-user-layer.js) and [`enhancements/data/`](./enhancements/data/):
 
 - Merges 730+ non-conflicting localization overrides (`marketplace-zh-dict.json`, `command-zh-dict.json`, `zh-dict.json`, plus any locally installed `SKILL.md` descriptions) on top of upstream `core/i18n.json` (`2,470` entries) into `user/i18n.override.json` (`3,200+` total merged entries out of the box).
-- Generates `user/custom.js`, `user/custom.css`, and merges `selectors.excludeI18n` in `user/config.json` with a compile-time `new Function(...)` check before writing.
+- Compacts runtime command dictionary payloads (`compactCmdDictForRuntime`), generates `user/custom.js` and `user/custom.css`, and maintains `selectors.excludeI18n` in `user/config.json` with a compile-time `new Function(...)` check before writing.
+
+### 5. Scoped Ask-Question & Thinking-Effort Localization
+Implemented in [`enhancements/ui/scoped-ui-i18n.js`](./enhancements/ui/scoped-ui-i18n.js):
+
+- Translates `(Recommended)` (`→ （推荐）`), `Skip` (`→ 跳过`), and `Other (write your answer)` strictly inside Antigravity's interactive question prompt cards (`[data-testid="ask-question-*"]`).
+- Translates model effort labels (`Minimal` / `Low` / `Medium` / `High` / `Extra High` / `Max` → `极低` / `低` / `中` / `高` / `超高` / `最高`) strictly within `[data-effort]`, `[data-model-base]`, model menus, and `[data-testid="model-selector-trigger"]`—while preserving `data-model-label` and `aria-label` untouched so telemetry/quota matching stays 100% accurate and bare prose words elsewhere never get altered.
+- Localizes dynamic plugin/pane `aria-label` controls (`More options for <Name>`, `Application Menu`, `Maximize Pane`, `Table options`) with clean WeakMap restoration when switching back to English.
 
 ---
 
@@ -100,6 +109,7 @@ flowchart LR
     U1["ui/sidebar-project-view.js"]
     U2["ui/mention-menu-enhancer.js"]
     U3["ui/file-link-context-menu.js"]
+    U4["ui/scoped-ui-i18n.js"]
     S1["sync-user-layer.js<br/>Idempotent Builder"]
   end
 
@@ -114,6 +124,7 @@ flowchart LR
   U1 --> S1
   U2 --> S1
   U3 --> S1
+  U4 --> S1
   S1 --> O1
   S1 --> O2
   S1 --> O3
@@ -178,13 +189,14 @@ New enhancement test coverage includes:
 - [`tests/enhancements-sidebar-project-view.test.mjs`](./tests/enhancements-sidebar-project-view.test.mjs): Rect hit-testing under `pointer-events: none`, chained moves & origin preservation, `computeReduxPatches`, section exclusions, and wiring checks.
 - [`tests/enhancements-file-link-menu.test.mjs`](./tests/enhancements-file-link-menu.test.mjs): Windows/POSIX path normalization, `file:///` roundtrips with CJK/spaces/hashes, DOM/React-props extraction, and Monaco/`contentEditable` exclusion guards.
 - [`tests/enhancements-mention-menu.test.mjs`](./tests/enhancements-mention-menu.test.mjs): Radix `[role="menu"]` / tooltip isolation, dictionary schema & hygiene validation, and isolated end-to-end `sync-user-layer.js` build verification.
+- [`tests/enhancements-scoped-i18n.test.mjs`](./tests/enhancements-scoped-i18n.test.mjs): `(Recommended)`, `Skip`, model effort (`Low`/`Medium`/`High`/`Extra High`), `More options for ...` localization, scope guards, and disable restoration.
 
 <details>
-<summary>Repository Layout &amp; Module Structure (core/ 42 模块与 258 项单元测试)</summary>
+<summary>Repository Layout &amp; Module Structure (core/ 42 模块与 262 项单元测试)</summary>
 
 | Command | Purpose |
 | :--- | :--- |
-| `npm run check` / `npm test` | 校验全部 `.mjs` 与拼接后的前端脚本语法，运行 258 项 `node:test` 单元测试 |
+| `npm run check` / `npm test` | 校验全部 `.mjs` 与拼接后的前端脚本语法，运行 262 项 `node:test` 单元测试 |
 | `npm run check:enhancements` | Validate syntax of all scripts under `enhancements/` |
 | `npm run sync:enhancements` | Compile and sync fork enhancements into `~/.gemini/antigravity/codex-theme/user/` |
 
@@ -192,7 +204,7 @@ New enhancement test coverage includes:
 antigravity-codex-theme/
 ├── core/           # Untouched upstream daemon, runtime modules, styles, i18n.json & manifest.json
 ├── enhancements/   # Fork workbench UI modules, extended dictionaries & sync-user-layer.js
-├── tests/          # 258 项 node:test 单元测试 (247 upstream + 11 fork enhancement suites)
+├── tests/          # 262 项 node:test 单元测试 (247 upstream + 15 fork enhancement suites)
 ├── user/           # Default user config/custom templates
 ├── install.mjs     # Upstream CLI installer, updater, relaunch & doctor
 ├── SKILL.md        # AI Agent installation guide

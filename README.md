@@ -92,6 +92,13 @@ Implemented in [`enhancements/ui/scoped-ui-i18n.js`](./enhancements/ui/scoped-ui
 - Translates model effort labels (`Minimal` / `Low` / `Medium` / `High` / `Extra High` / `Max` → `极低` / `低` / `中` / `高` / `超高` / `最高`) strictly within `[data-effort]`, `[data-model-base]`, model menus, and `[data-testid="model-selector-trigger"]`—while preserving `data-model-label` and `aria-label` untouched so telemetry/quota matching stays 100% accurate and bare prose words elsewhere never get altered.
 - Localizes dynamic plugin/pane `aria-label` controls (`More options for <Name>`, `Application Menu`, `Maximize Pane`, `Table options`) with clean WeakMap restoration when switching back to English.
 
+### 6. Bonus Companion Skill: `/save` (Lightweight Context Handoff)
+Provided in [`enhancements/skills/save/`](./enhancements/skills/save/) ([`SKILL.md`](./enhancements/skills/save/SKILL.md) / [`SKILL.zh.md`](./enhancements/skills/save/SKILL.zh.md)):
+
+- Optional, cross-platform (`Windows` / `macOS` / `Linux`) manual skill for **Antigravity**, **Claude Code**, and **Codex CLI** with zero edits to `core/`.
+- Before running `/compact` or opening a new chat, invoke `/save` (with optional natural-language hints) to persist key conclusions, live state, ruled-out paths, and a concrete **"Next Session First Step"** into `<project>/docs/<topic>-YYYY-MM-DD.md` and `docs/_INDEX.md`.
+- Enforces `finalized` vs `checkpoint` status separation so work-in-progress notes never pollute stable project baselines.
+
 ---
 
 ## Architecture

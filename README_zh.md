@@ -63,6 +63,13 @@
 - 仅在模型选择器触发器、模型下拉菜单与 `[data-effort]` 思考强度子菜单内将 `Minimal` / `Low` / `Medium` / `High` / `Extra High` / `Max` 译为 `极低` / `低` / `中` / `高` / `超高` / `最高`，同时保持 `data-model-label` 与 `aria-label` 属性不变以兼容配额匹配，绝不误翻正文英文。
 - 补充 `More options for <插件名>`、`Application Menu`、`Maximize Pane`、`Table options` 等 `aria-label` 汉化，关闭汉化时支持基于 `WeakMap` 一键无损还原。
 
+### 6. 附赠通用技能：`/save`（一键轻量沉淀上下文）
+源码位于 [`enhancements/skills/save/`](./enhancements/skills/save/)（提供英文版 [`SKILL.md`](./enhancements/skills/save/SKILL.md) 与中文版 [`SKILL.zh.md`](./enhancements/skills/save/SKILL.zh.md)）：
+
+- 完全可选、跨平台（`Windows` / `macOS` / `Linux`）的通用手动技能，同时兼容 **Antigravity**、**Claude Code** 与 **Codex CLI**，零入侵 `core/`。
+- 在准备 `/compact` 或新开对话前输入 `/save`（支持后接自然语言备注），自动将核心结论、运行现场、已排除路线及“下次开工第一步”沉淀至 `<project>/docs/<主题>-YYYY-MM-DD.md` 与 `docs/_INDEX.md`。
+- 内置 `已定案 / 草稿断点` 状态隔离，防止未验证草稿污染项目稳定基线。
+
 ---
 
 ## 架构设计

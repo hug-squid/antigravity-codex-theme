@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -43,9 +43,9 @@ test('normalizeClientWinPath and winPathToFileUrl handle spaces, hashes, line nu
   for (const expected of roundtripCases) {
     const fileUrl = fileCtx.winPathToFileUrl(expected);
     assert.ok(fileUrl && fileUrl.startsWith('file:///'), `Expected file:/// URL for ${expected}`);
-    const decoded = fileURLToPath(fileUrl);
+    const decoded = fileURLToPath(fileUrl, { windows: true });
     assert.equal(decoded, expected);
-    assert.ok(pathToFileURL(expected).href.startsWith('file:///'));
+    assert.equal(fileCtx.normalizeClientWinPath(fileUrl), expected);
   }
 
   assert.equal(

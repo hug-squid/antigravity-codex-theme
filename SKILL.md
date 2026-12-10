@@ -60,14 +60,14 @@ npm run sync:enhancements
 node install.mjs update --check
 node install.mjs update
 ```
-`npm run sync:enhancements` is pure Node.js (macOS / Windows / Linux) and bundles 6 isolated client modules under `enhancements/ui/` without touching `core/`:
+`npm run sync:enhancements` is pure Node.js (macOS / Windows / Linux), auto-installs the companion `/save` skill into `~/.gemini/config/skills/save/SKILL.md` (preserving any existing user-customized `/save`, pass `--save-lang=en` for English or `--skip-save-skill` to opt out), and bundles 6 isolated client modules under `enhancements/ui/` without touching `core/`:
 1. **In-Place Sidebar Project Drag-and-Drop & Activity View Sync** (`sidebar-project-view.js`): Drag chats directly between project folders in the default sidebar with auto-expand, undo toast, and Activity View sync.
 2. **Slash (`/`) & `@` Menu Filter Bar + Radix Isolation** (`mention-menu-enhancer.js`): 19-category pill bar, hover details, and Radix dropdown i18n isolation fix.
 3. **File & URL Right-Click Menu** (`file-link-context-menu.js`): Right-click local file paths (`C:\...` on Windows, `/Users/...` / `/home/...` on macOS/Linux, `file:///...`) or external `http(s)://` links in chat to reveal in Finder/Explorer, open in browser, or copy paths/labels.
 4. **Overview Panel 2×2 Quick Grid & Artifact Localization** (`overview-panel-enhancer.js`): Compact 2×2 top grid, scoped artifact labels, and artifact right-click reveal support.
-5. **Frosted-Glass Expandable Composer Modal** (`composer-expand-modal.js`): Expand the chat input (`Cmd/Ctrl + Shift + E` or toolbar button) into a draggable/resizable frosted-glass modal that defaults to `Enter = newline` and `Cmd/Ctrl + Enter = send`.
+5. **Frosted-Glass Expandable Composer Modal** (`composer-expand-modal.js`): Expand the chat input (`Cmd/Ctrl + Shift + E` or the expand icon next to the context ring / Send button) into a draggable/resizable frosted-glass modal that defaults to `Enter = newline` and `Cmd/Ctrl + Enter = send`.
 6. **Scoped Ask-Question & Thinking-Effort Localization** (`scoped-ui-i18n.js`): Localized `(Recommended)` / `Skip` and model effort badges (`Low`/`Medium`/`High`) strictly inside menus without altering prose or model telemetry matching.
-- **Bonus companion skill** (`enhancements/skills/save/`): Optional cross-platform EN/ZH `/save` context handoff skill for Antigravity, Claude Code, and Codex CLI (copy manually if desired; not installed automatically).
+- **Companion `/save` skill** (`enhancements/skills/save/`): Cross-platform EN/ZH context handoff skill auto-installed to `~/.gemini/config/skills/save/SKILL.md` (and `~/.codex` / `~/.claude` if present without an existing custom `/save`). Note: Antigravity discovers new skills when starting a new conversation or after restarting Antigravity.
 Optional flags:
 - `--only theme,i18n,metrics,fixes,suggest,activity,analytics`: enable only the specified feature groups (`suggest` and `activity` are opt-in and off by default unless listed)
 - `--without <features>`: exclude specific feature groups
@@ -122,8 +122,8 @@ Immediately after installation and `doctor` verification succeed, you **MUST** r
    - **Sidebar Project Drag**: Drag any chat directly onto a project folder header in the left sidebar to move it (click Undo in the toast if needed).
    - **`/` & `@` Menu Filter**: Type `/` or `@` in chat to filter skills/workflows by category pills or hover for descriptions.
    - **File & Web Link Context Menu**: Right-click local file paths (`Reveal in Finder` on macOS / `Reveal in Explorer` on Windows) or web links in chat (`Shift + Right-Click` keeps the native menu).
-   - **Frosted-Glass Large Input Modal**: Click the expand icon next to the context ring or press `⌘⇧E` (macOS) / `Ctrl+Shift+E` (Windows/Linux); inside the modal `Enter` inserts a newline and `⌘/Ctrl + Enter` sends (toggleable on the top bar), drag header or resize edges, press `Esc` to collapse.
-   - **Overview Panel & Settings**: Quick 2×2 top grid + artifact right-click reveal; open **Settings → Codex Theme** (`设置 → Codex 主题`) to switch light/dark presets or toggle any module (including opt-in Activity View `⌥⌘U` / `Ctrl+Alt+U` and Ghost Text). Mention optional `enhancements/skills/save/` if they want a `/save` handoff skill.
+   - **Frosted-Glass Large Input Modal**: Click the expand icon next to the context ring or Send button, or press `⌘⇧E` (macOS) / `Ctrl+Shift+E` (Windows/Linux); inside the modal `Enter` inserts a newline and `⌘/Ctrl + Enter` sends (toggleable on the top bar), drag header or resize edges/corners, press `Esc` to collapse.
+   - **Overview Panel, `/save` Skill & Settings**: Quick 2×2 top grid + artifact right-click reveal; type `/save` before `/compact` or opening a new chat to persist conclusions and next steps to `<project>/docs/` (open a new conversation or restart Antigravity once if `/save` does not appear immediately in the `/` list); open **Settings → Codex Theme** (`设置 → Codex 主题`) to switch light/dark presets or toggle any module (including opt-in Activity View `⌥⌘U` / `Ctrl+Alt+U` and Ghost Text).
 3. **First-time restart tip (only if `cdpStatus === "missing_opt_in_flag"`)**: Ask the user to quit (`⌘Q` on macOS) and reopen Antigravity once so the background relay attaches `--remote-debugging-port=0` automatically.
 4. **Uninstall / Restore anytime**: `node ~/.gemini/antigravity/codex-theme/install.mjs uninstall`
 

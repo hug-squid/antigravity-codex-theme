@@ -218,6 +218,43 @@
     return true;
   }
 
+  function findComposerRoot(card) {
+    if (!card) return null;
+    if (typeof card.closest === 'function') {
+      return card.closest('.surface-composer') || card.closest('[data-testid="agent-input-box"]') || card;
+    }
+    return card;
+  }
+
+  function resolveToggleMountAnchor(card) {
+    if (!card || typeof card.querySelector !== 'function') return null;
+    const ctxBtn = card.querySelector('[data-testid="context-usage-indicator"]');
+    if (ctxBtn && ctxBtn.parentElement) {
+      return { container: ctxBtn.parentElement, refNode: ctxBtn.nextSibling || null };
+    }
+    const sendBtn = card.querySelector(
+      'button[type="submit"], button[aria-label*="Send"], button[aria-label*="发送"], button[data-testid*="send"]'
+    );
+    if (sendBtn && sendBtn.parentElement) {
+      return { container: sendBtn.parentElement, refNode: sendBtn };
+    }
+    const footer = card.querySelector('.agy-composer-footer');
+    if (footer) {
+      return { container: footer, refNode: null };
+    }
+    if (typeof card.querySelectorAll === 'function') {
+      const btns = card.querySelectorAll('button');
+      for (let i = btns.length - 1; i >= 0; i--) {
+        const b = btns[i];
+        if (!b || !b.parentElement) continue;
+        if (b.getAttribute && b.getAttribute('data-agy-ce-toggle') === '1') continue;
+        if (typeof b.closest === 'function' && b.closest('[data-lexical-editor="true"]')) continue;
+        return { container: b.parentElement, refNode: null };
+      }
+    }
+    return null;
+  }
+
   function buildComposerExpandCss() {
     return [
       '@keyframes agyCeFadeIn { from { opacity: 0; } to { opacity: 1; } }',
@@ -251,7 +288,7 @@
       '[data-mention-menu], [data-chat-mention-menu], [data-testid="chat-mention-menu"] {',
       '  z-index: 2147483640 !important;',
       '}',
-      '.surface-composer[data-agy-composer-expanded="1"] {',
+      '[data-agy-composer-expanded="1"] {',
       '  position: fixed !important;',
       '  z-index: 2147483600 !important;',
       '  margin: 0 !important;',
@@ -267,14 +304,14 @@
       '  overflow: hidden !important;',
       '  animation: agyCePopIn 140ms cubic-bezier(0.16, 1, 0.3, 1);',
       '}',
-      'html[data-ag-preset="codex-pure-white"] .surface-composer[data-agy-composer-expanded="1"],',
-      'html[data-ag-theme-mode="light"] .surface-composer[data-agy-composer-expanded="1"],',
-      'html:not([data-ag-theme-mode="dark"]) body:not(.dark) .surface-composer[data-agy-composer-expanded="1"] {',
+      'html[data-ag-preset="codex-pure-white"] [data-agy-composer-expanded="1"],',
+      'html[data-ag-theme-mode="light"] [data-agy-composer-expanded="1"],',
+      'html:not([data-ag-theme-mode="dark"]) body:not(.dark) [data-agy-composer-expanded="1"] {',
       '  background: rgba(255, 255, 255, 0.88) !important;',
       '  border: 1px solid rgba(15, 23, 42, 0.12) !important;',
       '  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.72) inset !important;',
       '}',
-      '.surface-composer[data-agy-composer-expanded="1"] > .surface-composer-card {',
+      '[data-agy-composer-expanded="1"] > .surface-composer-card {',
       '  flex: 1 1 auto !important;',
       '  min-height: 0 !important;',
       '  width: 100% !important;',
@@ -284,16 +321,16 @@
       '  padding: 0 !important;',
       '  border-radius: inherit !important;',
       '}',
-      '.surface-composer[data-agy-composer-expanded="1"] .surface-composer-card > div:has([data-lexical-editor="true"]),',
-      '.surface-composer[data-agy-composer-expanded="1"] div:has(> [data-lexical-editor="true"]),',
-      '.surface-composer[data-agy-composer-expanded="1"] div:has(> div > [data-lexical-editor="true"]),',
-      '.surface-composer[data-agy-composer-expanded="1"] div:has(> div > div > [data-lexical-editor="true"]) {',
+      '[data-agy-composer-expanded="1"] .surface-composer-card > div:has([data-lexical-editor="true"]),',
+      '[data-agy-composer-expanded="1"] div:has(> [data-lexical-editor="true"]),',
+      '[data-agy-composer-expanded="1"] div:has(> div > [data-lexical-editor="true"]),',
+      '[data-agy-composer-expanded="1"] div:has(> div > div > [data-lexical-editor="true"]) {',
       '  flex: 1 1 auto !important;',
       '  min-height: 0 !important;',
       '  display: flex !important;',
       '  flex-direction: column !important;',
       '}',
-      '.surface-composer[data-agy-composer-expanded="1"] [data-lexical-editor="true"] {',
+      '[data-agy-composer-expanded="1"] [data-lexical-editor="true"] {',
       '  flex: 1 1 0% !important;',
       '  height: 100% !important;',
       '  min-height: 160px !important;',
@@ -304,16 +341,16 @@
       '  line-height: 1.65 !important;',
       '  transition: none !important;',
       '}',
-      '.surface-composer[data-agy-composer-expanded="1"] .agy-composer-footer {',
+      '[data-agy-composer-expanded="1"] .agy-composer-footer {',
       '  flex-shrink: 0 !important;',
       '  padding: 6px 10px !important;',
       '  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;',
       '}',
-      'html[data-ag-preset="codex-pure-white"] .surface-composer[data-agy-composer-expanded="1"] .agy-composer-footer,',
-      'html[data-ag-theme-mode="light"] .surface-composer[data-agy-composer-expanded="1"] .agy-composer-footer {',
+      'html[data-ag-preset="codex-pure-white"] [data-agy-composer-expanded="1"] .agy-composer-footer,',
+      'html[data-ag-theme-mode="light"] [data-agy-composer-expanded="1"] .agy-composer-footer {',
       '  border-top-color: rgba(15, 23, 42, 0.08) !important;',
       '}',
-      '.surface-composer[data-agy-composer-expanded="1"] .ag-live-metrics-pill {',
+      '[data-agy-composer-expanded="1"] .ag-live-metrics-pill {',
       '  margin-left: 10px !important;',
       '  margin-bottom: 6px !important;',
       '}',
@@ -376,14 +413,19 @@
       'html[data-ag-preset="codex-pure-white"] .agy-ce-hdr-btn:hover,',
       'html[data-ag-theme-mode="light"] .agy-ce-hdr-btn:hover { background: rgba(15, 23, 42, 0.06); color: #18181b; }',
       '[data-agy-ce-resize] { position: absolute; z-index: 20; touch-action: none; }',
-      '[data-agy-ce-resize="n"] { top: 0; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }',
-      '[data-agy-ce-resize="s"] { bottom: 0; left: 10px; right: 10px; height: 6px; cursor: ns-resize; }',
-      '[data-agy-ce-resize="e"] { right: 0; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }',
-      '[data-agy-ce-resize="w"] { left: 0; top: 10px; bottom: 10px; width: 6px; cursor: ew-resize; }',
-      '[data-agy-ce-resize="nw"] { top: 0; left: 0; width: 12px; height: 12px; cursor: nwse-resize; }',
-      '[data-agy-ce-resize="ne"] { top: 0; right: 0; width: 12px; height: 12px; cursor: nesw-resize; }',
-      '[data-agy-ce-resize="sw"] { bottom: 0; left: 0; width: 12px; height: 12px; cursor: nesw-resize; }',
-      '[data-agy-ce-resize="se"] { bottom: 0; right: 0; width: 12px; height: 12px; cursor: nwse-resize; }',
+      '[data-agy-ce-resize="n"] { top: 0; left: 14px; right: 14px; height: 8px; cursor: ns-resize; }',
+      '[data-agy-ce-resize="s"] { bottom: 0; left: 14px; right: 14px; height: 8px; cursor: ns-resize; }',
+      '[data-agy-ce-resize="e"] { right: 0; top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }',
+      '[data-agy-ce-resize="w"] { left: 0; top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }',
+      '[data-agy-ce-resize="nw"] { top: 0; left: 0; width: 14px; height: 14px; cursor: nwse-resize; }',
+      '[data-agy-ce-resize="ne"] { top: 0; right: 0; width: 14px; height: 14px; cursor: nesw-resize; }',
+      '[data-agy-ce-resize="sw"] { bottom: 0; left: 0; width: 14px; height: 14px; cursor: nesw-resize; }',
+      '[data-agy-ce-resize="se"] { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; }',
+      '[data-agy-ce-resize="se"]::after {',
+      '  content: ""; position: absolute; right: 4px; bottom: 4px; width: 7px; height: 7px;',
+      '  border-right: 1.5px solid rgba(161, 161, 170, 0.55); border-bottom: 1.5px solid rgba(161, 161, 170, 0.55);',
+      '  border-bottom-right-radius: 2px; pointer-events: none;',
+      '}',
       '[data-agy-ce-toggle="1"] {',
       '  opacity: 0.78;',
       '  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;',
@@ -411,6 +453,7 @@
     let dragCleanup = null;
     let isSynthesizingEnter = false;
     let editorUpdateUnsub = null;
+    const bootTimers = [];
 
     function readPrefs() {
       try {
@@ -485,16 +528,33 @@
       btn.setAttribute('title', isExpanded ? '缩小输入框 (' + TOGGLE_KEY_LABEL + ' / Esc)' : '放大至毛玻璃编辑弹窗 (' + TOGGLE_KEY_LABEL + ')');
     }
 
+    function findComposerCards() {
+      const cards = Array.prototype.slice.call(document.querySelectorAll('.surface-composer-card'));
+      if (cards.length > 0) return cards;
+      const seen = new Set();
+      const out = [];
+      const editors = document.querySelectorAll('[data-lexical-editor="true"]');
+      for (let i = 0; i < editors.length; i++) {
+        const ed = editors[i];
+        if (!ed || (ed.closest && (ed.closest('[data-agy-ce-header="1"]') || ed.closest('[role="dialog"]')))) continue;
+        const card = (ed.closest && (ed.closest('.surface-composer-card') || ed.closest('[data-testid="agent-input-box"]') || ed.closest('form'))) || ed.parentElement;
+        if (card && !seen.has(card)) {
+          seen.add(card);
+          out.push(card);
+        }
+      }
+      return out;
+    }
+
     function syncToggleButtons() {
-      const cards = document.querySelectorAll('.surface-composer-card');
+      const cards = findComposerCards();
       for (let i = 0; i < cards.length; i++) {
         const card = cards[i];
-        const ctxBtn = card.querySelector('[data-testid="context-usage-indicator"]');
-        if (!ctxBtn || !ctxBtn.parentElement) continue;
-        const container = ctxBtn.parentElement;
-        let btn = container.querySelector('[data-agy-ce-toggle="1"]');
-        const composer = card.closest('.surface-composer');
+        const anchor = resolveToggleMountAnchor(card);
+        if (!anchor || !anchor.container) continue;
+        const composer = findComposerRoot(card);
         const isExp = Boolean(composer && composer === expandedComposer);
+        let btn = card.querySelector('[data-agy-ce-toggle="1"]') || anchor.container.querySelector('[data-agy-ce-toggle="1"]');
         if (!btn) {
           btn = document.createElement('button');
           btn.type = 'button';
@@ -504,13 +564,17 @@
           btn.onclick = function (ev) {
             ev.preventDefault();
             ev.stopPropagation();
-            const targetComp = btn.closest('.surface-composer');
+            const curCard = btn.closest('.surface-composer-card') || btn.closest('[data-testid="agent-input-box"]') || btn.closest('form') || card;
+            const targetComp = findComposerRoot(curCard);
             if (targetComp === expandedComposer) collapseComposer();
             else if (targetComp) expandComposer(targetComp);
           };
           updateButtonAppearance(btn, isExp);
-          if (ctxBtn.nextSibling) container.insertBefore(btn, ctxBtn.nextSibling);
-          else container.appendChild(btn);
+          if (anchor.refNode && anchor.refNode.parentElement === anchor.container) {
+            anchor.container.insertBefore(btn, anchor.refNode);
+          } else {
+            anchor.container.appendChild(btn);
+          }
         } else {
           updateButtonAppearance(btn, isExp);
         }
@@ -579,7 +643,7 @@
     }
 
     function mountModalChrome(composer) {
-      const card = composer.querySelector('.surface-composer-card');
+      const card = composer.querySelector('.surface-composer-card') || composer;
       if (!card) return;
       const prefs = readPrefs();
 
@@ -907,14 +971,16 @@
       if (expandedComposer && expandedComposer.isConnected) return expandedComposer;
       const active = document.activeElement;
       if (active && active.closest) {
-        const comp = active.closest('.surface-composer');
+        const comp = active.closest('.surface-composer') || active.closest('[data-testid="agent-input-box"]');
         if (comp) return comp;
       }
-      const list = document.querySelectorAll('.surface-composer');
+      const list = document.querySelectorAll('.surface-composer, [data-testid="agent-input-box"]');
       for (let i = 0; i < list.length; i++) {
         if (!list[i].closest('[data-testid="subagent-tab-composer"]')) return list[i];
       }
-      return list[0] || null;
+      if (list[0]) return list[0];
+      const cards = findComposerCards();
+      return cards.length ? findComposerRoot(cards[0]) : null;
     }
 
     function handleKeyDown(e) {
@@ -1032,6 +1098,9 @@
         if (observer) { observer.disconnect(); observer = null; }
       } catch {}
       try {
+        while (bootTimers.length) clearTimeout(bootTimers.pop());
+      } catch {}
+      try {
         if (rafTimer) {
           if (typeof window.cancelAnimationFrame === 'function') window.cancelAnimationFrame(rafTimer);
           else clearTimeout(rafTimer);
@@ -1061,6 +1130,7 @@
 
     injectStyles();
     syncToggleButtons();
+    bootTimers.push(setTimeout(syncToggleButtons, 300), setTimeout(syncToggleButtons, 1200));
     startObserver();
     window.addEventListener('keydown', handleKeyDown, true);
     document.addEventListener('click', handleDocumentClick, true);
@@ -1113,6 +1183,8 @@
       findLexicalCommand,
       dispatchLexicalLineBreak,
       isVisiblePopupElement,
+      resolveToggleMountAnchor,
+      findComposerRoot,
       buildComposerExpandCss,
     };
   }

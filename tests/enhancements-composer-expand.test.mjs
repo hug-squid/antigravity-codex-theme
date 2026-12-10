@@ -84,5 +84,33 @@ test('decideEnterKeyAction routes Enter modes accurately and CSS passes hygiene 
   const css = ce.buildComposerExpandCss();
   assert.equal(/transition\s*:\s*all\b/i.test(css), false);
   assert.ok(css.includes('backdrop-filter'));
+  assert.ok(css.includes('[data-agy-ce-resize="se"]::after'));
   execFileSync(process.execPath, ['--check', COMPOSER_PATH], { stdio: 'pipe' });
+});
+
+test('resolveToggleMountAnchor supports empty-chat fallbacks and findComposerRoot works without .surface-composer', () => {
+  const ctxParent = { id: 'ctx-parent' };
+  const ctxNext = { id: 'ctx-next' };
+  const ctxCard = {
+    querySelector: (sel) => (sel.includes('context-usage-indicator') ? { parentElement: ctxParent, nextSibling: ctxNext } : null),
+  };
+  assert.deepEqual(ce.resolveToggleMountAnchor(ctxCard), { container: ctxParent, refNode: ctxNext });
+
+  const sendParent = { id: 'send-parent' };
+  const sendBtn = { id: 'send-btn', parentElement: sendParent };
+  const noCtxCard = {
+    querySelector: (sel) => (sel.includes('button[type="submit"]') ? sendBtn : null),
+  };
+  assert.deepEqual(ce.resolveToggleMountAnchor(noCtxCard), { container: sendParent, refNode: sendBtn });
+
+  const footerEl = { id: 'footer' };
+  const footerOnlyCard = {
+    querySelector: (sel) => (sel === '.agy-composer-footer' ? footerEl : null),
+  };
+  assert.deepEqual(ce.resolveToggleMountAnchor(footerOnlyCard), { container: footerEl, refNode: null });
+
+  const boxRoot = { id: 'agent-input-box' };
+  assert.equal(ce.findComposerRoot({ closest: (s) => (s === '[data-testid="agent-input-box"]' ? boxRoot : null) }), boxRoot);
+  const standaloneCard = { closest: () => null };
+  assert.equal(ce.findComposerRoot(standaloneCard), standaloneCard);
 });

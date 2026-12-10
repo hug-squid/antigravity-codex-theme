@@ -27,8 +27,8 @@
 Copy the skill folder to your agent's local skills directory (replace `~/.gemini/...` with `%USERPROFILE%\...` on Windows PowerShell):
 
 ### 1. Google Antigravity
-- Folder: `~/.gemini/antigravity/skills/save/` (or any custom skills root configured in `~/.gemini/config/skills.json`)
-- Copy `SKILL.md` (or copy `SKILL.zh.md` and rename it to `SKILL.md` for the Chinese version).
+- Auto-installed by `npm run sync:enhancements` into **`~/.gemini/config/skills/save/SKILL.md`** (Antigravity's official global skills discovery directory; existing custom `/save` files without the managed marker are never overwritten).
+- Or copy manually: put `SKILL.md` (English) or rename `SKILL.zh.md` to `SKILL.md` (Chinese) inside `~/.gemini/config/skills/save/`.
 
 ### 2. Claude Code
 ```bash

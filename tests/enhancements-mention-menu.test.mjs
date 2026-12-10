@@ -201,6 +201,23 @@ test('sync-user-layer builds valid user/ artifacts inside an isolated AG_CODEX_T
     assert.equal(cfg.modules.customJs, true);
     assert.ok(cfg.selectors.excludeI18n.includes('[data-agy-native-tip-zh="1"]'));
     assert.ok(cfg.selectors.excludeI18n.includes('#__agy_composer_backdrop__'));
+
+    assert.equal(summary.saveSkill.ok, true);
+    assert.equal(summary.saveSkill.status, 'installed');
+    assert.ok(fs.existsSync(summary.saveSkill.primaryPath));
+    const installedSkillMd = fs.readFileSync(summary.saveSkill.primaryPath, 'utf8');
+    assert.ok(installedSkillMd.includes('name: save'));
+    assert.ok(installedSkillMd.includes('managed-by: antigravity-codex-theme:save-skill'));
+
+    // Replace with custom unmanaged content and confirm re-sync preserves it without overwriting
+    fs.writeFileSync(summary.saveSkill.primaryPath, '---\nname: save\n---\n# My Custom Save\n', 'utf8');
+    const out2 = execFileSync(process.execPath, [SYNC_PATH], {
+      env: { ...process.env, HOME: tmpHome, USERPROFILE: tmpHome, AG_CODEX_THEME_DIR: tmpDir },
+      encoding: 'utf8',
+    });
+    const summary2 = JSON.parse(out2);
+    assert.equal(summary2.saveSkill.status, 'preserved_existing_custom');
+    assert.ok(fs.readFileSync(summary.saveSkill.primaryPath, 'utf8').includes('# My Custom Save'));
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
     fs.rmSync(tmpHome, { recursive: true, force: true });

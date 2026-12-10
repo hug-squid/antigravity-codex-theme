@@ -3359,6 +3359,12 @@
         "swarms"
       ],
       "detail": "适用场景：需要将大型任务拆分为多条并行工作流并由多个智能体同步推进时。提供原生蜂群协调底座与通信机制，适合研发、审查与验证多角色协同作战场景。"
+    },
+    "save": {
+      "zh": "一键沉淀当前对话的核心结论、运行现场与下一步到项目 docs/ 并更新台账",
+      "en": "Persist key conclusions, live state, ruled-out approaches, and next steps from the current chat to <project>/docs/<topic>-YYYY-MM-DD.md and docs/_INDEX.md. Only invoke when the user explicitly calls /save (or $save).",
+      "cat": "workflow",
+      "detail": "适用场景：需要将当前对话的数据口径、结论、运行现场、已排除路线与下一步写进所属项目 <project>/docs/<主题或维度名>-YYYY-MM-DD.md 并更新台账时。输入 /save 后可直接附带自然语言备注（如指定维度名、仅预览不写盘或标为草稿断点），内置已定案/草稿断点状态隔离。"
     }
   },
   "atMentions": {

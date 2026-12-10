@@ -36,6 +36,8 @@ const SIDEBAR_PROJ_VIEW_PATH = path.join(UI_DIR, 'sidebar-project-view.js');
 const SCOPED_I18N_ENHANCER_PATH = path.join(UI_DIR, 'scoped-ui-i18n.js');
 const OVERVIEW_ENHANCER_PATH = path.join(UI_DIR, 'overview-panel-enhancer.js');
 const COMPOSER_EXPAND_PATH = path.join(UI_DIR, 'composer-expand-modal.js');
+const SKILLS_SRC_DIR = path.join(PROJECT_ROOT, 'skills', 'save');
+const SAVE_SKILL_MANAGED_MARKER = '<!-- managed-by: antigravity-codex-theme:save-skill -->';
 
 const EXCLUDE_I18N_TOKENS = [
   '[data-mention-menu]',
@@ -669,12 +671,106 @@ function updateUserConfig(configPath) {
   return cfg;
 }
 
+function hasExternalCustomSaveSkill(homeDir) {
+  const skillsJsonPath = path.join(homeDir, '.gemini', 'config', 'skills.json');
+  const cfg = readJsonSafe(skillsJsonPath, null);
+  const entries = cfg && Array.isArray(cfg.entries) ? cfg.entries : [];
+  const defaultGlobalDir = path.resolve(path.join(homeDir, '.gemini', 'config', 'skills'));
+  for (const entry of entries) {
+    if (!entry || typeof entry.path !== 'string') continue;
+    const baseDir = path.resolve(entry.path.replace(/^~(?=$|[\\/])/, homeDir));
+    if (baseDir === defaultGlobalDir) continue;
+    const exclude = Array.isArray(entry.exclude) ? entry.exclude : [];
+    const includeOnly = Array.isArray(entry.include_only) ? entry.include_only : null;
+    if (exclude.includes('save')) continue;
+    if (includeOnly && !includeOnly.includes('save')) continue;
+    const candidate = path.join(baseDir, 'save', 'SKILL.md');
+    if (fs.existsSync(candidate)) {
+      const content = fs.readFileSync(candidate, 'utf8');
+      if (!content.includes(SAVE_SKILL_MANAGED_MARKER)) {
+        return candidate;
+      }
+    }
+  }
+  return null;
+}
+
+function writeManagedSkillFile(dstPath, content) {
+  if (fs.existsSync(dstPath)) {
+    const existing = fs.readFileSync(dstPath, 'utf8');
+    if (!existing.includes(SAVE_SKILL_MANAGED_MARKER)) {
+      return { path: dstPath, status: 'preserved_existing_custom' };
+    }
+    if (existing === content) {
+      return { path: dstPath, status: 'unchanged' };
+    }
+    fs.writeFileSync(dstPath, content, 'utf8');
+    return { path: dstPath, status: 'updated' };
+  }
+  fs.mkdirSync(path.dirname(dstPath), { recursive: true });
+  fs.writeFileSync(dstPath, content, 'utf8');
+  return { path: dstPath, status: 'installed' };
+}
+
+function installCompanionSaveSkill({
+  homeDir = HOME_DIR,
+  codexThemeDir = CODEX_THEME_DIR,
+  useIsolatedTestTarget = Boolean(process.env.AG_CODEX_THEME_DIR) && !process.env.AG_SKILLS_TARGET_DIR,
+  lang = 'zh',
+  skip = false,
+} = {}) {
+  if (skip) {
+    return { ok: true, status: 'skipped', reason: 'flag' };
+  }
+  const tplName = lang === 'en' ? 'SKILL.md' : 'SKILL.zh.md';
+  const srcPath = path.join(SKILLS_SRC_DIR, tplName);
+  if (!fs.existsSync(srcPath)) {
+    return { ok: false, status: 'missing_source', srcPath };
+  }
+  const raw = fs.readFileSync(srcPath, 'utf8').trimEnd();
+  const payload = raw + '\n\n' + SAVE_SKILL_MANAGED_MARKER + '\n';
+
+  if (useIsolatedTestTarget) {
+    const isolatedRoot = process.env.AG_SKILLS_TARGET_DIR
+      ? path.resolve(process.env.AG_SKILLS_TARGET_DIR)
+      : path.join(codexThemeDir, '_skills');
+    const dstPath = path.join(isolatedRoot, 'save', 'SKILL.md');
+    const res = writeManagedSkillFile(dstPath, payload);
+    return { ok: true, status: res.status, lang, primaryPath: res.path, targets: [res] };
+  }
+
+  const extCustom = hasExternalCustomSaveSkill(homeDir);
+  if (extCustom) {
+    return { ok: true, status: 'preserved_external_custom', lang, primaryPath: extCustom, targets: [] };
+  }
+
+  const primaryPath = path.join(homeDir, '.gemini', 'config', 'skills', 'save', 'SKILL.md');
+  const targets = [writeManagedSkillFile(primaryPath, payload)];
+  for (const agentDir of ['.codex', '.claude']) {
+    const rootDir = path.join(homeDir, agentDir);
+    if (fs.existsSync(rootDir)) {
+      targets.push(writeManagedSkillFile(path.join(rootDir, 'skills', 'save', 'SKILL.md'), payload));
+    }
+  }
+  return {
+    ok: true,
+    status: targets[0].status,
+    lang,
+    primaryPath: targets[0].path,
+    targets,
+  };
+}
+
 function main() {
   if (!fs.existsSync(CODEX_THEME_DIR) || !fs.existsSync(CODEX_CORE_I18N)) {
     console.error('[sync-user-layer] Codex theme directory not found:', CODEX_THEME_DIR);
     process.exit(1);
   }
   fs.mkdirSync(CODEX_USER_DIR, { recursive: true });
+
+  const argv = process.argv.slice(2);
+  const skipSaveSkill = argv.includes('--skip-save-skill');
+  const saveLang = argv.includes('--save-lang=en') ? 'en' : 'zh';
 
   const coreDict = readJsonSafe(CODEX_CORE_I18N, {});
   const cmdDict = readJsonSafe(CMD_ZH_DICT_PATH, {});
@@ -712,6 +808,10 @@ function main() {
 
   const configPath = path.join(CODEX_USER_DIR, 'config.json');
   const updatedCfg = updateUserConfig(configPath);
+  const saveSkillRes = installCompanionSaveSkill({
+    lang: saveLang,
+    skip: skipSaveSkill,
+  });
 
   const summary = {
     ok: true,
@@ -723,19 +823,21 @@ function main() {
     stats: i18nResult.stats,
     customJsBytes: Buffer.byteLength(customJsText, 'utf8'),
     excludeI18nCount: updatedCfg.selectors.excludeI18n.split(',').length,
+    saveSkill: saveSkillRes,
     quickGuide: {
       whatItIs:
-        'Codex pure-white/charcoal-dark themes, extended Chinese UI localization, live token/quota analytics, plus 6 zero-core-edit workbench enhancements.',
+        'Codex pure-white/charcoal-dark themes, extended Chinese UI localization, live token/quota analytics, plus 6 zero-core-edit workbench enhancements and auto-installed /save handoff skill.',
       howToUse: [
         'Sidebar Project Drag: drag any conversation directly onto a left-sidebar project header to move it (toast Undo supported).',
         'Slash (/) & Mention (@) Menus: filter skills/workflows via the top 19-category pills and hover for localized descriptions.',
         'File & Web Link Context Menu: right-click local paths (Reveal in Finder/Explorer) or http(s) links in chat (Shift+Right-Click keeps native menu).',
-        'Frosted-Glass Large Input Modal: click the expand icon beside the context ring or press Cmd/Ctrl+Shift+E (Enter inserts newline, Cmd/Ctrl+Enter sends, Esc collapses).',
+        'Frosted-Glass Large Input Modal: click the expand icon beside the context ring or Send button, or press Cmd/Ctrl+Shift+E (Enter inserts newline, Cmd/Ctrl+Enter sends, Esc collapses).',
         'Overview Panel: compact 2x2 top quick grid, scoped artifact labels, and artifact right-click path reveal.',
+        '/save Context Handoff Skill: type /save (optionally followed by notes) before /compact or opening a new chat to persist conclusions and next steps into <project>/docs/.',
         'Toggle & Presets: open Settings -> Codex Theme (设置 -> Codex 主题) anytime to switch presets or modules.',
       ],
       settingsEntry: 'Settings -> Codex Theme (设置 -> Codex 主题)',
-      optionalSkill: 'enhancements/skills/save/ (EN/ZH /save context handoff skill)',
+      optionalSkill: '/save auto-installed to ~/.gemini/config/skills/save/SKILL.md (supports --save-lang=en or --skip-save-skill)',
       uninstall: 'node ~/.gemini/antigravity/codex-theme/install.mjs uninstall',
     },
   };
@@ -745,4 +847,4 @@ function main() {
 if (require.main === module) {
   main();
 }
-module.exports = { main, parseSkillFrontmatter, collectInstalledSkills, buildI18nOverride };
+module.exports = { main, parseSkillFrontmatter, collectInstalledSkills, buildI18nOverride, installCompanionSaveSkill };

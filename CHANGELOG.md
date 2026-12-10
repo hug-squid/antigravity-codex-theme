@@ -2,6 +2,14 @@
 
 All notable enhancements added in this maintained fork of [`nkjDSLcvanv/antigravity-codex-theme`](https://github.com/nkjDSLcvanv/antigravity-codex-theme) are documented here. Upstream `core/` remains unmodified (`v1.5.9`).
 
+## [1.5.9-enh.3] - 2026-12-10
+
+### Fixed & Improved
+- **Unified Context-Aware Local File & Web Link Right-Click Menu (`enhancements/ui/file-link-context-menu.js`)**:
+  - Fixed URL scheme false matching where `https://...` / `http://...` links were misparsed as fake `s:\...` / `p:\...` Windows drive paths, eliminating bogus Explorer actions on web URLs and inline code blocks.
+  - Added unified web-link actions (`在外部浏览器中打开`, `复制链接地址`, optional `复制链接文字`, optional `复制选中文本`) across both bare URLs and titled external hyperlinks (`<a>`), stripping Antigravity accessibility suffixes such as `(opens in external browser)` / `（在新窗口中打开）`.
+  - Preserved native Antigravity menus on internal app routes (`/c/...`, `/?project=...`), prose paragraphs, non-file schemes, editors, and `Shift+Right-Click`.
+
 ## [1.5.9-enh.2] - 2026-12-10
 
 ### Added

@@ -1,8 +1,8 @@
-// Google Antigravity 2.x 聊天/界面本地文件链接右键定位与路径复制增强器
+// Google Antigravity 2.x 聊天/界面本地文件链接与外部网页链接统一右键菜单增强器
 // 职责：
-// 1. 识别聊天区/界面中任意 file:// 链接、盘符本地路径、data-path 或 React Props 中的本地文件路径
-// 2. 右键弹出简洁上下文菜单，支持调用官方原生 window.electronNative.revealInFilePicker(fileUrl) 在资源管理器中打开/定位
-// 3. 支持复制完整路径、复制所在文件夹路径、复制选中文本；Shift+右键保留原生菜单；支持 Codex 浅色/深色主题与热重载 destroy()
+// 1. 识别聊天区/界面中的 file:// 链接、本地盘符路径、data-path / React Props，以及 http(s):// 外部网页链接（含纯文本与带标题超链接）
+// 2. 右键弹出深/浅自适应统一上下文菜单：本地文件支持资源管理器定位与路径复制；网页链接支持外部浏览器打开、复制链接与复制链接文字
+// 3. 严格边界隔离：不把 https:// 误判为盘符路径，不劫持站内链接/正文段落/编辑器；Shift+右键保留原生菜单；支持热重载 destroy()
 
 (function __antigravityFileLinkContextMenu() {
   'use strict';
@@ -16,8 +16,18 @@
   const ATTR_CANDIDATES = ['href', 'data-path', 'data-file-path', 'data-uri', 'title', 'aria-label'];
   const REACT_PROP_KEY_RE = /^(href|uri|url|path|filePath|fullPath|localPath|targetPath)$/i;
   const FILE_URL_TEXT_RE = /(file:\/\/\/[^\s"'<>|*?`]+)/i;
-  const WIN_PATH_TEXT_RE = /([a-zA-Z]:[\\/][^\r\n"'<>|*?`]+)/;
+  const WIN_PATH_TEXT_RE = /(?:^|[^\w:/\\])([a-zA-Z]:(?:\\|\/(?!\/))[^\r\n"'<>|*?`]+)/;
   const SIMPLE_TRAILING_PUNCT_RE = /[。，；：）】》」、,;\s]+$/;
+  const A11Y_EXTERNAL_SUFFIX_RE = /\s*(?:\(opens in external browser\)|[（(]在新窗口中打开[）)])\s*$/i;
+  const BLOCK_CONTAINER_TAGS = {
+    P: 1, LI: 1, TD: 1, TH: 1, TR: 1, TABLE: 1, TBODY: 1, THEAD: 1,
+    DIV: 1, SECTION: 1, ARTICLE: 1, UL: 1, OL: 1, PRE: 1, BLOCKQUOTE: 1,
+    NAV: 1, ASIDE: 1, MAIN: 1, HEADER: 1, FOOTER: 1,
+  };
+  const INLINE_TEXT_TAGS = {
+    CODE: 1, SPAN: 1, KBD: 1, SAMP: 1, A: 1, STRONG: 1, EM: 1,
+    B: 1, I: 1, SMALL: 1, MARK: 1, BUTTON: 1,
+  };
 
   function stripTrailingAdjacentPunct(text) {
     let s = String(text || '');
@@ -121,6 +131,77 @@
     return false;
   }
 
+  function stripA11yExternalSuffix(text) {
+    return String(text || '').replace(A11Y_EXTERNAL_SUFFIX_RE, '').trim();
+  }
+
+  function normalizeExternalUrl(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    let s = stripA11yExternalSuffix(raw);
+    if (!s || s.length > 2048) return null;
+    s = s.replace(/^["'`]+|["'`]+$/g, '').trim();
+    s = stripA11yExternalSuffix(s);
+    s = stripTrailingAdjacentPunct(s);
+    if (!s || s.length > 2048 || /[\s\r\n]/.test(s)) return null;
+    if (!/^https?:\/\//i.test(s)) return null;
+    try {
+      const parsed = new URL(s);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+      const host = parsed.hostname || '';
+      if (!(host === 'localhost' || host.indexOf('.') > 0 || host.indexOf(':') >= 0)) return null;
+      return s;
+    } catch {
+      return null;
+    }
+  }
+
+  function formatUrlHeader(url) {
+    const normalized = normalizeExternalUrl(url);
+    if (!normalized) return String(url || '');
+    try {
+      const parsed = new URL(normalized);
+      const pathname = parsed.pathname || '/';
+      if (pathname === '/' && !parsed.search && !parsed.hash) {
+        return parsed.host;
+      }
+      const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : '';
+      return parsed.host + cleanPath;
+    } catch {
+      return normalized;
+    }
+  }
+
+  function cleanLinkLabel(rawText, url) {
+    const label = stripA11yExternalSuffix(String(rawText || '').replace(/\s+/g, ' '));
+    if (!label) return '';
+    const normUrl = normalizeExternalUrl(url) || String(url || '').trim();
+    if (label === normUrl) return '';
+    if (label.replace(/\/+$/, '') === normUrl.replace(/\/+$/, '')) return '';
+    return label;
+  }
+
+  function extractTargetFromStandaloneText(txt) {
+    if (!txt || typeof txt !== 'string') return null;
+    let cleaned = stripA11yExternalSuffix(txt);
+    cleaned = cleaned.replace(/^["'`]+|["'`]+$/g, '').trim();
+    cleaned = stripA11yExternalSuffix(cleaned);
+    if (!cleaned || cleaned.length >= 500 || /[\r\n]/.test(cleaned)) return null;
+
+    if (/^file:\/\//i.test(cleaned)) {
+      const p = normalizeClientWinPath(cleaned);
+      return p ? { kind: 'file', path: p } : null;
+    }
+    if (/^https?:\/\//i.test(cleaned)) {
+      const u = normalizeExternalUrl(cleaned);
+      return u ? { kind: 'url', url: u, label: '' } : null;
+    }
+    if (/^[a-zA-Z]:(?:\\|\/(?!\/))/.test(cleaned)) {
+      const p = normalizeClientWinPath(cleaned);
+      return p ? { kind: 'file', path: p } : null;
+    }
+    return null;
+  }
+
   function extractFromTextSnippet(txt) {
     if (!txt || typeof txt !== 'string') return null;
     const trimmed = txt.trim();
@@ -131,8 +212,9 @@
       const p = normalizeClientWinPath(urlMatch[1]);
       if (p) return p;
     }
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed)) return null;
     const winMatch = trimmed.match(WIN_PATH_TEXT_RE);
-    if (winMatch) {
+    if (winMatch && winMatch[1]) {
       const p = normalizeClientWinPath(winMatch[1]);
       if (p) return p;
     }
@@ -176,31 +258,47 @@
     return null;
   }
 
-  function extractLocalPathFromNode(startNode, selectionTextOverride) {
+  function extractContextTarget(startNode, selectionTextOverride) {
     if (!startNode) return null;
     if (isInsideEditor(startNode)) return null;
     let cur = startNode.nodeType === 1 ? startNode : startNode.parentElement;
     for (let depth = 0; cur && depth < 6; depth++, cur = cur.parentElement) {
+      if (cur.id === MENU_ID) return null;
       if (isEditorElement(cur)) return null;
+
+      const tag = cur.tagName ? String(cur.tagName).toUpperCase() : '';
+      if (tag === 'A') {
+        const href = cur.getAttribute ? cur.getAttribute('href') : null;
+        if (href) {
+          const fileP = normalizeClientWinPath(href);
+          if (fileP) return { kind: 'file', path: fileP };
+          const extUrl = normalizeExternalUrl(href);
+          if (extUrl) {
+            return { kind: 'url', url: extUrl, label: cleanLinkLabel(cur.textContent, extUrl) };
+          }
+          return null;
+        }
+      }
 
       if (cur.getAttribute) {
         for (let i = 0; i < ATTR_CANDIDATES.length; i++) {
           const val = cur.getAttribute(ATTR_CANDIDATES[i]);
           if (val) {
             const p = normalizeClientWinPath(val);
-            if (p) return p;
+            if (p) return { kind: 'file', path: p };
           }
         }
       }
 
       if (depth < 4) {
         const fromProps = extractFromReactProps(cur);
-        if (fromProps) return fromProps;
+        if (fromProps) return { kind: 'file', path: fromProps };
       }
 
-      if (depth <= 2 && typeof cur.textContent === 'string') {
-        const p = extractFromTextSnippet(cur.textContent);
-        if (p) return p;
+      const allowTextCheck = (depth === 0 || (depth <= 1 && INLINE_TEXT_TAGS[tag])) && !(depth > 0 && BLOCK_CONTAINER_TAGS[tag]);
+      if (allowTextCheck && typeof cur.textContent === 'string') {
+        const target = extractTargetFromStandaloneText(cur.textContent);
+        if (target) return target;
       }
     }
 
@@ -215,10 +313,49 @@
       } catch {}
     }
     if (selText) {
-      const p = extractFromTextSnippet(selText);
-      if (p) return p;
+      const target = extractTargetFromStandaloneText(selText);
+      if (target) return target;
     }
     return null;
+  }
+
+  function extractLocalPathFromNode(startNode, selectionTextOverride) {
+    const target = extractContextTarget(startNode, selectionTextOverride);
+    return target && target.kind === 'file' ? target.path : null;
+  }
+
+  function openExternalUrl(url) {
+    const normalized = normalizeExternalUrl(url);
+    if (!normalized) {
+      return Promise.resolve({ ok: false, error: '无效的网页链接', url });
+    }
+    try {
+      const nativeApi = typeof window !== 'undefined' ? window.electronNative : null;
+      if (nativeApi && typeof nativeApi.openExternal === 'function') {
+        return Promise.resolve(nativeApi.openExternal(normalized))
+          .then(function () {
+            return { ok: true, url: normalized };
+          })
+          .catch(function (err) {
+            return {
+              ok: false,
+              error: err && err.message ? err.message : String(err || '未知错误'),
+              url: normalized,
+            };
+          });
+      }
+      if (typeof window !== 'undefined' && typeof window.open === 'function') {
+        window.open(normalized, '_blank', 'noopener,noreferrer');
+        return Promise.resolve({ ok: true, url: normalized });
+      }
+      return Promise.resolve({ ok: false, error: '外部浏览器打开能力不可用', url: normalized });
+    } catch (err) {
+      return Promise.resolve({
+        ok: false,
+        error: err && err.message ? err.message : String(err || '未知错误'),
+        url: normalized,
+      });
+    }
   }
 
   function revealPath(winPath) {
@@ -493,6 +630,11 @@
         { tag: 'path', d: 'M16 13H8' },
         { tag: 'path', d: 'M16 17H8' },
       ],
+      externalLink: [
+        { tag: 'path', d: 'M15 3h6v6' },
+        { tag: 'path', d: 'M10 14 21 3' },
+        { tag: 'path', d: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6' },
+      ],
     };
 
     function createSvgIcon(name) {
@@ -522,18 +664,17 @@
       return svg;
     }
 
-    function showMenu(x, y, winPath, selectionText) {
-      const menu = ensureMenuEl();
-      const parts = winPath.split('\\').filter(Boolean);
-      const shortName = parts.length ? parts[parts.length - 1] : winPath;
-      const parentDir = getParentDirPath(winPath);
+    function showMenu(x, y, targetOrWinPath, selectionText) {
+      const target = typeof targetOrWinPath === 'string'
+        ? { kind: 'file', path: targetOrWinPath }
+        : targetOrWinPath;
+      if (!target || (target.kind !== 'file' && target.kind !== 'url')) return;
 
+      const menu = ensureMenuEl();
       while (menu.firstChild) menu.removeChild(menu.firstChild);
 
       const head = document.createElement('div');
       head.className = 'agy-fctx-head';
-      head.textContent = shortName;
-      head.title = winPath;
       menu.appendChild(head);
 
       function addItem(iconName, label, onClick) {
@@ -554,38 +695,94 @@
         menu.appendChild(btn);
       }
 
-      addItem('folderOpen', '在资源管理器中显示', function () {
-        revealPath(winPath).then(function (res) {
-          if (!res || !res.ok) {
-            showToast('定位失败: ' + ((res && res.error) || '未知错误'));
-          }
-        });
-      });
+      const rawTrimmedSel = typeof selectionText === 'string' ? selectionText.trim() : '';
 
-      addItem('copy', '复制完整路径', function () {
-        copyText(winPath).then(function (ok) {
-          showToast(ok ? '已复制路径: ' + winPath : '复制失败');
-        });
-      });
+      if (target.kind === 'file') {
+        const winPath = target.path;
+        const parts = winPath.split('\\').filter(Boolean);
+        const shortName = parts.length ? parts[parts.length - 1] : winPath;
+        const parentDir = getParentDirPath(winPath);
 
-      if (parentDir && parentDir !== winPath) {
-        addItem('folder', '复制所在目录', function () {
-          copyText(parentDir).then(function (ok) {
-            showToast(ok ? '已复制目录: ' + parentDir : '复制失败');
+        head.textContent = shortName;
+        head.title = winPath;
+
+        addItem('folderOpen', '在资源管理器中显示', function () {
+          revealPath(winPath).then(function (res) {
+            if (!res || !res.ok) {
+              showToast('定位失败: ' + ((res && res.error) || '未知错误'));
+            }
           });
         });
-      }
 
-      const trimmedSel = typeof selectionText === 'string' ? selectionText.trim() : '';
-      if (trimmedSel && trimmedSel !== winPath) {
-        const sep = document.createElement('div');
-        sep.className = 'agy-fctx-sep';
-        menu.appendChild(sep);
-        addItem('fileText', '复制选中文本', function () {
-          copyText(trimmedSel).then(function (ok) {
-            showToast(ok ? '已复制选中文本' : '复制失败');
+        addItem('copy', '复制完整路径', function () {
+          copyText(winPath).then(function (ok) {
+            showToast(ok ? '已复制路径: ' + winPath : '复制失败');
           });
         });
+
+        if (parentDir && parentDir !== winPath) {
+          addItem('folder', '复制所在目录', function () {
+            copyText(parentDir).then(function (ok) {
+              showToast(ok ? '已复制目录: ' + parentDir : '复制失败');
+            });
+          });
+        }
+
+        if (rawTrimmedSel && rawTrimmedSel !== winPath) {
+          const sep = document.createElement('div');
+          sep.className = 'agy-fctx-sep';
+          menu.appendChild(sep);
+          addItem('fileText', '复制选中文本', function () {
+            copyText(rawTrimmedSel).then(function (ok) {
+              showToast(ok ? '已复制选中文本' : '复制失败');
+            });
+          });
+        }
+      } else {
+        const extUrl = target.url;
+        const linkLabel = typeof target.label === 'string' ? target.label.trim() : '';
+        head.textContent = formatUrlHeader(extUrl);
+        head.title = extUrl;
+
+        addItem('externalLink', '在外部浏览器中打开', function () {
+          openExternalUrl(extUrl).then(function (res) {
+            if (!res || !res.ok) {
+              showToast('打开失败: ' + ((res && res.error) || '未知错误'));
+            }
+          });
+        });
+
+        addItem('copy', '复制链接地址', function () {
+          copyText(extUrl).then(function (ok) {
+            showToast(ok ? '已复制链接: ' + extUrl : '复制失败');
+          });
+        });
+
+        if (linkLabel) {
+          addItem('fileText', '复制链接文字', function () {
+            copyText(linkLabel).then(function (ok) {
+              showToast(ok ? '已复制链接文字' : '复制失败');
+            });
+          });
+        }
+
+        const cleanSel = stripA11yExternalSuffix(rawTrimmedSel);
+        if (
+          rawTrimmedSel &&
+          cleanSel &&
+          cleanSel !== extUrl &&
+          cleanSel.replace(/\/+$/, '') !== extUrl.replace(/\/+$/, '') &&
+          cleanSel !== linkLabel
+        ) {
+          const sep = document.createElement('div');
+          sep.className = 'agy-fctx-sep';
+          menu.appendChild(sep);
+          addItem('fileText', '复制选中文本', function () {
+            copyText(rawTrimmedSel).then(function (ok) {
+              showToast(ok ? '已复制选中文本' : '复制失败');
+            });
+          });
+        }
       }
 
       menu.style.display = 'block';
@@ -602,8 +799,8 @@
         closeMenu();
         return;
       }
-      const winPath = extractLocalPathFromNode(e.target);
-      if (!winPath) {
+      const target = extractContextTarget(e.target);
+      if (!target) {
         closeMenu();
         return;
       }
@@ -614,7 +811,7 @@
       } catch {}
       e.preventDefault();
       e.stopPropagation();
-      showMenu(e.clientX, e.clientY, winPath, selText);
+      showMenu(e.clientX, e.clientY, target, selText);
     }
 
     function handleMouseDown(e) {
@@ -685,10 +882,14 @@
 
     mountedApi = {
       normalizeClientWinPath,
+      normalizeExternalUrl,
+      formatUrlHeader,
       winPathToFileUrl,
       getParentDirPath,
+      extractContextTarget,
       extractLocalPathFromNode,
       revealPath,
+      openExternalUrl,
       showMenu,
       closeMenu,
       destroy,
@@ -711,10 +912,14 @@
       TOAST_ID,
       STYLE_ID,
       normalizeClientWinPath,
+      normalizeExternalUrl,
+      formatUrlHeader,
       winPathToFileUrl,
       getParentDirPath,
+      extractContextTarget,
       extractLocalPathFromNode,
       revealPath,
+      openExternalUrl,
     };
   }
 })();

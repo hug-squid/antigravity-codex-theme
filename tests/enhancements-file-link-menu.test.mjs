@@ -111,3 +111,84 @@ test('extractLocalPathFromNode extracts from DOM/React props and skips editors',
 
   execFileSync(process.execPath, ['--check', FILE_CTX_PATH], { stdio: 'pipe' });
 });
+
+test('extractContextTarget distinguishes web URLs from local files and skips prose/internal links', () => {
+  const tdWrap = makeMockNode({
+    tagName: 'TD',
+    textContent: 'Repository: https://github.com/hug-squid/antigravity-codex-theme',
+  });
+  const inlineCodeUrl = makeMockNode({
+    tagName: 'CODE',
+    textContent: 'https://github.com/hug-squid/antigravity-codex-theme',
+    parentElement: tdWrap,
+  });
+  assert.equal(fileCtx.extractLocalPathFromNode(inlineCodeUrl), null);
+  assert.deepEqual(fileCtx.extractContextTarget(inlineCodeUrl), {
+    kind: 'url',
+    url: 'https://github.com/hug-squid/antigravity-codex-theme',
+    label: '',
+  });
+  assert.equal(
+    fileCtx.formatUrlHeader('https://github.com/hug-squid/antigravity-codex-theme'),
+    'github.com/hug-squid/antigravity-codex-theme'
+  );
+
+  const bareWebLink = makeMockNode({
+    tagName: 'A',
+    attrs: { href: 'https://developers.openai.com' },
+    textContent: 'https://developers.openai.com (opens in external browser)',
+  });
+  assert.equal(fileCtx.extractLocalPathFromNode(bareWebLink), null);
+  assert.deepEqual(fileCtx.extractContextTarget(bareWebLink), {
+    kind: 'url',
+    url: 'https://developers.openai.com',
+    label: '',
+  });
+  assert.equal(fileCtx.formatUrlHeader('https://developers.openai.com'), 'developers.openai.com');
+
+  const localBatLink = makeMockNode({
+    tagName: 'A',
+    attrs: { href: 'file:///C:/work/sync-codex-theme.bat' },
+    textContent: 'sync-codex-theme.bat',
+  });
+  assert.deepEqual(fileCtx.extractContextTarget(localBatLink), {
+    kind: 'file',
+    path: 'C:\\work\\sync-codex-theme.bat',
+  });
+
+  const titledWebLink = makeMockNode({
+    tagName: 'A',
+    attrs: { href: 'https://github.com/hug-squid/antigravity-codex-theme/actions/runs/48464602617' },
+    textContent: 'Run #48464602617',
+  });
+  assert.deepEqual(fileCtx.extractContextTarget(titledWebLink), {
+    kind: 'url',
+    url: 'https://github.com/hug-squid/antigravity-codex-theme/actions/runs/48464602617',
+    label: 'Run #48464602617',
+  });
+
+  for (const internalHref of ['/c/1234', '/?project=demo', '#top', 'mailto:dev@example.com']) {
+    const internalLink = makeMockNode({ tagName: 'A', attrs: { href: internalHref }, textContent: 'nav' });
+    assert.equal(fileCtx.extractContextTarget(internalLink), null);
+  }
+
+  const proseP = makeMockNode({
+    tagName: 'P',
+    textContent: 'Read https://example.com/guide or C:\\work\\notes.md for details',
+  });
+  assert.equal(fileCtx.extractContextTarget(proseP), null);
+  assert.deepEqual(fileCtx.extractContextTarget(proseP, 'https://example.com/guide'), {
+    kind: 'url',
+    url: 'https://example.com/guide',
+    label: '',
+  });
+  assert.deepEqual(fileCtx.extractContextTarget(proseP, 'C:\\work\\notes.md'), {
+    kind: 'file',
+    path: 'C:\\work\\notes.md',
+  });
+
+  for (const schemeUrl of ['http://localhost:3000', 'ftp://files.example.com/a', 'ssh://git@host/repo', 'ws://127.0.0.1:8080']) {
+    const codeNode = makeMockNode({ tagName: 'CODE', textContent: schemeUrl });
+    assert.equal(fileCtx.extractLocalPathFromNode(codeNode), null);
+  }
+});

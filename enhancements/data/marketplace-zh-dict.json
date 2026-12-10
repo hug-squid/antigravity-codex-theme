@@ -49,7 +49,13 @@
     "Locked while grouped by Status": "按状态分组时已锁定",
     "Keep running conversations in a separate Working section instead of in the Inbox.": "将运行中的对话保留在独立的“运行中”分组，而不是收件箱中。",
     "Move idle Inbox conversations to Resolved automatically after the selected time.": "在选定时间后，自动将闲置的收件箱对话移至已解决。",
-    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "发送消息时自动置顶对话。可按需取消置顶以保持置顶列表精简。"
+    "Automatically pin conversations when you send a message. Unpin as needed to keep your Pinned list focused.": "发送消息时自动置顶对话。可按需取消置顶以保持置顶列表精简。",
+    "Other (write your answer)": "其他（填写你的回答）",
+    "Controls how much time and quota the model spends reasoning before responding. Higher effort improves accuracy on hard problems, at the cost of slower responses and higher quota use.": "控制模型在回复前用于推理的时间与配额。思考强度越高，复杂问题准确率越高，但响应速度会变慢且消耗更多配额。",
+    "Application Menu": "应用菜单",
+    "Maximize Pane": "最大化窗格",
+    "Table options": "表格选项",
+    "Connection is secure. View site information": "连接安全，查看站点信息"
   },
   "pluginsByExactDesc": {
     "This plugin provides a specialized suite of skills for data engineers and database practitioners working on Google Cloud. It acts as an expert assistant, allowing you to use natural language prompts in your preferred coding agent to architect complex data pipelines, transform data with dbt, write Spark and BigQuery SQL notebooks, and orchestrate end-to-end workflows across GCP's data ecosystem.": "为基于 Google Cloud 的数据工程师和数据库开发人员提供专属技能套件：支持通过自然语言设计复杂数据管道、使用 dbt 转换数据、编写 Spark 与 BigQuery SQL 笔记本，并编排 GCP 数据生态端到端工作流。",

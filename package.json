@@ -9,7 +9,7 @@
   },
   "scripts": {
     "check": "node -e \"import('node:fs').then(fs => { import('node:child_process').then(({execFileSync}) => { const walk = d => fs.existsSync(d) ? fs.readdirSync(d, {withFileTypes:true}).flatMap(e => e.isDirectory() ? walk(d+'/'+e.name) : (/\\.mjs$/.test(e.name) ? [d+'/'+e.name] : [])) : []; for (const f of ['install.mjs', ...walk('core'), ...walk('tests')]) execFileSync(process.execPath, ['--check', f], {stdio:'inherit'}); const rt = fs.readdirSync('core/runtime').filter(n => n.endsWith('.js')).sort().map(n => fs.readFileSync('core/runtime/'+n, 'utf8')).join('\\n'); execFileSync(process.execPath, ['--input-type=commonjs', '--check'], {input: 'const __AG_BOOT_PAYLOAD__ = {};\\n' + rt, stdio:['pipe','inherit','inherit']}); }); })\"",
-    "check:enhancements": "node -e \"import('node:child_process').then(({execFileSync}) => { for (const f of ['enhancements/sync-user-layer.js','enhancements/ui/sidebar-project-view.js','enhancements/ui/mention-menu-enhancer.js','enhancements/ui/file-link-context-menu.js']) execFileSync(process.execPath, ['--check', f], {stdio:'inherit'}); })\"",
+    "check:enhancements": "node -e \"import('node:child_process').then(({execFileSync}) => { for (const f of ['enhancements/sync-user-layer.js','enhancements/ui/sidebar-project-view.js','enhancements/ui/mention-menu-enhancer.js','enhancements/ui/file-link-context-menu.js','enhancements/ui/scoped-ui-i18n.js']) execFileSync(process.execPath, ['--check', f], {stdio:'inherit'}); })\"",
     "sync:enhancements": "node enhancements/sync-user-layer.js",
     "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.mjs",
     "manifest": "node install.mjs build-manifest",

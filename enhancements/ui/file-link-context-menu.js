@@ -17,6 +17,10 @@
   const REACT_PROP_KEY_RE = /^(href|uri|url|path|filePath|fullPath|localPath|targetPath)$/i;
   const FILE_URL_TEXT_RE = /(file:\/\/\/[^\s"'<>|*?`]+)/i;
   const WIN_PATH_TEXT_RE = /(?:^|[^\w:/\\])([a-zA-Z]:(?:\\|\/(?!\/))[^\r\n"'<>|*?`]+)/;
+  const POSIX_ABS_ROOT_RE = /^\/(?:Users|home|Volumes|Applications|Library|System|private|var|tmp|opt|etc|usr|srv|mnt|media|root|workspace|workspaces)(?:\/|$)/;
+  const POSIX_PATH_TEXT_RE = /(?:^|[^\w:/\\])(\/(?:Users|home|Volumes|Applications|Library|System|private|var|tmp|opt|etc|usr|srv|mnt|media|root|workspace|workspaces)\/[^\r\n"'<>|*?`]+)/;
+  const IS_MAC_CLIENT = typeof navigator !== 'undefined' && /Mac|Darwin/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || ''));
+  const IS_WIN_CLIENT = typeof navigator !== 'undefined' && /Win/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || ''));
   const SIMPLE_TRAILING_PUNCT_RE = /[。，；：）】》」、,;\s]+$/;
   const A11Y_EXTERNAL_SUFFIX_RE = /\s*(?:\(opens in external browser\)|[（(]在新窗口中打开[）)])\s*$/i;
   const BLOCK_CONTAINER_TAGS = {
@@ -57,27 +61,8 @@
     return s;
   }
 
-  function normalizeClientWinPath(raw) {
-    if (!raw || typeof raw !== 'string') return null;
-    let s = raw.trim();
-    if (!s || s.length > 500) return null;
-
-    s = s.replace(/^["'`]+|["'`]+$/g, '').trim();
-    if (!s || s.length > 500) return null;
-
-    if (/^file:\/\//i.test(s)) {
-      s = s.replace(/^file:\/\/(?:localhost)?\//i, '');
-      if (/^\/[a-zA-Z]:[\\/]/.test(s)) s = s.slice(1);
-      // Strip #L123 or #L123-L145 before decoding so literal %23 in filenames survives.
-      s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
-      try {
-        s = decodeURIComponent(s);
-      } catch {}
-    } else {
-      s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
-    }
-
-    s = stripTrailingAdjacentPunct(s);
+  function finalizeWinPath(rawWin) {
+    let s = stripTrailingAdjacentPunct(rawWin);
     s = s.replace(/^([a-zA-Z]:[\\/].*?):\d+(?::\d+)?$/, '$1');
     s = stripTrailingAdjacentPunct(s);
     s = s.replace(/\//g, '\\').replace(/\\\\+/g, '\\');
@@ -90,9 +75,66 @@
     return s;
   }
 
+  function finalizePosixPath(rawPosix) {
+    let s = stripTrailingAdjacentPunct(rawPosix);
+    s = s.replace(/^(\/.*?):\d+(?::\d+)?$/, '$1');
+    s = stripTrailingAdjacentPunct(s);
+    if (!s || s.indexOf('\\') >= 0) return null;
+    s = s.replace(/\/+/g, '/');
+    if (s.length > 1 && s.endsWith('/')) {
+      s = s.replace(/\/+$/, '');
+    }
+    if (s.length <= 1 || !s.startsWith('/')) return null;
+    return s;
+  }
+
+  function normalizeClientWinPath(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    let s = raw.trim();
+    if (!s || s.length > 500) return null;
+
+    s = s.replace(/^["'`]+|["'`]+$/g, '').trim();
+    if (!s || s.length > 500) return null;
+
+    if (/^file:\/\//i.test(s)) {
+      s = s.replace(/^file:\/\/(?:localhost)?/i, '');
+      if (/^\/[a-zA-Z]:[\\/]/.test(s)) {
+        s = s.slice(1);
+        // Strip #L123 or #L123-L145 before decoding so literal %23 in filenames survives.
+        s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
+        try {
+          s = decodeURIComponent(s);
+        } catch {}
+        return finalizeWinPath(s);
+      }
+      if (/^\/[^/]/.test(s) || s === '/') {
+        s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
+        try {
+          s = decodeURIComponent(s);
+        } catch {}
+        return finalizePosixPath(s);
+      }
+      return null;
+    }
+
+    s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
+    if (/^[a-zA-Z]:[\\/]/.test(s)) {
+      return finalizeWinPath(s);
+    }
+    if (POSIX_ABS_ROOT_RE.test(s)) {
+      return finalizePosixPath(s);
+    }
+    return null;
+  }
+
   function winPathToFileUrl(winPath) {
     const normalized = normalizeClientWinPath(winPath);
     if (!normalized) return null;
+    if (normalized.startsWith('/')) {
+      const segments = normalized.split('/').filter(Boolean);
+      if (segments.length === 0) return 'file:///';
+      return 'file:///' + segments.map(encodeURIComponent).join('/');
+    }
     const drive = normalized.slice(0, 2);
     const rest = normalized.slice(3);
     const segments = rest ? rest.split('\\').filter(Boolean) : [];
@@ -105,6 +147,13 @@
   function getParentDirPath(winPath) {
     const normalized = normalizeClientWinPath(winPath);
     if (!normalized) return null;
+    if (normalized.startsWith('/')) {
+      if (normalized === '/') return '/';
+      const trimmed = normalized.replace(/\/+$/, '');
+      const lastSep = trimmed.lastIndexOf('/');
+      if (lastSep <= 0) return '/';
+      return trimmed.slice(0, lastSep);
+    }
     const driveRoot = normalized.slice(0, 2) + '\\';
     if (normalized.length <= 3) return driveRoot;
     const trimmed = normalized.replace(/\\+$/, '');
@@ -195,7 +244,7 @@
       const u = normalizeExternalUrl(cleaned);
       return u ? { kind: 'url', url: u, label: '' } : null;
     }
-    if (/^[a-zA-Z]:(?:\\|\/(?!\/))/.test(cleaned)) {
+    if (/^[a-zA-Z]:(?:\\|\/(?!\/))/.test(cleaned) || POSIX_ABS_ROOT_RE.test(cleaned)) {
       const p = normalizeClientWinPath(cleaned);
       return p ? { kind: 'file', path: p } : null;
     }
@@ -216,6 +265,11 @@
     const winMatch = trimmed.match(WIN_PATH_TEXT_RE);
     if (winMatch && winMatch[1]) {
       const p = normalizeClientWinPath(winMatch[1]);
+      if (p) return p;
+    }
+    const posixMatch = trimmed.match(POSIX_PATH_TEXT_RE);
+    if (posixMatch && posixMatch[1]) {
+      const p = normalizeClientWinPath(posixMatch[1]);
       if (p) return p;
     }
     return null;
@@ -734,14 +788,17 @@
 
       if (target.kind === 'file') {
         const winPath = target.path;
-        const parts = winPath.split('\\').filter(Boolean);
+        const parts = winPath.split(/[\\/]/).filter(Boolean);
         const shortName = parts.length ? parts[parts.length - 1] : winPath;
         const parentDir = getParentDirPath(winPath);
 
         head.textContent = shortName;
         head.title = winPath;
 
-        addItem('folderOpen', '在资源管理器中显示', function () {
+        const revealLabel = IS_MAC_CLIENT
+          ? '在访达中显示'
+          : (/^[a-zA-Z]:/.test(winPath) || IS_WIN_CLIENT ? '在资源管理器中显示' : '在文件管理器中显示');
+        addItem('folderOpen', revealLabel, function () {
           revealPath(winPath).then(function (res) {
             if (!res || !res.ok) {
               showToast('定位失败: ' + ((res && res.error) || '未知错误'));

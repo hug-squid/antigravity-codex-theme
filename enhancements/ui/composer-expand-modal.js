@@ -18,6 +18,9 @@
   const MIN_WIDTH = 420;
   const MIN_HEIGHT = 280;
   const VIEWPORT_MARGIN = 16;
+  const IS_MAC = typeof navigator !== 'undefined' && /Mac|Darwin/i.test((navigator.platform || '') + ' ' + (navigator.userAgent || ''));
+  const TOGGLE_KEY_LABEL = IS_MAC ? '⌘⇧E' : 'Ctrl+Shift+E';
+  const SEND_KEY_LABEL = IS_MAC ? '⌘+Enter' : 'Ctrl+Enter';
 
   const RESIZE_DIRS = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
 
@@ -478,8 +481,8 @@
       if (!btn) return;
       while (btn.firstChild) btn.removeChild(btn.firstChild);
       btn.appendChild(createToggleIcon(isExpanded));
-      btn.setAttribute('aria-label', isExpanded ? '缩小输入框 (Ctrl+Shift+E)' : '放大输入框 (Ctrl+Shift+E)');
-      btn.setAttribute('title', isExpanded ? '缩小输入框 (Ctrl+Shift+E / Esc)' : '放大至毛玻璃编辑弹窗 (Ctrl+Shift+E)');
+      btn.setAttribute('aria-label', isExpanded ? '缩小输入框 (' + TOGGLE_KEY_LABEL + ')' : '放大输入框 (' + TOGGLE_KEY_LABEL + ')');
+      btn.setAttribute('title', isExpanded ? '缩小输入框 (' + TOGGLE_KEY_LABEL + ' / Esc)' : '放大至毛玻璃编辑弹窗 (' + TOGGLE_KEY_LABEL + ')');
     }
 
     function syncToggleButtons() {
@@ -527,7 +530,7 @@
       const mode = prefs.enterMode === 'enter_send' ? 'enter_send' : 'enter_newline';
       enterBtnEl.setAttribute('data-mode', mode);
       enterBtnEl.textContent = mode === 'enter_newline'
-        ? '回车：换行 · Ctrl+Enter 发送'
+        ? '回车：换行 · ' + SEND_KEY_LABEL + ' 发送'
         : '回车：发送 · Shift+Enter 换行';
       enterBtnEl.title = '点击切换回车按键行为（仅在当前放大弹窗内生效，缩小后恢复原版）';
     }
@@ -629,7 +632,7 @@
       closeBtn.className = 'agy-ce-hdr-btn';
       closeBtn.setAttribute('data-agy-ce-action', 'collapse');
       closeBtn.textContent = '收起';
-      closeBtn.title = '收起至底部工具栏 (Esc / Ctrl+Shift+E)';
+      closeBtn.title = '收起至底部工具栏 (Esc / ' + TOGGLE_KEY_LABEL + ')';
       closeBtn.onclick = function (ev) {
         ev.stopPropagation();
         collapseComposer();

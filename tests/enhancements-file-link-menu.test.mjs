@@ -209,3 +209,46 @@ test('extractContextTarget distinguishes web URLs from local files and skips pro
     path: 'C:\\work\\brain\\implementation_plan.md',
   });
 });
+
+test('POSIX / macOS file paths, file:///Users URLs and slash-command exclusions work cleanly', () => {
+  const posixCases = [
+    '/Users/alice/projects/demo/notes.md',
+    '/Users/alice/My Docs/测试#1 notes.txt',
+    '/home/dev/workspace/app/index.js',
+  ];
+  for (const expected of posixCases) {
+    const fileUrl = fileCtx.winPathToFileUrl(expected);
+    assert.ok(fileUrl && fileUrl.startsWith('file:///'), `Expected file:/// URL for ${expected}`);
+    assert.equal(fileURLToPath(fileUrl, { windows: false }), expected);
+    assert.equal(fileCtx.normalizeClientWinPath(fileUrl), expected);
+  }
+
+  assert.equal(
+    fileCtx.normalizeClientWinPath('file:///Users/alice/dir%20one/test%231.md#L10-L20'),
+    '/Users/alice/dir one/test#1.md'
+  );
+  assert.equal(fileCtx.normalizeClientWinPath('/Users/alice/app.js:42:8'), '/Users/alice/app.js');
+  assert.equal(fileCtx.normalizeClientWinPath('/Users/alice/note.md。'), '/Users/alice/note.md');
+  assert.equal(fileCtx.getParentDirPath('/Users/alice/dir/file.txt'), '/Users/alice/dir');
+  assert.equal(fileCtx.getParentDirPath('/Users'), '/');
+
+  for (const nonFile of ['/save', '/compact', '/api/v1/users', '/c/1234', 'https://example.com/Users/alice/a.md']) {
+    assert.equal(fileCtx.normalizeClientWinPath(nonFile), null);
+    const codeNode = makeMockNode({ tagName: 'CODE', textContent: nonFile });
+    assert.equal(fileCtx.extractLocalPathFromNode(codeNode), null);
+  }
+
+  const macArtifactRow = makeMockNode({
+    tagName: 'BUTTON',
+    attrs: { 'data-testid': 'artifact-row' },
+    textContent: 'Walkthrough',
+  });
+  macArtifactRow.__reactFiber$test = {
+    key: null,
+    return: { key: 'file:///Users/alice/.gemini/antigravity/brain/123/walkthrough.md' },
+  };
+  assert.deepEqual(fileCtx.extractContextTarget(macArtifactRow), {
+    kind: 'file',
+    path: '/Users/alice/.gemini/antigravity/brain/123/walkthrough.md',
+  });
+});

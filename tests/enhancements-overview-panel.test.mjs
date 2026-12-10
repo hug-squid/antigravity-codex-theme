@@ -84,6 +84,11 @@ test('translateArtifactLabel, resolveSectionKey and extractArtifactPathFromFiber
     fiber: { key: null, return: { key: null, return: { key: 'file:///C:/work/my%20docs/plan.md' } } },
   });
   assert.equal(ov.extractArtifactPathFromFiber(fiberRow), 'C:\\work\\my docs\\plan.md');
+  const macFiberRow = makeEl('BUTTON', {
+    fiber: { key: null, return: { key: 'file:///Users/alice/my%20docs/plan.md' } },
+  });
+  assert.equal(ov.extractArtifactPathFromFiber(macFiberRow), '/Users/alice/my docs/plan.md');
+  assert.equal(ov.normalizeWinPath('/Users/alice/app.js:42:8'), '/Users/alice/app.js');
   assert.equal(ov.extractArtifactPathFromFiber(makeEl('BUTTON', { fiber: { key: 'https://example.com' } })), null);
 });
 

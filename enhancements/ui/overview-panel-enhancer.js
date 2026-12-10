@@ -35,6 +35,7 @@
   };
 
   const FIBER_PROP_PATH_KEYS = ['uri', 'filePath', 'path', 'absolutePath', 'artifactUri', 'fileUri'];
+  const POSIX_ABS_ROOT_RE = /^\/(?:Users|home|Volumes|Applications|Library|System|private|var|tmp|opt|etc|usr|srv|mnt|media|root|workspace|workspaces)(?:\/|$)/;
 
   function normalizeWinPath(raw) {
     if (!raw || typeof raw !== 'string') return null;
@@ -43,15 +44,31 @@
     s = s.replace(/^["'`]+|["'`]+$/g, '').trim();
     if (!s || s.length > 500) return null;
 
+    let isPosix = false;
     if (/^file:\/\//i.test(s)) {
-      s = s.replace(/^file:\/\/(?:localhost)?\//i, '');
-      if (/^\/[a-zA-Z]:[\\/]/.test(s)) s = s.slice(1);
+      s = s.replace(/^file:\/\/(?:localhost)?/i, '');
+      if (/^\/[a-zA-Z]:[\\/]/.test(s)) {
+        s = s.slice(1);
+      } else if (/^\/[^/]/.test(s)) {
+        isPosix = true;
+      } else {
+        return null;
+      }
       s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
       try {
         s = decodeURIComponent(s);
       } catch {}
     } else {
       s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
+      if (POSIX_ABS_ROOT_RE.test(s)) isPosix = true;
+    }
+
+    if (isPosix) {
+      s = s.replace(/^(\/.*?):\d+(?::\d+)?$/, '$1');
+      if (!s || s.indexOf('\\') >= 0) return null;
+      s = s.replace(/\/+/g, '/');
+      if (s.length > 1 && s.endsWith('/')) s = s.replace(/\/+$/, '');
+      return s.length > 1 && s.startsWith('/') ? s : null;
     }
 
     s = s.replace(/^([a-zA-Z]:[\\/].*?):\d+(?::\d+)?$/, '$1');

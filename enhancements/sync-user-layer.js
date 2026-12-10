@@ -723,6 +723,21 @@ function main() {
     stats: i18nResult.stats,
     customJsBytes: Buffer.byteLength(customJsText, 'utf8'),
     excludeI18nCount: updatedCfg.selectors.excludeI18n.split(',').length,
+    quickGuide: {
+      whatItIs:
+        'Codex pure-white/charcoal-dark themes, extended Chinese UI localization, live token/quota analytics, plus 6 zero-core-edit workbench enhancements.',
+      howToUse: [
+        'Sidebar Project Drag: drag any conversation directly onto a left-sidebar project header to move it (toast Undo supported).',
+        'Slash (/) & Mention (@) Menus: filter skills/workflows via the top 19-category pills and hover for localized descriptions.',
+        'File & Web Link Context Menu: right-click local paths (Reveal in Finder/Explorer) or http(s) links in chat (Shift+Right-Click keeps native menu).',
+        'Frosted-Glass Large Input Modal: click the expand icon beside the context ring or press Cmd/Ctrl+Shift+E (Enter inserts newline, Cmd/Ctrl+Enter sends, Esc collapses).',
+        'Overview Panel: compact 2x2 top quick grid, scoped artifact labels, and artifact right-click path reveal.',
+        'Toggle & Presets: open Settings -> Codex Theme (设置 -> Codex 主题) anytime to switch presets or modules.',
+      ],
+      settingsEntry: 'Settings -> Codex Theme (设置 -> Codex 主题)',
+      optionalSkill: 'enhancements/skills/save/ (EN/ZH /save context handoff skill)',
+      uninstall: 'node ~/.gemini/antigravity/codex-theme/install.mjs uninstall',
+    },
   };
   console.log(JSON.stringify(summary, null, 2));
 }

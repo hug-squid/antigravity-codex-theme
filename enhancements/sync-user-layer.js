@@ -34,6 +34,7 @@ const MENTION_ENHANCER_PATH = path.join(UI_DIR, 'mention-menu-enhancer.js');
 const FILE_CTX_ENHANCER_PATH = path.join(UI_DIR, 'file-link-context-menu.js');
 const SIDEBAR_PROJ_VIEW_PATH = path.join(UI_DIR, 'sidebar-project-view.js');
 const SCOPED_I18N_ENHANCER_PATH = path.join(UI_DIR, 'scoped-ui-i18n.js');
+const OVERVIEW_ENHANCER_PATH = path.join(UI_DIR, 'overview-panel-enhancer.js');
 
 const EXCLUDE_I18N_TOKENS = [
   '[data-mention-menu]',
@@ -376,7 +377,7 @@ function compactCmdDictForRuntime(cmdDict) {
   return compacted;
 }
 
-function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projViewSrc, scopedI18nSrc) {
+function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projViewSrc, scopedI18nSrc, overviewEnhancerSrc) {
   // Replace JSON payload safely inside script (compacted for faster runtime load)
   const cmdJson = JSON.stringify(compactCmdDictForRuntime(cmdDict));
   return [
@@ -385,7 +386,8 @@ function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projView
     ' * Integrates Antigravity slash (/) & @ mention menu Chinese enhancer, single-line layout,',
     ' * category filter bar, keyboard navigation sync, in-place native tooltip translation,',
     ' * scoped ask-question & thinking-effort localization,',
-    ' * local file-link right-click Explorer reveal / path copy context menu,',
+    ' * unified local file-link / external URL right-click menu,',
+    ' * overview panel 2x2 quick grid & artifact enhancements,',
     ' * and Codex-native Sidebar Project Drag View + Activity View badge/drop sync.',
     ' */',
     '(function () {',
@@ -410,6 +412,11 @@ function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projView
     '      window.__AGY_SCOPED_I18N__.destroy();',
     '    }',
     '  } catch (e) {}',
+    '  try {',
+    '    if (window.__AGY_OVERVIEW_ENHANCER__ && typeof window.__AGY_OVERVIEW_ENHANCER__.destroy === "function") {',
+    '      window.__AGY_OVERVIEW_ENHANCER__.destroy();',
+    '    }',
+    '  } catch (e) {}',
     '',
     '  window.__AGY_ZH_API__ = {',
     '    isEnabled: function () {',
@@ -431,6 +438,8 @@ function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projView
     '',
     (scopedI18nSrc || '').trim(),
     '',
+    (overviewEnhancerSrc || '').trim(),
+    '',
     '  if (typeof ctx !== "undefined" && ctx && typeof ctx.onCleanup === "function") {',
     '    ctx.onCleanup(function () {',
     '      try {',
@@ -451,6 +460,11 @@ function buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projView
     '      try {',
     '        if (window.__AGY_SCOPED_I18N__ && typeof window.__AGY_SCOPED_I18N__.destroy === "function") {',
     '          window.__AGY_SCOPED_I18N__.destroy();',
+    '        }',
+    '      } catch (e) {}',
+    '      try {',
+    '        if (window.__AGY_OVERVIEW_ENHANCER__ && typeof window.__AGY_OVERVIEW_ENHANCER__.destroy === "function") {',
+    '          window.__AGY_OVERVIEW_ENHANCER__.destroy();',
     '        }',
     '      } catch (e) {}',
     '    });',
@@ -655,12 +669,20 @@ function main() {
   const fileCtxEnhancerSrc = fs.readFileSync(FILE_CTX_ENHANCER_PATH, 'utf8');
   const projViewSrc = fs.readFileSync(SIDEBAR_PROJ_VIEW_PATH, 'utf8');
   const scopedI18nSrc = fs.readFileSync(SCOPED_I18N_ENHANCER_PATH, 'utf8');
+  const overviewEnhancerSrc = fs.readFileSync(OVERVIEW_ENHANCER_PATH, 'utf8');
 
   const i18nResult = buildI18nOverride(coreDict, cmdDict, mpDict, zhDict, liveCache, userOverrideSrc);
   const overridePath = path.join(CODEX_USER_DIR, 'i18n.override.json');
   fs.writeFileSync(overridePath, JSON.stringify(i18nResult.overrideJson, null, 2) + '\n', 'utf8');
 
-  const customJsText = buildCustomJs(cmdDict, mentionEnhancerSrc, fileCtxEnhancerSrc, projViewSrc, scopedI18nSrc);
+  const customJsText = buildCustomJs(
+    cmdDict,
+    mentionEnhancerSrc,
+    fileCtxEnhancerSrc,
+    projViewSrc,
+    scopedI18nSrc,
+    overviewEnhancerSrc
+  );
   // Compile check before writing
   new Function('ctx', 'themeCtx', customJsText);
   const customJsPath = path.join(CODEX_USER_DIR, 'custom.js');

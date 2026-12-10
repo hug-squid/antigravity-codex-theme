@@ -191,4 +191,21 @@ test('extractContextTarget distinguishes web URLs from local files and skips pro
     const codeNode = makeMockNode({ tagName: 'CODE', textContent: schemeUrl });
     assert.equal(fileCtx.extractLocalPathFromNode(codeNode), null);
   }
+
+  const artifactRowNode = makeMockNode({
+    tagName: 'BUTTON',
+    attrs: { 'data-testid': 'artifact-row' },
+    textContent: '实施方案',
+  });
+  artifactRowNode.__reactFiber$test = {
+    key: null,
+    return: {
+      key: null,
+      return: { key: 'file:///C:/work/brain/implementation_plan.md' },
+    },
+  };
+  assert.deepEqual(fileCtx.extractContextTarget(artifactRowNode), {
+    kind: 'file',
+    path: 'C:\\work\\brain\\implementation_plan.md',
+  });
 });

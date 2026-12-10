@@ -4,10 +4,14 @@ All notable enhancements added in this maintained fork of [`nkjDSLcvanv/antigrav
 
 ## [1.5.9-enh.3] - 2026-12-10
 
-### Fixed & Improved
+### Added & Improved
+- **Overview Panel Enhancer (`enhancements/ui/overview-panel-enhancer.js`)**:
+  - Widens the floating Overview panel overlay (`min(372px, calc(100% - 16px))`) and compacts the top quick actions (`Code Review` / `Files` / `Terminal` / `Extensions`) into a clean 2×2 grid adaptive to light and dark themes.
+  - Translates built-in artifact titles (`Implementation Plan` → `实施方案`, `Walkthrough` → `验收走查`, `Learning Proposal` → `学习提案`, `Task` / `Task List` → `任务清单`, etc.) inside `[data-testid="overview-panel"]` with WeakMap rollback on toggle/cleanup.
+  - Resolves each artifact row's local `.md` path via React fiber keys (`data-file-path`) for right-click Explorer reveal/copy, adds hover `title` tooltips on truncated task/goal/subagent rows without overwriting artifact summaries, highlights running background tasks, makes section collapse chevrons visible, and persists collapse state in `localStorage`.
 - **Unified Context-Aware Local File & Web Link Right-Click Menu (`enhancements/ui/file-link-context-menu.js`)**:
   - Fixed URL scheme false matching where `https://...` / `http://...` links were misparsed as fake `s:\...` / `p:\...` Windows drive paths, eliminating bogus Explorer actions on web URLs and inline code blocks.
-  - Added unified web-link actions (`在外部浏览器中打开`, `复制链接地址`, optional `复制链接文字`, optional `复制选中文本`) across both bare URLs and titled external hyperlinks (`<a>`), stripping Antigravity accessibility suffixes such as `(opens in external browser)` / `（在新窗口中打开）`.
+  - Added unified web-link actions (`在外部浏览器中打开`, `复制链接地址`, optional `复制链接文字`, optional `复制选中文本`) across both bare URLs and titled external hyperlinks (`<a>`), stripping Antigravity accessibility suffixes such as `(opens in external browser)` / `（在新窗口中打开）`, plus React fiber key fallback on `[data-testid="artifact-row"]`.
   - Preserved native Antigravity menus on internal app routes (`/c/...`, `/?project=...`), prose paragraphs, non-file schemes, editors, and `Shift+Right-Click`.
 
 ## [1.5.9-enh.2] - 2026-12-10

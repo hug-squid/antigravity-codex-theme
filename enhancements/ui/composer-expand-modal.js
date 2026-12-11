@@ -252,17 +252,27 @@
     if (!card || typeof card.querySelector !== 'function') return null;
     const ctxBtn = card.querySelector('[data-testid="context-usage-indicator"]');
     if (ctxBtn && ctxBtn.parentElement) {
-      return { container: ctxBtn.parentElement, refNode: ctxBtn.nextSibling || null };
+      return { container: ctxBtn.parentElement, refNode: null };
+    }
+    const permBtn = card.querySelector('[data-testid="permissions-selector-trigger"]');
+    if (permBtn && permBtn.parentElement) {
+      return { container: permBtn.parentElement, refNode: null };
+    }
+    const footer = card.querySelector('.agy-composer-footer');
+    if (footer) {
+      const rightGroup = footer.children && footer.children.length > 0
+        ? footer.children[footer.children.length - 1]
+        : null;
+      if (rightGroup && rightGroup.tagName === 'DIV') {
+        return { container: rightGroup, refNode: null };
+      }
+      return { container: footer, refNode: null };
     }
     const sendBtn = card.querySelector(
       'button[type="submit"], button[aria-label*="Send"], button[aria-label*="发送"], button[data-testid*="send"]'
     );
     if (sendBtn && sendBtn.parentElement) {
-      return { container: sendBtn.parentElement, refNode: sendBtn };
-    }
-    const footer = card.querySelector('.agy-composer-footer');
-    if (footer) {
-      return { container: footer, refNode: null };
+      return { container: sendBtn.parentElement, refNode: null };
     }
     if (typeof card.querySelectorAll === 'function') {
       const btns = card.querySelectorAll('button');
@@ -618,6 +628,9 @@
           }
         } else {
           updateButtonAppearance(btn, isExp);
+          if (btn.parentElement !== anchor.container || anchor.container.lastElementChild !== btn) {
+            anchor.container.appendChild(btn);
+          }
         }
       }
     }

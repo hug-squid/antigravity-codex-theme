@@ -92,24 +92,30 @@ test('decideEnterKeyAction routes Enter modes accurately and CSS passes hygiene 
 
 test('resolveToggleMountAnchor supports empty-chat fallbacks and findComposerRoot works without .surface-composer', () => {
   const ctxParent = { id: 'ctx-parent' };
-  const ctxNext = { id: 'ctx-next' };
   const ctxCard = {
-    querySelector: (sel) => (sel.includes('context-usage-indicator') ? { parentElement: ctxParent, nextSibling: ctxNext } : null),
+    querySelector: (sel) => (sel.includes('context-usage-indicator') ? { parentElement: ctxParent } : null),
   };
-  assert.deepEqual(ce.resolveToggleMountAnchor(ctxCard), { container: ctxParent, refNode: ctxNext });
+  assert.deepEqual(ce.resolveToggleMountAnchor(ctxCard), { container: ctxParent, refNode: null });
+
+  const permParent = { id: 'perm-parent' };
+  const permCard = {
+    querySelector: (sel) => (sel.includes('permissions-selector-trigger') ? { parentElement: permParent } : null),
+  };
+  assert.deepEqual(ce.resolveToggleMountAnchor(permCard), { container: permParent, refNode: null });
 
   const sendParent = { id: 'send-parent' };
   const sendBtn = { id: 'send-btn', parentElement: sendParent };
   const noCtxCard = {
     querySelector: (sel) => (sel.includes('button[type="submit"]') ? sendBtn : null),
   };
-  assert.deepEqual(ce.resolveToggleMountAnchor(noCtxCard), { container: sendParent, refNode: sendBtn });
+  assert.deepEqual(ce.resolveToggleMountAnchor(noCtxCard), { container: sendParent, refNode: null });
 
-  const footerEl = { id: 'footer' };
+  const footerRight = { tagName: 'DIV', id: 'footer-right' };
+  const footerEl = { id: 'footer', children: [{ tagName: 'DIV', id: 'footer-left' }, footerRight] };
   const footerOnlyCard = {
     querySelector: (sel) => (sel === '.agy-composer-footer' ? footerEl : null),
   };
-  assert.deepEqual(ce.resolveToggleMountAnchor(footerOnlyCard), { container: footerEl, refNode: null });
+  assert.deepEqual(ce.resolveToggleMountAnchor(footerOnlyCard), { container: footerRight, refNode: null });
 
   const boxRoot = { id: 'agent-input-box' };
   assert.equal(ce.findComposerRoot({ closest: (s) => (s === '[data-testid="agent-input-box"]' ? boxRoot : null) }), boxRoot);

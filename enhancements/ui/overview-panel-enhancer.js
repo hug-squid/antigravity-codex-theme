@@ -37,6 +37,21 @@
   const FIBER_PROP_PATH_KEYS = ['uri', 'filePath', 'path', 'absolutePath', 'artifactUri', 'fileUri'];
   const POSIX_ABS_ROOT_RE = /^\/(?:Users|home|Volumes|Applications|Library|System|private|var|tmp|opt|etc|usr|srv|mnt|media|root|workspace|workspaces)(?:\/|$)/;
 
+  function safeDecodeUriComponent(str) {
+    const raw = String(str || '');
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw.replace(/%(?:[0-9a-fA-F]{2})+/g, function (m) {
+        try {
+          return decodeURIComponent(m);
+        } catch {
+          return m;
+        }
+      });
+    }
+  }
+
   function normalizeWinPath(raw) {
     if (!raw || typeof raw !== 'string') return null;
     let s = raw.trim();
@@ -47,20 +62,25 @@
     let isPosix = false;
     if (/^file:\/\//i.test(s)) {
       s = s.replace(/^file:\/\/(?:localhost)?/i, '');
-      if (/^\/[a-zA-Z]:[\\/]/.test(s)) {
+      s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
+      s = safeDecodeUriComponent(s);
+      if (/^\/[a-zA-Z]:(?:[\\/]|$)/.test(s)) {
         s = s.slice(1);
+        if (s.length === 2) s += '\\';
+      } else if (/^[a-zA-Z]:[\\/]/.test(s)) {
+        // Keep Windows drive path (e.g. file://c:/...)
       } else if (/^\/[^/]/.test(s)) {
         isPosix = true;
       } else {
         return null;
       }
-      s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
-      try {
-        s = decodeURIComponent(s);
-      } catch {}
     } else {
       s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
-      if (POSIX_ABS_ROOT_RE.test(s)) isPosix = true;
+      if (/^\/[a-zA-Z]:[\\/]/.test(s)) {
+        s = s.slice(1);
+      } else if (POSIX_ABS_ROOT_RE.test(s)) {
+        isPosix = true;
+      }
     }
 
     if (isPosix) {

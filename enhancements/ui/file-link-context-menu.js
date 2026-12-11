@@ -88,6 +88,21 @@
     return s;
   }
 
+  function safeDecodeUriComponent(str) {
+    const raw = String(str || '');
+    try {
+      return decodeURIComponent(raw);
+    } catch {
+      return raw.replace(/%(?:[0-9a-fA-F]{2})+/g, function (m) {
+        try {
+          return decodeURIComponent(m);
+        } catch {
+          return m;
+        }
+      });
+    }
+  }
+
   function normalizeClientWinPath(raw) {
     if (!raw || typeof raw !== 'string') return null;
     let s = raw.trim();
@@ -98,20 +113,19 @@
 
     if (/^file:\/\//i.test(s)) {
       s = s.replace(/^file:\/\/(?:localhost)?/i, '');
-      if (/^\/[a-zA-Z]:[\\/]/.test(s)) {
+      // Strip #L123 or #L123-L145 before decoding so literal %23 in filenames survives.
+      s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
+      // Decode percent-encoding (including %3A in file:///c%3A/...) before OS branch detection.
+      s = safeDecodeUriComponent(s);
+      if (/^\/[a-zA-Z]:(?:[\\/]|$)/.test(s)) {
         s = s.slice(1);
-        // Strip #L123 or #L123-L145 before decoding so literal %23 in filenames survives.
-        s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
-        try {
-          s = decodeURIComponent(s);
-        } catch {}
+        if (s.length === 2) s += '\\';
+        return finalizeWinPath(s);
+      }
+      if (/^[a-zA-Z]:[\\/]/.test(s)) {
         return finalizeWinPath(s);
       }
       if (/^\/[^/]/.test(s) || s === '/') {
-        s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
-        try {
-          s = decodeURIComponent(s);
-        } catch {}
         return finalizePosixPath(s);
       }
       return null;
@@ -120,6 +134,9 @@
     s = s.replace(/#L?\d+(?:-L?\d+)?$/i, '');
     if (/^[a-zA-Z]:[\\/]/.test(s)) {
       return finalizeWinPath(s);
+    }
+    if (/^\/[a-zA-Z]:[\\/]/.test(s)) {
+      return finalizeWinPath(s.slice(1));
     }
     if (POSIX_ABS_ROOT_RE.test(s)) {
       return finalizePosixPath(s);
@@ -450,7 +467,7 @@
   function revealPath(winPath) {
     const fileUrl = winPathToFileUrl(winPath);
     if (!fileUrl) {
-      return Promise.resolve({ ok: false, error: '无效的本地 Windows 路径' });
+      return Promise.resolve({ ok: false, error: '无效的本地文件路径' });
     }
     try {
       const nativeApi = typeof window !== 'undefined' ? window.electronNative : null;

@@ -252,3 +252,35 @@ test('POSIX / macOS file paths, file:///Users URLs and slash-command exclusions 
     path: '/Users/alice/.gemini/antigravity/brain/123/walkthrough.md',
   });
 });
+
+test('percent-encoded Windows drive colons (%3A) and raw % filenames decode before POSIX check', () => {
+  const cjkUri =
+    'file:///c%3A/Users/dev/workspace/02-%E6%95%B0%E6%8D%AE/%E8%A7%86%E8%A7%89%E6%96%B9%E6%A1%88/index.html#L10-L20';
+  const cjkExpected = 'c:\\Users\\dev\\workspace\\02-数据\\视觉方案\\index.html';
+  assert.equal(fileCtx.normalizeClientWinPath(cjkUri), cjkExpected);
+  const cjkRoundtrip = fileCtx.winPathToFileUrl(cjkExpected);
+  assert.ok(cjkRoundtrip && cjkRoundtrip.startsWith('file:///c:/'));
+  assert.equal(fileCtx.normalizeClientWinPath(cjkRoundtrip), cjkExpected);
+
+  assert.equal(fileCtx.normalizeClientWinPath('file:///C%3A/work/notes.md'), 'C:\\work\\notes.md');
+  assert.equal(fileCtx.normalizeClientWinPath('file:///c%3a/work/notes.md'), 'c:\\work\\notes.md');
+  assert.equal(fileCtx.normalizeClientWinPath('file:///c%3A/'), 'c:\\');
+  assert.equal(fileCtx.normalizeClientWinPath('file://c:/work/notes.md'), 'c:\\work\\notes.md');
+  assert.equal(fileCtx.normalizeClientWinPath('file:///c%3A/work/100%测试.md'), 'c:\\work\\100%测试.md');
+  assert.equal(fileCtx.normalizeClientWinPath('/c:/work/notes.md'), 'c:\\work\\notes.md');
+
+  const agyBtn = makeMockNode({
+    tagName: 'BUTTON',
+    attrs: {
+      'data-uri': 'file:///c%3A/Users/dev/docs/index.html',
+      title: 'c:\\Users\\dev\\docs\\index.html',
+    },
+    textContent: 'index.html',
+  });
+  const ctx = fileCtx.extractContextTarget(agyBtn);
+  assert.deepEqual(ctx, {
+    kind: 'file',
+    path: 'c:\\Users\\dev\\docs\\index.html',
+  });
+  assert.equal(fileCtx.winPathToFileUrl(ctx.path), 'file:///c:/Users/dev/docs/index.html');
+});

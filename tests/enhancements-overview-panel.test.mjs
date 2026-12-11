@@ -89,6 +89,15 @@ test('translateArtifactLabel, resolveSectionKey and extractArtifactPathFromFiber
   });
   assert.equal(ov.extractArtifactPathFromFiber(macFiberRow), '/Users/alice/my docs/plan.md');
   assert.equal(ov.normalizeWinPath('/Users/alice/app.js:42:8'), '/Users/alice/app.js');
+  const encodedWinRow = makeEl('BUTTON', {
+    fiber: { key: null, return: { key: 'file:///c%3A/work/brain/walkthrough.md' } },
+  });
+  assert.equal(ov.extractArtifactPathFromFiber(encodedWinRow), 'c:\\work\\brain\\walkthrough.md');
+  assert.equal(
+    ov.normalizeWinPath('file:///C%3A/work/%E6%96%87%E6%A1%A3/plan.md'),
+    'C:\\work\\文档\\plan.md'
+  );
+  assert.equal(ov.normalizeWinPath('/c:/work/plan.md'), 'c:\\work\\plan.md');
   assert.equal(ov.extractArtifactPathFromFiber(makeEl('BUTTON', { fiber: { key: 'https://example.com' } })), null);
 });
 

@@ -85,6 +85,8 @@ test('decideEnterKeyAction routes Enter modes accurately and CSS passes hygiene 
   assert.equal(/transition\s*:\s*all\b/i.test(css), false);
   assert.ok(css.includes('backdrop-filter'));
   assert.ok(css.includes('[data-agy-ce-resize="se"]::after'));
+  assert.ok(css.includes('[data-base-ui-portal] > *'));
+  assert.ok(css.includes('[data-floating-ui-portal] > *'));
   execFileSync(process.execPath, ['--check', COMPOSER_PATH], { stdio: 'pipe' });
 });
 

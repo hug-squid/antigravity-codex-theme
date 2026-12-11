@@ -306,7 +306,10 @@
       '[data-testid="agent-input-box"][data-agy-composer-placeholder="1"] {',
       '  min-height: var(--agy-ce-placeholder-h, 108px) !important;',
       '}',
-      '[data-radix-popper-content-wrapper]:has([role]),',
+      '[data-radix-popper-content-wrapper],',
+      '[data-base-ui-portal] > *,',
+      '[data-base-ui-portal] [data-side],',
+      '[data-floating-ui-portal] > *,',
       '[data-mention-menu], [data-chat-mention-menu], [data-testid="chat-mention-menu"] {',
       '  z-index: 2147483640 !important;',
       '}',
@@ -340,7 +343,7 @@
       '  display: flex !important;',
       '  flex-direction: column !important;',
       '  background: transparent !important;',
-      '  padding: 0 !important;',
+      '  padding: 0 0 6px !important;',
       '  border-radius: inherit !important;',
       '}',
       '[data-agy-composer-expanded="1"] .surface-composer-card > div:has([data-lexical-editor="true"]),',
@@ -365,7 +368,7 @@
       '}',
       '[data-agy-composer-expanded="1"] .agy-composer-footer {',
       '  flex-shrink: 0 !important;',
-      '  padding: 6px 10px !important;',
+      '  padding: 6px 10px 10px !important;',
       '  border-top: 1px solid rgba(255, 255, 255, 0.08) !important;',
       '}',
       'html[data-ag-preset="codex-pure-white"] [data-agy-composer-expanded="1"] .agy-composer-footer,',
@@ -436,7 +439,7 @@
       'html[data-ag-theme-mode="light"] .agy-ce-hdr-btn:hover { background: rgba(15, 23, 42, 0.06); color: #18181b; }',
       '[data-agy-ce-resize] { position: absolute; z-index: 20; touch-action: none; }',
       '[data-agy-ce-resize="n"] { top: 0; left: 14px; right: 14px; height: 8px; cursor: ns-resize; }',
-      '[data-agy-ce-resize="s"] { bottom: 0; left: 14px; right: 14px; height: 8px; cursor: ns-resize; }',
+      '[data-agy-ce-resize="s"] { bottom: 0; left: 14px; right: 14px; height: 5px; cursor: ns-resize; }',
       '[data-agy-ce-resize="e"] { right: 0; top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }',
       '[data-agy-ce-resize="w"] { left: 0; top: 14px; bottom: 14px; width: 8px; cursor: ew-resize; }',
       '[data-agy-ce-resize="nw"] { top: 0; left: 0; width: 14px; height: 14px; cursor: nwse-resize; }',
@@ -475,6 +478,7 @@
     let dragCleanup = null;
     let isSynthesizingEnter = false;
     let editorUpdateUnsub = null;
+    let suppressNextBackdropClick = false;
     const bootTimers = [];
 
     function readPrefs() {
@@ -511,7 +515,15 @@
         bd = document.createElement('div');
         bd.id = BACKDROP_ID;
         bd.setAttribute('data-agy-zh-skip', '1');
+        bd.onpointerdown = function () {
+          const ed = expandedComposer ? expandedComposer.querySelector('[data-lexical-editor="true"]') : null;
+          suppressNextBackdropClick = isEscapePopupOpen(ed);
+        };
         bd.onclick = function () {
+          if (suppressNextBackdropClick) {
+            suppressNextBackdropClick = false;
+            return;
+          }
           collapseComposer();
         };
         (document.body || document.documentElement).appendChild(bd);
@@ -924,7 +936,15 @@
 
     function isEscapePopupOpen(editorEl) {
       if (isMentionMenuOpen(editorEl)) return true;
-      const escSels = ['[data-radix-popper-content-wrapper]', '#__agy_file_ctx_menu__'];
+      const escSels = [
+        '[data-radix-popper-content-wrapper]',
+        '[data-base-ui-portal] [role="menu"]',
+        '[data-base-ui-portal] [role="dialog"]',
+        '[data-base-ui-portal] [role="listbox"]',
+        '[data-base-ui-portal] [data-side]',
+        '[data-floating-ui-portal] [role]',
+        '#__agy_file_ctx_menu__',
+      ];
       for (let i = 0; i < escSels.length; i++) {
         const list = document.querySelectorAll(escSels[i]);
         for (let j = 0; j < list.length; j++) {

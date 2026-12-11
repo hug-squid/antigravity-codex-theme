@@ -250,41 +250,7 @@
 
   function resolveToggleMountAnchor(card) {
     if (!card || typeof card.querySelector !== 'function') return null;
-    const ctxBtn = card.querySelector('[data-testid="context-usage-indicator"]');
-    if (ctxBtn && ctxBtn.parentElement) {
-      return { container: ctxBtn.parentElement, refNode: null };
-    }
-    const permBtn = card.querySelector('[data-testid="permissions-selector-trigger"]');
-    if (permBtn && permBtn.parentElement) {
-      return { container: permBtn.parentElement, refNode: null };
-    }
-    const footer = card.querySelector('.agy-composer-footer');
-    if (footer) {
-      const rightGroup = footer.children && footer.children.length > 0
-        ? footer.children[footer.children.length - 1]
-        : null;
-      if (rightGroup && rightGroup.tagName === 'DIV') {
-        return { container: rightGroup, refNode: null };
-      }
-      return { container: footer, refNode: null };
-    }
-    const sendBtn = card.querySelector(
-      'button[type="submit"], button[aria-label*="Send"], button[aria-label*="发送"], button[data-testid*="send"]'
-    );
-    if (sendBtn && sendBtn.parentElement) {
-      return { container: sendBtn.parentElement, refNode: null };
-    }
-    if (typeof card.querySelectorAll === 'function') {
-      const btns = card.querySelectorAll('button');
-      for (let i = btns.length - 1; i >= 0; i--) {
-        const b = btns[i];
-        if (!b || !b.parentElement) continue;
-        if (b.getAttribute && b.getAttribute('data-agy-ce-toggle') === '1') continue;
-        if (typeof b.closest === 'function' && b.closest('[data-lexical-editor="true"]')) continue;
-        return { container: b.parentElement, refNode: null };
-      }
-    }
-    return null;
+    return { container: card, refNode: null };
   }
 
   function buildComposerExpandCss() {
@@ -461,11 +427,18 @@
       '  border-right: 1.5px solid rgba(161, 161, 170, 0.55); border-bottom: 1.5px solid rgba(161, 161, 170, 0.55);',
       '  border-bottom-right-radius: 2px; pointer-events: none;',
       '}',
+      '[data-agy-ce-card-host="1"] { position: relative !important; }',
+      '[data-agy-ce-card-host="1"]:not(:has([data-agy-ce-header="1"])) [data-lexical-editor="true"] { padding-right: 34px !important; }',
       '[data-agy-ce-toggle="1"] {',
-      '  opacity: 0.78;',
+      '  position: absolute !important;',
+      '  top: 7px !important;',
+      '  right: 8px !important;',
+      '  z-index: 6 !important;',
+      '  opacity: 0.62;',
       '  transition: background-color 120ms ease, color 120ms ease, opacity 120ms ease;',
       '}',
       '[data-agy-ce-toggle="1"]:hover { opacity: 1; }',
+      '[data-agy-composer-expanded="1"] [data-agy-ce-toggle="1"] { display: none !important; }',
     ].join('\n');
   }
 
@@ -617,6 +590,10 @@
         for (let i = 0; i < existing.length; i++) {
           if (existing[i].parentNode) existing[i].parentNode.removeChild(existing[i]);
         }
+        const hosts = document.querySelectorAll('[data-agy-ce-card-host="1"]');
+        for (let i = 0; i < hosts.length; i++) {
+          hosts[i].removeAttribute('data-agy-ce-card-host');
+        }
         return;
       }
       const cards = findComposerCards();
@@ -624,6 +601,9 @@
         const card = cards[i];
         const anchor = resolveToggleMountAnchor(card);
         if (!anchor || !anchor.container) continue;
+        if (card.getAttribute && card.getAttribute('data-agy-ce-card-host') !== '1') {
+          card.setAttribute('data-agy-ce-card-host', '1');
+        }
         const composer = findComposerRoot(card);
         const isExp = Boolean(composer && composer === expandedComposer);
         let btn = card.querySelector('[data-agy-ce-toggle="1"]') || anchor.container.querySelector('[data-agy-ce-toggle="1"]');
@@ -636,20 +616,16 @@
           btn.onclick = function (ev) {
             ev.preventDefault();
             ev.stopPropagation();
-            const curCard = btn.closest('.surface-composer-card') || btn.closest('[data-testid="agent-input-box"]') || btn.closest('form') || card;
+            const curCard = btn.closest('[data-agy-ce-card-host="1"]') || btn.closest('.surface-composer-card') || btn.closest('[data-testid="agent-input-box"]') || btn.closest('form') || card;
             const targetComp = findComposerRoot(curCard);
             if (targetComp === expandedComposer) collapseComposer();
             else if (targetComp) expandComposer(targetComp);
           };
           updateButtonAppearance(btn, isExp);
-          if (anchor.refNode && anchor.refNode.parentElement === anchor.container) {
-            anchor.container.insertBefore(btn, anchor.refNode);
-          } else {
-            anchor.container.appendChild(btn);
-          }
+          anchor.container.appendChild(btn);
         } else {
           updateButtonAppearance(btn, isExp);
-          if (btn.parentElement !== anchor.container || anchor.container.lastElementChild !== btn) {
+          if (btn.parentElement !== anchor.container) {
             anchor.container.appendChild(btn);
           }
         }
@@ -1222,6 +1198,10 @@
         const btns = document.querySelectorAll('[data-agy-ce-toggle="1"]');
         for (let i = 0; i < btns.length; i++) {
           if (btns[i].parentNode) btns[i].parentNode.removeChild(btns[i]);
+        }
+        const hosts = document.querySelectorAll('[data-agy-ce-card-host="1"]');
+        for (let i = 0; i < hosts.length; i++) {
+          hosts[i].removeAttribute('data-agy-ce-card-host');
         }
       } catch {}
       try {

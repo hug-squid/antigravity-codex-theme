@@ -87,35 +87,17 @@ test('decideEnterKeyAction routes Enter modes accurately and CSS passes hygiene 
   assert.ok(css.includes('[data-agy-ce-resize="se"]::after'));
   assert.ok(css.includes('[data-base-ui-portal] > *'));
   assert.ok(css.includes('[data-floating-ui-portal] > *'));
+  assert.ok(css.includes('top: 7px'));
+  assert.ok(css.includes('right: 8px'));
+  assert.ok(css.includes('padding-right: 34px'));
+  assert.ok(css.includes('[data-agy-composer-expanded="1"] [data-agy-ce-toggle="1"] { display: none !important; }'));
   execFileSync(process.execPath, ['--check', COMPOSER_PATH], { stdio: 'pipe' });
 });
 
-test('resolveToggleMountAnchor supports empty-chat fallbacks and findComposerRoot works without .surface-composer', () => {
-  const ctxParent = { id: 'ctx-parent' };
-  const ctxCard = {
-    querySelector: (sel) => (sel.includes('context-usage-indicator') ? { parentElement: ctxParent } : null),
-  };
-  assert.deepEqual(ce.resolveToggleMountAnchor(ctxCard), { container: ctxParent, refNode: null });
-
-  const permParent = { id: 'perm-parent' };
-  const permCard = {
-    querySelector: (sel) => (sel.includes('permissions-selector-trigger') ? { parentElement: permParent } : null),
-  };
-  assert.deepEqual(ce.resolveToggleMountAnchor(permCard), { container: permParent, refNode: null });
-
-  const sendParent = { id: 'send-parent' };
-  const sendBtn = { id: 'send-btn', parentElement: sendParent };
-  const noCtxCard = {
-    querySelector: (sel) => (sel.includes('button[type="submit"]') ? sendBtn : null),
-  };
-  assert.deepEqual(ce.resolveToggleMountAnchor(noCtxCard), { container: sendParent, refNode: null });
-
-  const footerRight = { tagName: 'DIV', id: 'footer-right' };
-  const footerEl = { id: 'footer', children: [{ tagName: 'DIV', id: 'footer-left' }, footerRight] };
-  const footerOnlyCard = {
-    querySelector: (sel) => (sel === '.agy-composer-footer' ? footerEl : null),
-  };
-  assert.deepEqual(ce.resolveToggleMountAnchor(footerOnlyCard), { container: footerRight, refNode: null });
+test('resolveToggleMountAnchor targets composer card top-right host and findComposerRoot works', () => {
+  const dummyCard = { querySelector: () => null };
+  assert.deepEqual(ce.resolveToggleMountAnchor(dummyCard), { container: dummyCard, refNode: null });
+  assert.equal(ce.resolveToggleMountAnchor(null), null);
 
   const boxRoot = { id: 'agent-input-box' };
   assert.equal(ce.findComposerRoot({ closest: (s) => (s === '[data-testid="agent-input-box"]' ? boxRoot : null) }), boxRoot);

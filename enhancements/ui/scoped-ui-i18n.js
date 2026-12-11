@@ -109,6 +109,10 @@
 
     function isZhEnabled() {
       try {
+        const wp = window.__AGY_WORKBENCH_PREFS__;
+        if (wp && typeof wp.isEnabled === 'function' && !wp.isEnabled('scopedUiI18n')) {
+          return false;
+        }
         if (window.__AGY_ZH_API__ && typeof window.__AGY_ZH_API__.isEnabled === 'function') {
           return Boolean(window.__AGY_ZH_API__.isEnabled());
         }
@@ -343,8 +347,17 @@
       }
     }
 
+    const unsubWorkbenchPrefs = (window.__AGY_WORKBENCH_PREFS__ && typeof window.__AGY_WORKBENCH_PREFS__.subscribe === 'function')
+      ? window.__AGY_WORKBENCH_PREFS__.subscribe(function () {
+          scheduleScan();
+        })
+      : null;
+
     function destroy() {
       destroyed = true;
+      if (typeof unsubWorkbenchPrefs === 'function') {
+        try { unsubWorkbenchPrefs(); } catch {}
+      }
       if (scanTimer) {
         clearTimeout(scanTimer);
         scanTimer = null;

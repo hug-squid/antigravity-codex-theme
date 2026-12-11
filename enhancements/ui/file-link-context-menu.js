@@ -886,8 +886,16 @@
       menu.style.top = Math.max(8, Math.min(vh - mh - 8, y)) + 'px';
     }
 
+    function isFileCtxEnabled() {
+      try {
+        const wp = window.__AGY_WORKBENCH_PREFS__;
+        if (wp && typeof wp.isEnabled === 'function') return Boolean(wp.isEnabled('fileContextMenu'));
+      } catch {}
+      return true;
+    }
+
     function handleContextMenu(e) {
-      if (!e || e.shiftKey) {
+      if (!isFileCtxEnabled() || !e || e.shiftKey) {
         closeMenu();
         return;
       }
@@ -924,7 +932,16 @@
       closeMenu();
     }
 
+    const unsubWorkbenchPrefs = (window.__AGY_WORKBENCH_PREFS__ && typeof window.__AGY_WORKBENCH_PREFS__.subscribe === 'function')
+      ? window.__AGY_WORKBENCH_PREFS__.subscribe(function () {
+          if (!isFileCtxEnabled()) closeMenu();
+        })
+      : null;
+
     function destroy() {
+      if (typeof unsubWorkbenchPrefs === 'function') {
+        try { unsubWorkbenchPrefs(); } catch {}
+      }
       try {
         document.removeEventListener('contextmenu', handleContextMenu, true);
       } catch {}

@@ -500,10 +500,23 @@
       }
     }
 
+    function isComposerExpandEnabled() {
+      try {
+        const wp = window.__AGY_WORKBENCH_PREFS__;
+        if (wp && typeof wp.isEnabled === 'function') return Boolean(wp.isEnabled('composerExpand'));
+      } catch {}
+      return true;
+    }
+
     function writePrefs(next) {
       try {
         if (window.localStorage) {
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizePrefs(next)));
+        }
+      } catch {}
+      try {
+        if (window.__AGY_WORKBENCH_SETTINGS__ && typeof window.__AGY_WORKBENCH_SETTINGS__.syncControlsInSection === 'function') {
+          window.__AGY_WORKBENCH_SETTINGS__.syncControlsInSection();
         }
       } catch {}
     }
@@ -598,6 +611,14 @@
     }
 
     function syncToggleButtons() {
+      if (!isComposerExpandEnabled()) {
+        if (expandedComposer) collapseComposer();
+        const existing = document.querySelectorAll('[data-agy-ce-toggle="1"]');
+        for (let i = 0; i < existing.length; i++) {
+          if (existing[i].parentNode) existing[i].parentNode.removeChild(existing[i]);
+        }
+        return;
+      }
       const cards = findComposerCards();
       for (let i = 0; i < cards.length; i++) {
         const card = cards[i];
@@ -1050,6 +1071,7 @@
 
       const isModShiftE = (e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === 'E' || e.key === 'e');
       if (isModShiftE) {
+        if (!isComposerExpandEnabled()) return;
         e.preventDefault();
         e.stopPropagation();
         if (expandedComposer) {
@@ -1164,7 +1186,21 @@
       observer.observe(root, { childList: true, subtree: true });
     }
 
+    const unsubWorkbenchPrefs = (window.__AGY_WORKBENCH_PREFS__ && typeof window.__AGY_WORKBENCH_PREFS__.subscribe === 'function')
+      ? window.__AGY_WORKBENCH_PREFS__.subscribe(function () {
+          if (!isComposerExpandEnabled()) {
+            collapseComposer();
+          } else if (enterBtnEl) {
+            updateEnterPill(readPrefs());
+          }
+          syncToggleButtons();
+        })
+      : null;
+
     function destroy() {
+      if (typeof unsubWorkbenchPrefs === 'function') {
+        try { unsubWorkbenchPrefs(); } catch {}
+      }
       collapseComposer();
       try {
         if (observer) { observer.disconnect(); observer = null; }

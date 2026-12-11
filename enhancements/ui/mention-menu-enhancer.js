@@ -1831,8 +1831,33 @@
       ].join('\u0001');
     }
 
+    function isMentionEnhanceEnabled() {
+      try {
+        const wp = window.__AGY_WORKBENCH_PREFS__;
+        if (wp && typeof wp.isEnabled === 'function') return Boolean(wp.isEnabled('mentionMenu'));
+      } catch {}
+      return true;
+    }
+
     function enhanceMenu(menuEl, opts) {
       if (!menuEl || menuEl.nodeType !== 1 || !menuEl.isConnected) return;
+      if (!isMentionEnhanceEnabled()) {
+        try {
+          const bars = menuEl.querySelectorAll('[data-agy-menu-filter-bar="1"]');
+          for (let i = 0; i < bars.length; i++) {
+            if (bars[i].parentNode) bars[i].parentNode.removeChild(bars[i]);
+          }
+          const filtered = menuEl.querySelectorAll('[data-agy-filtered-out="1"]');
+          for (let i = 0; i < filtered.length; i++) {
+            filtered[i].removeAttribute('data-agy-filtered-out');
+            if (filtered[i].hasAttribute('hidden')) filtered[i].removeAttribute('hidden');
+            filtered[i].hidden = false;
+          }
+          menuEl.removeAttribute('data-agy-has-filter');
+          hideDetailPopover();
+        } catch {}
+        return;
+      }
       if (enhancingSet.has(menuEl)) return;
 
       enhancingSet.add(menuEl);
@@ -2673,7 +2698,16 @@
       }
     }
 
+    const unsubWorkbenchPrefs = (window.__AGY_WORKBENCH_PREFS__ && typeof window.__AGY_WORKBENCH_PREFS__.subscribe === 'function')
+      ? window.__AGY_WORKBENCH_PREFS__.subscribe(function () {
+          enhanceAll({ reason: 'prefs' });
+        })
+      : null;
+
     function destroyEnhancer() {
+      if (typeof unsubWorkbenchPrefs === 'function') {
+        try { unsubWorkbenchPrefs(); } catch {}
+      }
       try {
         if (menuObserver && typeof menuObserver.disconnect === 'function') {
           menuObserver.disconnect();

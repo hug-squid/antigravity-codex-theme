@@ -430,9 +430,29 @@
       }
     }
 
+    function isOverviewEnhanceEnabled() {
+      try {
+        const wp = window.__AGY_WORKBENCH_PREFS__;
+        if (wp && typeof wp.isEnabled === 'function') return Boolean(wp.isEnabled('overviewPanel'));
+      } catch {}
+      return true;
+    }
+
     function syncActiveOverviewPanel() {
       const panelEl = document.querySelector('[data-testid="overview-panel"]');
       if (!panelEl) return null;
+      if (!isOverviewEnhanceEnabled()) {
+        restoreAllArtifactLabels();
+        try {
+          const tagged = panelEl.querySelectorAll('[data-agy-ov-quickgrid], [data-agy-ov-running], [data-agy-ov-sec-btn]');
+          for (let i = 0; i < tagged.length; i++) {
+            tagged[i].removeAttribute('data-agy-ov-quickgrid');
+            tagged[i].removeAttribute('data-agy-ov-running');
+            tagged[i].removeAttribute('data-agy-ov-sec-btn');
+          }
+        } catch {}
+        return null;
+      }
       injectStyles();
       const stats = enhanceOverviewPanel(panelEl);
       applyCollapsedOnce(panelEl);
@@ -488,7 +508,16 @@
       observer.observe(root, { childList: true, subtree: true });
     }
 
+    const unsubWorkbenchPrefs = (window.__AGY_WORKBENCH_PREFS__ && typeof window.__AGY_WORKBENCH_PREFS__.subscribe === 'function')
+      ? window.__AGY_WORKBENCH_PREFS__.subscribe(function () {
+          scheduleSync();
+        })
+      : null;
+
     function destroy() {
+      if (typeof unsubWorkbenchPrefs === 'function') {
+        try { unsubWorkbenchPrefs(); } catch {}
+      }
       try {
         if (observer) {
           observer.disconnect();

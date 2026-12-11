@@ -1022,8 +1022,16 @@
       return txt || cid;
     }
 
+    function isDragEnabled() {
+      try {
+        const wp = window.__AGY_WORKBENCH_PREFS__;
+        if (wp && typeof wp.isEnabled === 'function') return Boolean(wp.isEnabled('sidebarProjectDrag'));
+      } catch {}
+      return true;
+    }
+
     function handlePointerDown(e) {
-      if (!e || e.button !== 0) return;
+      if (!isDragEnabled() || !e || e.button !== 0) return;
       const target = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentElement);
       if (!target || !target.closest) return;
       if (
@@ -1186,7 +1194,16 @@
       }
     }
 
+    const unsubWorkbenchPrefs = (window.__AGY_WORKBENCH_PREFS__ && typeof window.__AGY_WORKBENCH_PREFS__.subscribe === 'function')
+      ? window.__AGY_WORKBENCH_PREFS__.subscribe(function () {
+          if (!isDragEnabled()) cancelDrag();
+        })
+      : null;
+
     function destroy() {
+      if (typeof unsubWorkbenchPrefs === 'function') {
+        try { unsubWorkbenchPrefs(); } catch {}
+      }
       if (guardTimer !== null) { clearInterval(guardTimer); guardTimer = null; }
       if (toastTimer !== null) { clearTimeout(toastTimer); toastTimer = null; }
       if (typeof storeUnsub === 'function') {

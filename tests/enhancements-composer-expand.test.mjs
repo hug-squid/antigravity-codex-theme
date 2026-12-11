@@ -114,3 +114,22 @@ test('resolveToggleMountAnchor supports empty-chat fallbacks and findComposerRoo
   const standaloneCard = { closest: () => null };
   assert.equal(ce.findComposerRoot(standaloneCard), standaloneCard);
 });
+
+test('isIgnoredMutationTarget skips self-owned nodes and toggle SVG stays idempotent', async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(COMPOSER_PATH, 'utf8');
+  assert.ok(src.includes('data-agy-ce-state'));
+  assert.ok(src.includes("pointerEvents = 'none'"));
+
+  const mk = (attrs, id = '') => ({
+    nodeType: 1,
+    id,
+    getAttribute: (k) => (Object.prototype.hasOwnProperty.call(attrs, k) ? attrs[k] : null),
+    closest: () => null,
+  });
+  assert.equal(ce.isIgnoredMutationTarget(mk({ 'data-agy-ce-toggle': '1' })), true);
+  assert.equal(ce.isIgnoredMutationTarget(mk({ 'data-agy-ce-header': '1' })), true);
+  assert.equal(ce.isIgnoredMutationTarget(mk({ 'data-agy-ce-resize': 'se' })), true);
+  assert.equal(ce.isIgnoredMutationTarget(mk({}, ce.BACKDROP_ID)), true);
+  assert.equal(ce.isIgnoredMutationTarget(mk({ class: 'surface-composer' })), false);
+});

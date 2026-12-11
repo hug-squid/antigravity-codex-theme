@@ -218,6 +218,28 @@
     return true;
   }
 
+  function isIgnoredMutationTarget(node) {
+    if (!node) return true;
+    const el = node.nodeType === 1 ? node : node.parentElement;
+    if (!el) return false;
+    if (el.id === BACKDROP_ID) return true;
+    if (typeof el.getAttribute === 'function') {
+      if (
+        el.getAttribute('data-agy-ce-toggle') === '1' ||
+        el.getAttribute('data-agy-ce-header') === '1' ||
+        el.getAttribute('data-agy-ce-resize')
+      ) {
+        return true;
+      }
+    }
+    if (typeof el.closest === 'function') {
+      if (el.closest('[data-agy-ce-toggle="1"], [data-agy-ce-header="1"], [data-agy-ce-resize], #' + BACKDROP_ID)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function findComposerRoot(card) {
     if (!card) return null;
     if (typeof card.closest === 'function') {
@@ -509,6 +531,7 @@
       svg.setAttribute('stroke-linecap', 'round');
       svg.setAttribute('stroke-linejoin', 'round');
       svg.setAttribute('aria-hidden', 'true');
+      svg.style.pointerEvents = 'none';
       const paths = isShrink
         ? ['M4 14h6v6', 'M20 10h-6V4', 'M14 10l7-7', 'M3 21l7-7']
         : ['M15 3h6v6', 'M9 21H3v-6', 'M21 3l-7 7', 'M3 21l7-7'];
@@ -521,11 +544,17 @@
     }
 
     function updateButtonAppearance(btn, isExpanded) {
-      if (!btn) return;
+      if (!btn) return false;
+      const nextState = isExpanded ? '1' : '0';
+      if (btn.getAttribute('data-agy-ce-state') === nextState && btn.firstChild) {
+        return false;
+      }
+      btn.setAttribute('data-agy-ce-state', nextState);
       while (btn.firstChild) btn.removeChild(btn.firstChild);
       btn.appendChild(createToggleIcon(isExpanded));
       btn.setAttribute('aria-label', isExpanded ? '缩小输入框 (' + TOGGLE_KEY_LABEL + ')' : '放大输入框 (' + TOGGLE_KEY_LABEL + ')');
       btn.setAttribute('title', isExpanded ? '缩小输入框 (' + TOGGLE_KEY_LABEL + ' / Esc)' : '放大至毛玻璃编辑弹窗 (' + TOGGLE_KEY_LABEL + ')');
+      return true;
     }
 
     function findComposerCards() {
@@ -1083,7 +1112,17 @@
       if (!root) return;
       observer = new MutationObserver(function (mutations) {
         for (let i = 0; i < mutations.length; i++) {
-          if (mutations[i].type === 'childList' && mutations[i].addedNodes.length > 0) {
+          const m = mutations[i];
+          if (m.type !== 'childList' || !m.addedNodes || m.addedNodes.length === 0) continue;
+          if (isIgnoredMutationTarget(m.target)) continue;
+          let hasExternalNode = false;
+          for (let j = 0; j < m.addedNodes.length; j++) {
+            if (!isIgnoredMutationTarget(m.addedNodes[j])) {
+              hasExternalNode = true;
+              break;
+            }
+          }
+          if (hasExternalNode) {
             scheduleSync();
             return;
           }
@@ -1183,6 +1222,7 @@
       findLexicalCommand,
       dispatchLexicalLineBreak,
       isVisiblePopupElement,
+      isIgnoredMutationTarget,
       resolveToggleMountAnchor,
       findComposerRoot,
       buildComposerExpandCss,

@@ -15,6 +15,7 @@
 
   const DEFAULT_WIDTH_RATIO = 0.68;
   const DEFAULT_HEIGHT_RATIO = 0.64;
+  const DEFAULT_GLASS_LEVEL = 65;
   const MIN_WIDTH = 420;
   const MIN_HEIGHT = 280;
   const VIEWPORT_MARGIN = 16;
@@ -115,9 +116,33 @@
     return { left, top, width, height };
   }
 
+  function normalizeGlassLevel(val) {
+    if (val === undefined || val === null || val === '') return DEFAULT_GLASS_LEVEL;
+    const n = Math.round(Number(val));
+    if (!Number.isFinite(n)) return DEFAULT_GLASS_LEVEL;
+    return clampNum(n, 0, 100);
+  }
+
+  function computeGlassVars(level) {
+    const lvl = normalizeGlassLevel(level);
+    const r = lvl / 100;
+    return {
+      level: lvl,
+      modalBlur: Math.round(r * 34) + 'px',
+      backdropBlur: Math.round(r * 16) + 'px',
+      saturate: Math.round(100 + r * 100) + '%',
+      bdSaturate: Math.round(100 + r * 65) + '%',
+      darkAlpha: Number((0.98 - r * 0.30).toFixed(2)),
+      lightAlpha: Number((0.99 - r * 0.27).toFixed(2)),
+      bdDarkAlpha: Number((0.42 + r * 0.18).toFixed(2)),
+      bdLightAlpha: Number((0.44 + r * 0.18).toFixed(2)),
+    };
+  }
+
   function normalizePrefs(raw) {
     const obj = raw && typeof raw === 'object' ? raw : {};
     const enterMode = obj.enterMode === 'enter_send' ? 'enter_send' : 'enter_newline';
+    const glassLevel = normalizeGlassLevel(obj.glassLevel);
     let customRect = null;
     if (obj.customRect && typeof obj.customRect === 'object') {
       const { left, top, width, height } = obj.customRect;
@@ -137,7 +162,7 @@
         };
       }
     }
-    return { enterMode, customRect };
+    return { enterMode, customRect, glassLevel };
   }
 
   function countTextStats(text) {
@@ -261,16 +286,16 @@
       '  position: fixed;',
       '  inset: 0;',
       '  z-index: 2147483590;',
-      '  background: rgba(10, 12, 16, 0.56);',
-      '  backdrop-filter: blur(10px) saturate(140%);',
-      '  -webkit-backdrop-filter: blur(10px) saturate(140%);',
+      '  background: rgba(10, 12, 16, var(--agy-ce-bd-dark-alpha, 0.54));',
+      '  backdrop-filter: blur(var(--agy-ce-bd-blur, 10px)) saturate(var(--agy-ce-bd-sat, 142%));',
+      '  -webkit-backdrop-filter: blur(var(--agy-ce-bd-blur, 10px)) saturate(var(--agy-ce-bd-sat, 142%));',
       '  display: none;',
       '  animation: agyCeFadeIn 130ms ease-out;',
       '}',
       'html[data-ag-preset="codex-pure-white"] #' + BACKDROP_ID + ',',
       'html[data-ag-theme-mode="light"] #' + BACKDROP_ID + ',',
       'html:not([data-ag-theme-mode="dark"]) body:not(.dark) #' + BACKDROP_ID + ' {',
-      '  background: rgba(244, 246, 250, 0.58);',
+      '  background: rgba(244, 246, 250, var(--agy-ce-bd-light-alpha, 0.56));',
       '}',
       '[data-testid="conversation-view"]:has([data-agy-composer-expanded="1"]),',
       '.agy-sheet:has([data-agy-composer-expanded="1"]),',
@@ -297,10 +322,10 @@
       '  display: flex !important;',
       '  flex-direction: column !important;',
       '  border-radius: 16px !important;',
-      '  background: rgba(24, 26, 32, 0.86) !important;',
+      '  background: rgba(24, 26, 32, var(--agy-ce-dark-alpha, 0.79)) !important;',
       '  border: 1px solid rgba(255, 255, 255, 0.14) !important;',
-      '  backdrop-filter: blur(22px) saturate(165%) !important;',
-      '  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;',
+      '  backdrop-filter: blur(var(--agy-ce-modal-blur, 22px)) saturate(var(--agy-ce-modal-sat, 165%)) !important;',
+      '  -webkit-backdrop-filter: blur(var(--agy-ce-modal-blur, 22px)) saturate(var(--agy-ce-modal-sat, 165%)) !important;',
       '  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.06) inset !important;',
       '  overflow: hidden !important;',
       '  animation: agyCePopIn 140ms cubic-bezier(0.16, 1, 0.3, 1);',
@@ -308,7 +333,7 @@
       'html[data-ag-preset="codex-pure-white"] [data-agy-composer-expanded="1"],',
       'html[data-ag-theme-mode="light"] [data-agy-composer-expanded="1"],',
       'html:not([data-ag-theme-mode="dark"]) body:not(.dark) [data-agy-composer-expanded="1"] {',
-      '  background: rgba(255, 255, 255, 0.88) !important;',
+      '  background: rgba(255, 255, 255, var(--agy-ce-light-alpha, 0.81)) !important;',
       '  border: 1px solid rgba(15, 23, 42, 0.12) !important;',
       '  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.72) inset !important;',
       '}',
@@ -857,6 +882,20 @@
       enterBtnEl = null;
     }
 
+    function applyGlassVars(level) {
+      const rootEl = document.documentElement;
+      if (!rootEl || !rootEl.style) return;
+      const g = computeGlassVars(level);
+      rootEl.style.setProperty('--agy-ce-modal-blur', g.modalBlur);
+      rootEl.style.setProperty('--agy-ce-bd-blur', g.backdropBlur);
+      rootEl.style.setProperty('--agy-ce-modal-sat', g.saturate);
+      rootEl.style.setProperty('--agy-ce-bd-sat', g.bdSaturate);
+      rootEl.style.setProperty('--agy-ce-dark-alpha', String(g.darkAlpha));
+      rootEl.style.setProperty('--agy-ce-light-alpha', String(g.lightAlpha));
+      rootEl.style.setProperty('--agy-ce-bd-dark-alpha', String(g.bdDarkAlpha));
+      rootEl.style.setProperty('--agy-ce-bd-light-alpha', String(g.bdLightAlpha));
+    }
+
     function expandComposer(composer) {
       if (!composer || !composer.isConnected) return false;
       if (expandedComposer && expandedComposer !== composer) {
@@ -865,6 +904,8 @@
       if (expandedComposer === composer) return true;
 
       injectStyles();
+      const prefs = readPrefs();
+      applyGlassVars(prefs.glassLevel);
       const box = composer.closest('[data-testid="agent-input-box"]') || composer.parentElement;
       if (box) {
         const bh = Math.max(80, Math.round(box.getBoundingClientRect().height || 108));
@@ -879,7 +920,6 @@
       expandedComposer = composer;
       composer.setAttribute('data-agy-composer-expanded', '1');
 
-      const prefs = readPrefs();
       const targetRect = prefs.customRect
         ? clampRect(prefs.customRect, window.innerWidth, window.innerHeight)
         : computeDefaultRect(window.innerWidth, window.innerHeight);
@@ -1164,10 +1204,12 @@
 
     const unsubWorkbenchPrefs = (window.__AGY_WORKBENCH_PREFS__ && typeof window.__AGY_WORKBENCH_PREFS__.subscribe === 'function')
       ? window.__AGY_WORKBENCH_PREFS__.subscribe(function () {
+          const curPrefs = readPrefs();
+          applyGlassVars(curPrefs.glassLevel);
           if (!isComposerExpandEnabled()) {
             collapseComposer();
           } else if (enterBtnEl) {
-            updateEnterPill(readPrefs());
+            updateEnterPill(curPrefs);
           }
           syncToggleButtons();
         })
@@ -1212,11 +1254,23 @@
         const st = document.getElementById(STYLE_ID);
         if (st && st.parentNode) st.parentNode.removeChild(st);
       } catch {}
+      try {
+        const rootEl = document.documentElement;
+        if (rootEl && rootEl.style) {
+          for (const prop of [
+            '--agy-ce-modal-blur', '--agy-ce-bd-blur', '--agy-ce-modal-sat', '--agy-ce-bd-sat',
+            '--agy-ce-dark-alpha', '--agy-ce-light-alpha', '--agy-ce-bd-dark-alpha', '--agy-ce-bd-light-alpha'
+          ]) {
+            rootEl.style.removeProperty(prop);
+          }
+        }
+      } catch {}
       if (window[GLOBAL_KEY]) delete window[GLOBAL_KEY];
       return true;
     }
 
     injectStyles();
+    applyGlassVars(readPrefs().glassLevel);
     syncToggleButtons();
     bootTimers.push(setTimeout(syncToggleButtons, 300), setTimeout(syncToggleButtons, 1200));
     startObserver();
@@ -1259,12 +1313,15 @@
       STORAGE_KEY,
       DEFAULT_WIDTH_RATIO,
       DEFAULT_HEIGHT_RATIO,
+      DEFAULT_GLASS_LEVEL,
       MIN_WIDTH,
       MIN_HEIGHT,
       computeDefaultRect,
       clampRect,
       computeResizedRect,
       computeDraggedRect,
+      normalizeGlassLevel,
+      computeGlassVars,
       normalizePrefs,
       countTextStats,
       decideEnterKeyAction,

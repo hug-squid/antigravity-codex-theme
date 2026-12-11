@@ -35,11 +35,13 @@ test('normalizeWorkbenchPrefs defaults all 6 enhancements to enabled unless stri
     scopedUiI18n: true,
   });
 
-  assert.deepEqual(wb.normalizeComposerSubPrefs(null), { enterMode: 'enter_newline', customRect: null });
-  assert.deepEqual(wb.normalizeComposerSubPrefs({ enterMode: 'enter_send', customRect: { width: 900 } }), {
+  assert.deepEqual(wb.normalizeComposerSubPrefs(null), { enterMode: 'enter_newline', customRect: null, glassLevel: 65 });
+  assert.deepEqual(wb.normalizeComposerSubPrefs({ enterMode: 'enter_send', customRect: { width: 900 }, glassLevel: 120 }), {
     enterMode: 'enter_send',
     customRect: { width: 900 },
+    glassLevel: 100,
   });
+  assert.equal(wb.normalizeComposerSubPrefs({ glassLevel: -5 }).glassLevel, 0);
 });
 
 test('buildSettingsSectionHtml renders native Codex section controls in ZH and EN', () => {
@@ -54,6 +56,8 @@ test('buildSettingsSectionHtml renders native Codex section controls in ZH and E
   assert.ok(zhHtml.includes('data-agy-wb-mod="fileContextMenu"'));
   assert.ok(zhHtml.includes('data-agy-wb-enter="enter_newline" aria-pressed="true"'));
   assert.ok(zhHtml.includes('data-agy-wb-reset="1"'));
+  assert.ok(zhHtml.includes('data-agy-wb-glass="1"'));
+  assert.ok(zhHtml.includes('65%'));
   assert.ok(!zhHtml.includes('data-agy-wb-sub="composer" hidden'));
 
   const offHtml = wb.buildSettingsSectionHtml({

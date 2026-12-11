@@ -36,9 +36,15 @@
 
   function normalizeComposerSubPrefs(raw) {
     const src = raw && typeof raw === 'object' ? raw : {};
+    let glassLevel = 65;
+    if (src.glassLevel !== undefined && src.glassLevel !== null && src.glassLevel !== '') {
+      const n = Math.round(Number(src.glassLevel));
+      if (Number.isFinite(n)) glassLevel = Math.max(0, Math.min(100, n));
+    }
     return {
       enterMode: src.enterMode === 'enter_send' ? 'enter_send' : 'enter_newline',
       customRect: src.customRect && typeof src.customRect === 'object' ? src.customRect : null,
+      glassLevel,
     };
   }
 
@@ -72,6 +78,8 @@
           resetDesc: '恢复默认 68% × 64% 居中窗口尺寸，清除拖拽记忆',
           resetBtn: '重置弹窗尺寸',
           resetDone: '已重置',
+          glassLbl: '毛玻璃效果',
+          glassDesc: '调节大输入框背景模糊与通透度（0% 为纯实底，100% 为高通透）',
           modDrag: '左侧栏原地项目拖拽',
           modDragDesc: '直接拖对话到左侧项目文件夹标题即可跨项目归类（含撤销提示与动态视图同步）',
           modMention: '/ 与 @ 菜单分类筛选',
@@ -97,6 +105,8 @@
           resetDesc: 'Restore default 68% x 64% centered geometry and clear saved drag state',
           resetBtn: 'Reset size',
           resetDone: 'Reset',
+          glassLbl: 'Frosted glass effect',
+          glassDesc: 'Adjust modal backdrop blur and translucency (0% solid, 100% max frost)',
           modDrag: 'In-Place Sidebar Project Drag',
           modDragDesc: 'Drag chats directly onto project folder headers in the left sidebar (with undo toast)',
           modMention: 'Slash (/) & @ Menu Category Filter',
@@ -164,6 +174,22 @@
       '<button type="button" class="ag-s-inline-btn" data-agy-wb-reset="1">' +
       escapeHtml(t.resetBtn) +
       '</button>' +
+      '</div></div></div>' +
+      '<div class="ag-s-subitem"><div class="ag-s-row-main">' +
+      '<div class="ag-s-row-info"><div class="ag-s-sub-label">' +
+      escapeHtml(t.glassLbl) +
+      '</div><div class="ag-s-sub-desc">' +
+      escapeHtml(t.glassDesc) +
+      '</div></div>' +
+      '<div class="ag-s-row-actions" style="gap:10px">' +
+      '<input type="range" min="0" max="100" step="5" value="' +
+      comp.glassLevel +
+      '" data-agy-wb-glass="1" aria-label="' +
+      escapeHtml(t.glassLbl) +
+      '" style="width:128px;cursor:pointer;accent-color:var(--ag-s-primary, #2B7FFF)" />' +
+      '<span class="ag-s-summary-pill" data-agy-wb-glass-val="1" style="min-width:44px;text-align:center">' +
+      comp.glassLevel +
+      '%</span>' +
       '</div></div></div>' +
       '</div></div>';
 
@@ -321,12 +347,31 @@
         const active = mode === 'enter_send' ? comp.enterMode === 'enter_send' : comp.enterMode !== 'enter_send';
         b.setAttribute('aria-pressed', active ? 'true' : 'false');
       }
+      const glassSlider = sec.querySelector('input[data-agy-wb-glass="1"]');
+      if (glassSlider) glassSlider.value = String(comp.glassLevel);
+      const glassVal = sec.querySelector('[data-agy-wb-glass-val="1"]');
+      if (glassVal) glassVal.textContent = comp.glassLevel + '%';
     }
 
     function bindSectionEvents(sec) {
+      sec.oninput = function (ev) {
+        const target = ev && ev.target;
+        if (!target || !target.getAttribute || target.getAttribute('data-agy-wb-glass') !== '1') return;
+        const nextLevel = normalizeComposerSubPrefs({ glassLevel: target.value }).glassLevel;
+        const glassVal = sec.querySelector('[data-agy-wb-glass-val="1"]');
+        if (glassVal) glassVal.textContent = nextLevel + '%';
+        writeComposerSubPrefs({ glassLevel: nextLevel });
+      };
+
       sec.onchange = function (ev) {
         const target = ev && ev.target;
         if (!target || !target.getAttribute) return;
+        if (target.getAttribute('data-agy-wb-glass') === '1') {
+          const nextLevel = normalizeComposerSubPrefs({ glassLevel: target.value }).glassLevel;
+          writeComposerSubPrefs({ glassLevel: nextLevel });
+          flashSavedBadge(sec);
+          return;
+        }
         const modKey = target.getAttribute('data-agy-wb-mod');
         if (!modKey) return;
         const patch = {};

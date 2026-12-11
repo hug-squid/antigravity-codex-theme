@@ -52,7 +52,22 @@ test('decideEnterKeyAction routes Enter modes accurately and CSS passes hygiene 
   assert.equal(ce.decideEnterKeyAction({ expanded: true, enterMode: 'enter_send', key: 'Enter' }), 'send_native');
   assert.equal(ce.decideEnterKeyAction({ expanded: true, enterMode: 'enter_send', key: 'Enter', shiftKey: true }), 'passthrough');
 
-  assert.deepEqual(ce.normalizePrefs(null), { enterMode: 'enter_newline', customRect: null });
+  assert.deepEqual(ce.normalizePrefs(null), { enterMode: 'enter_newline', customRect: null, glassLevel: 65 });
+  assert.deepEqual(ce.computeGlassVars(0), {
+    level: 0,
+    modalBlur: '0px',
+    backdropBlur: '0px',
+    saturate: '100%',
+    bdSaturate: '100%',
+    darkAlpha: 0.98,
+    lightAlpha: 0.99,
+    bdDarkAlpha: 0.42,
+    bdLightAlpha: 0.44,
+  });
+  assert.equal(ce.computeGlassVars(65).modalBlur, '22px');
+  assert.equal(ce.computeGlassVars(100).modalBlur, '34px');
+  assert.equal(ce.normalizeGlassLevel(180), 100);
+  assert.equal(ce.normalizeGlassLevel(-10), 0);
   assert.deepEqual(ce.countTextStats('line1\nline2'), { chars: 11, lines: 2 });
 
   const cmdToken = { type: 'INSERT_LINE_BREAK_COMMAND' };
